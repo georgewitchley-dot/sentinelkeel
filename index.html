@@ -665,7 +665,7 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
   <section class="tab" id="t-help" role="tabpanel" hidden>
    <div class="keyfig"><div><h2>User manual</h2><p class="lead">Every feature and tool in Sentinel Keel, from first setup to card printing and the desktop app.</p></div></div>
    <div class="row" style="margin-bottom:16px"><label for="mQ" style="min-width:min(100%,360px)">Search the manual<input id="mQ" type="search" placeholder="For example: licence, printer, backup" autocomplete="off"></label><button type="button" id="mDl" class="pri">Download manual</button></div>
-   <div class="mtoc" role="navigation" aria-label="Manual sections" id="mToc"><button type="button" data-m="m1">Welcome to Sentinel Keel</button><button type="button" data-m="m2">First-time setup</button><button type="button" data-m="m3">Signing in, auto-hide and recovery</button><button type="button" data-m="m4">Dashboard</button><button type="button" data-m="m5">Designing a badge</button><button type="button" data-m="m6">Security officer badges</button><button type="button" data-m="m7">Award badges and certificates</button><button type="button" data-m="m8">Photo checks</button><button type="button" data-m="m9">Brand kits</button><button type="button" data-m="m10">Library</button><button type="button" data-m="m11">Expiry dashboard</button><button type="button" data-m="m12">Importing a roster</button><button type="button" data-m="m13">Exporting and printing</button><button type="button" data-m="m14">Desktop app</button><button type="button" data-m="m15">Security settings</button><button type="button" data-m="m16">Privacy, cookies and legal</button><button type="button" data-m="m17">Keyboard shortcuts</button><button type="button" data-m="m18">Troubleshooting</button></div>
+   <div class="mtoc" role="navigation" aria-label="Manual sections" id="mToc"><button type="button" data-m="m1">Welcome to Sentinel Keel</button><button type="button" data-m="m2">First-time setup</button><button type="button" data-m="m3">Signing in, auto-hide and recovery</button><button type="button" data-m="m4">Dashboard</button><button type="button" data-m="m5">Designing a badge</button><button type="button" data-m="m6">Security officer badges</button><button type="button" data-m="m7">Award badges and certificates</button><button type="button" data-m="m8">Photo checks</button><button type="button" data-m="m9">Brand kits</button><button type="button" data-m="m10">Library</button><button type="button" data-m="m11">Expiry dashboard</button><button type="button" data-m="m12">Importing a roster</button><button type="button" data-m="m13">Exporting and printing</button><button type="button" data-m="m14">Install the app</button><button type="button" data-m="m15">Security settings</button><button type="button" data-m="m16">Privacy, cookies and legal</button><button type="button" data-m="m17">Keyboard shortcuts</button><button type="button" data-m="m18">Troubleshooting</button></div>
    <p class="mut" id="mNone" hidden>No section mentions that. Try a shorter word.</p>
    <article class="manual" id="manual">
 <section class="msec" id="m1"><h3>1. Welcome to Sentinel Keel</h3><p>Sentinel Keel makes professional ID badges for security companies, facilities teams and events, and keeps every badge in an encrypted vault on your own device. You design a badge, check the photo, print it on a desktop or card printer, and track when badges and guard licences expire.</p>
@@ -742,7 +742,7 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 <li><strong>Officers by role:</strong> how many badges carry each role.</li>
 <li><strong>Security status:</strong> encryption, auto-hide time, backup codes left, your previous unlock, owner rules in force and desktop shortcuts.</li>
 <li><strong>Recent activity:</strong> the latest entries from the activity log.</li>
-<li><strong>Desktop app:</strong> install Sentinel Keel as its own app, or turn on desktop features. See section 14.</li>
+<li><strong>Install the app:</strong> on any phone, tablet or computer, or as a desktop app with extra features. See section 14.</li>
 </ul></section>
 <section class="msec" id="m5"><h3>5. Designing a badge</h3><p>Open the Design tab. The left column holds the badge details, the centre shows a live preview, and the right column holds the look.</p>
 <p><strong>Badge details:</strong> name, job title or role, organization, department, event name (event layouts), ID number, access level, issued date and expiry date.</p>
@@ -1040,7 +1040,13 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 </ul>
 <p>Always print at 100% scale (actual size). Print one test card before a full batch to check orientation and the back-side flip.</p>
 <p><strong>Export checks.</strong> Before any export, Sentinel Keel stops badges that name a police, military or government body, as the Acceptable Use Policy requires. It also applies the owner rules: password before export, a stamp watermark on every export, and the expired-licence block.</p></section>
-<section class="msec" id="m14"><h3>14. Desktop app</h3><p>Sentinel Keel installs as its own app from the Claude desktop app for Mac or Windows.</p>
+<section class="msec" id="m14"><h3>14. Install the app</h3><p><strong>On any phone, tablet or computer.</strong> Go to sentinelkeel.click and press <strong>Install app</strong> at the top (or <strong>Install the app on this device</strong> on the Welcome screen, or <strong>Install the app</strong> on the Dashboard).</p>
+<ul>
+<li><strong>Chrome, Edge, Android:</strong> press Install when the browser asks. You can also use the install icon in the address bar.</li>
+<li><strong>iPhone or iPad:</strong> open sentinelkeel.click in Safari, tap Share, then Add to Home Screen.</li>
+</ul>
+<p>The installed app has its own icon, opens full screen and keeps working offline. Sign in with the same username and password on every device. When you're online it always loads the newest version.</p>
+<p><strong>From the Claude desktop app.</strong> Sentinel Keel also installs as its own app from the Claude desktop app for Mac or Windows, with the extra desktop features below.</p>
 <ol>
 <li>Open Sentinel Keel in the Claude desktop app.</li>
 <li>Press Install as desktop app in the Dashboard, or choose Install as app from the artifact menu.</li>
@@ -1950,7 +1956,7 @@ function iconPNG(size,template){const svg=document.querySelector('#sk-logo');con
  return new Promise(res=>{const vb=svg.getAttribute('viewBox')||'0 0 64 64';const inner=svg.innerHTML;
   const src=template?`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><g style="filter:brightness(0)">${inner}</g></svg>`:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${inner}</svg>`;
   const i=new Image();i.onload=()=>{const x=c.getContext('2d');if(!template){const r=size*.22;x.fillStyle='#07090d';x.beginPath();x.roundRect(0,0,size,size,r);x.fill();x.drawImage(i,size*.12,size*.1,size*.76,size*.8)}else x.drawImage(i,0,0,size,size);res(c.toDataURL('image/png'))};i.onerror=()=>res(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)})}
-async function renderDesk(){const m=$('#ccDeskMsg'),bx=$('#ccDeskBtns');if(!m)return;bx.replaceChildren();const d=DESK.api;
+async function renderDesk(){const m=$('#ccDeskMsg'),bx=$('#ccDeskBtns');if(!m)return;{const h=document.querySelector('#ccDesk h3');if(h)h.textContent=WEBAPP&&!DESK.app?'Get the app':'Desktop app'}bx.replaceChildren();const d=DESK.api;
  const btn=(t,f,pri)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(pri)b.className='pri';b.onclick=f;bx.append(b)};
  if(DESK.app){let st={};try{st=await d.permissions.state()}catch(e){}
   const need=['notifications','shortcuts','menu-bar'].filter(k=>st[k]==='prompt'),den=['notifications','shortcuts','menu-bar'].filter(k=>st[k]==='denied');
