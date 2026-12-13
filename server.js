@@ -26,6 +26,8 @@ const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://sentinelkeel.click,http
   .split(',').map(s => s.trim()).filter(Boolean);
 const MAX_BODY = 30 * 1024 * 1024;           // photos make vaults large
 const SESSION_DAYS = 30;
+// Owner access for the Command Center (server to server). Off unless a long token is set.
+const ADMIN_TOKEN = (process.env.ADMIN_TOKEN || '').length >= 32 ? process.env.ADMIN_TOKEN : '';
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -55,6 +57,11 @@ async function migrate() {
       device      text
     );
     create index if not exists sessions_account on sessions(account_id);
+    alter table accounts add column if not exists suspended_at timestamptz;
+    create table if not exists settings (
+      key   text primary key,
+      value jsonb not null
+    );
   `);
 }
 
@@ -124,9 +131,21 @@ async function auth(req) {
   const m = /^Bearer ([A-Za-z0-9_-]{20,100})$/.exec(req.headers.authorization || '');
   if (!m) return null;
   const r = await pool.query(
-    `select s.token_hash, a.id from sessions s join accounts a on a.id = s.account_id
+    `select s.token_hash, a.id, a.suspended_at from sessions s join accounts a on a.id = s.account_id
      where s.token_hash = $1 and s.expires_at > now()`, [sha(m[1])]);
+  if (r.rows[0]?.suspended_at) throw new HttpError(403, 'suspended');
   return r.rows[0] ? { id: r.rows[0].id, th: r.rows[0].token_hash } : null;
+}
+
+/* ---------- owner settings ---------- */
+const SETTINGS_DEFAULT = { notice: { on: false, text: '', level: 'info' }, signupsOpen: true };
+let settingsCache = null;
+async function settings() {
+  if (settingsCache && settingsCache.at > Date.now() - 30000) return settingsCache.v;
+  const r = await pool.query("select value from settings where key = 'owner'");
+  const v = { ...SETTINGS_DEFAULT, ...(r.rows[0]?.value || {}) };
+  settingsCache = { v, at: Date.now() };
+  return v;
 }
 
 /* ---------- http plumbing ---------- */
@@ -183,6 +202,7 @@ const routes = {
 
   'POST /v1/register': async ({ body, req, ip }) => {
     if (limited('reg|' + ip, 10, 3600e3)) throw new HttpError(429, 'slow_down');
+    if (!(await settings()).signupsOpen) throw new HttpError(403, 'signups_closed');
     const id = normId(body.id);
     if (!validId(id)) throw bad('bad_id');
     if (!isB64(body.salt, 40) || !isHex64(body.auth) || !isHex64(body.dek)) throw bad();
@@ -205,11 +225,12 @@ const routes = {
     if (!validId(id) || !isHex64(body.auth)) throw bad();
     if (limited('ip|' + ip, 60, 900e3)) throw new HttpError(429, 'slow_down');
     if ((buckets.get('id|' + id)?.n || 0) >= 10 && buckets.get('id|' + id).reset > Date.now()) throw new HttpError(429, 'slow_down');
-    const r = await pool.query('select auth_hash, meta, vault, rev from accounts where id = $1', [id]);
+    const r = await pool.query('select auth_hash, meta, vault, rev, suspended_at from accounts where id = $1', [id]);
     const row = r.rows[0];
     const ok = scryptCheck(body.auth, row ? row.auth_hash : DUMMY) && !!row;
     if (!ok) { limited('id|' + id, 10, 900e3); throw new HttpError(401, 'wrong'); }
     clearLimit('id|' + id);
+    if (row.suspended_at) throw new HttpError(403, 'suspended');
     await pool.query('update accounts set last_login = now() where id = $1', [id]);
     return { token: await newSession(id, req.headers['x-device']), meta: row.meta, vault: row.vault, rev: row.rev };
   },
@@ -231,10 +252,11 @@ const routes = {
     if (limited('rc|' + ip, 20, 900e3)) throw new HttpError(429, 'slow_down');
     const id = normId(body.id);
     if (!validId(id) || !isHex64(body.dek)) throw bad();
-    const r = await pool.query('select dek_hash, meta, vault, rev from accounts where id = $1', [id]);
+    const r = await pool.query('select dek_hash, meta, vault, rev, suspended_at from accounts where id = $1', [id]);
     const row = r.rows[0];
     const ok = row && crypto.timingSafeEqual(Buffer.from(row.dek_hash, 'hex'), Buffer.from(sha(body.dek), 'hex'));
     if (!ok) throw new HttpError(401, 'wrong');
+    if (row.suspended_at) throw new HttpError(403, 'suspended');
     return { token: await newSession(id, req.headers['x-device']), meta: row.meta, vault: row.vault, rev: row.rev };
   },
 
@@ -308,13 +330,101 @@ const routes = {
     await pool.query('delete from accounts where id = $1', [user.id]);
     return { ok: true };
   },
+
+  // Public: the owner's notice for the app's banner, and whether new sign-ups are open.
+  'GET /v1/notice': async () => {
+    const st = await settings();
+    return { notice: st.notice.on && st.notice.text ? { text: st.notice.text, level: st.notice.level } : null, signupsOpen: st.signupsOpen };
+  },
+
+  /* ----- owner (Command Center) routes: Authorization: Bearer ADMIN_TOKEN, server to server ----- */
+  // What the owner sees: sign-in names, account names, dates, sizes and device counts.
+  // Never badges, photos or settings: those are encrypted and the server cannot read them.
+  'GET /v1/admin/overview': async () => {
+    const q = (sql) => pool.query(sql).then(r => r.rows[0]);
+    const t = await q(`select count(*)::int as accounts,
+        count(*) filter (where created_at > now() - interval '1 day')::int as new1,
+        count(*) filter (where created_at > now() - interval '7 days')::int as new7,
+        count(*) filter (where created_at > now() - interval '30 days')::int as new30,
+        count(*) filter (where greatest(last_login, updated_at) > now() - interval '7 days')::int as active7,
+        count(*) filter (where greatest(last_login, updated_at) > now() - interval '30 days')::int as active30,
+        count(*) filter (where suspended_at is not null)::int as suspended,
+        coalesce(sum(octet_length(vault::text)), 0)::bigint as bytes
+      from accounts`);
+    const s = await q(`select count(*)::int as sessions, count(distinct account_id)::int as signed_in from sessions where expires_at > now()`);
+    const days = (await pool.query(`select to_char(d, 'YYYY-MM-DD') as day, count(a.id)::int as n
+        from generate_series(current_date - 29, current_date, interval '1 day') d
+        left join accounts a on a.created_at::date = d::date group by d order by d`)).rows;
+    return { ...t, bytes: Number(t.bytes), ...s, days, settings: await settings() };
+  },
+
+  'GET /v1/admin/accounts': async ({ query }) => {
+    const term = String(query.get('q') || '').toLowerCase().slice(0, 120);
+    const sort = { newest: 'created_at desc', active: 'greatest(last_login, updated_at) desc nulls last', largest: 'octet_length(vault::text) desc', name: 'id asc' }[query.get('sort')] || 'created_at desc';
+    const limit = Math.min(Math.max(parseInt(query.get('limit'), 10) || 100, 1), 500);
+    const r = await pool.query(`select a.id, a.meta->'acct'->>'shown' as shown, a.meta->'acct'->>'name' as name,
+        a.created_at, a.updated_at, a.last_login, a.suspended_at, a.rev,
+        octet_length(a.vault::text)::int as bytes,
+        (select count(*)::int from sessions s where s.account_id = a.id and s.expires_at > now()) as devices,
+        (select count(*)::int from jsonb_array_elements(case when jsonb_typeof(a.meta->'codes') = 'array' then a.meta->'codes' else '[]'::jsonb end) c where (c->>'used') is not null and c->>'used' not in ('0','false')) as codes_used
+      from accounts a
+      where $1 = '' or a.id like '%' || $1 || '%' or lower(coalesce(a.meta->'acct'->>'name', '')) like '%' || $1 || '%'
+      order by ${sort} limit $2`, [term, limit]);
+    const total = (await pool.query('select count(*)::int as n from accounts')).rows[0].n;
+    return { total, accounts: r.rows };
+  },
+
+  'POST /v1/admin/account': async ({ body }) => {
+    const id = normId(body.id);
+    if (!validId(id)) throw bad('bad_id');
+    const act = body.action;
+    let r;
+    if (act === 'suspend') {
+      r = await pool.query('update accounts set suspended_at = now() where id = $1 and suspended_at is null', [id]);
+      await pool.query('delete from sessions where account_id = $1', [id]);
+    } else if (act === 'resume') {
+      r = await pool.query('update accounts set suspended_at = null where id = $1', [id]);
+    } else if (act === 'signout') {
+      r = await pool.query('select 1 from accounts where id = $1', [id]);
+      await pool.query('delete from sessions where account_id = $1', [id]);
+    } else if (act === 'delete') {
+      if (normId(body.confirm) !== id) throw bad('confirm');
+      r = await pool.query('delete from accounts where id = $1', [id]);
+    } else throw bad('action');
+    if (!r.rowCount && act !== 'suspend') throw new HttpError(404, 'no_account');
+    console.log(`owner: ${act} ${id}`);
+    return { ok: true };
+  },
+
+  'PUT /v1/admin/settings': async ({ body }) => {
+    const cur = await settings();
+    const next = { ...cur };
+    if (body.notice !== undefined) {
+      const n = isObj(body.notice) ? body.notice : {};
+      const text = String(n.text || '').replace(/\s+/g, ' ').trim().slice(0, 280);
+      next.notice = { on: n.on === true && !!text, text, level: ['info', 'warn'].includes(n.level) ? n.level : 'info' };
+    }
+    if (body.signupsOpen !== undefined) next.signupsOpen = body.signupsOpen !== false;
+    await pool.query(`insert into settings(key, value) values ('owner', $1) on conflict (key) do update set value = excluded.value`, [next]);
+    settingsCache = null;
+    return { settings: await settings() };
+  },
+
 };
-const PUBLIC = new Set(['GET /v1/health', 'POST /v1/prelogin', 'POST /v1/register', 'POST /v1/login', 'POST /v1/recover/start', 'POST /v1/recover']);
+const PUBLIC = new Set(['GET /v1/health', 'GET /v1/notice', 'POST /v1/prelogin', 'POST /v1/register', 'POST /v1/login', 'POST /v1/recover/start', 'POST /v1/recover']);
+const isAdmin = key => key.includes(' /v1/admin/');
+function adminOk(req) {
+  const m = /^Bearer (.+)$/.exec(req.headers.authorization || '');
+  if (!ADMIN_TOKEN || !m) return false;
+  const a = Buffer.from(sha(m[1]), 'hex'), b = Buffer.from(sha(ADMIN_TOKEN), 'hex');
+  return crypto.timingSafeEqual(a, b);
+}
 
 const server = http.createServer(async (req, res) => {
   headers(req, res);
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
-  const path = (req.url || '/').split('?')[0];
+  const url = new URL(req.url || '/', 'http://x');
+  const path = url.pathname;
   if (req.method === 'GET' && path === '/') return send(res, 200, { service: 'Sentinel Keel API', ok: true });
   const key = `${req.method} ${path}`;
   const fn = routes[key];
@@ -322,8 +432,14 @@ const server = http.createServer(async (req, res) => {
   const o = req.headers.origin;
   if (o && !ORIGINS.includes(o)) return send(res, 403, { error: 'origin' });
   try {
-    const ctx = { req, ip: ipOf(req), body: req.method === 'GET' ? {} : await readJson(req) };
-    if (!PUBLIC.has(key)) { ctx.user = await auth(req); if (!ctx.user) throw new HttpError(401, 'signed_out'); }
+    const ctx = { req, ip: ipOf(req), query: url.searchParams, body: req.method === 'GET' ? {} : await readJson(req) };
+    if (isAdmin(key)) {
+      // owner routes are for the Command Center's server only: never from a browser page
+      if (o) throw new HttpError(403, 'forbidden');
+      const f = buckets.get('admfail|' + ctx.ip);
+      if (f && f.n >= 10 && f.reset > Date.now()) throw new HttpError(429, 'slow_down');
+      if (!adminOk(req)) { limited('admfail|' + ctx.ip, 10, 900e3); throw new HttpError(401, 'owner_only'); }
+    } else if (!PUBLIC.has(key)) { ctx.user = await auth(req); if (!ctx.user) throw new HttpError(401, 'signed_out'); }
     const out = await fn(ctx);
     if (out && out.status && out.body) send(res, out.status, out.body); else send(res, 200, out);
   } catch (e) {

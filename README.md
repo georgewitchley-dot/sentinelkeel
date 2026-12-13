@@ -30,6 +30,16 @@ No one with access to the server or database can read badge data or passwords.
 | PUT | /v1/account | Bearer | Change username, password or key wraps |
 | POST | /v1/logout, /v1/logout-all | Bearer | End this or every session |
 | POST | /v1/delete | Bearer | Delete the account and its data |
+| GET | /v1/notice | – | The owner's in-app notice, and whether new sign-ups are open |
+| GET | /v1/admin/overview | Owner | Customer counts, sign-ups per day (30 days), active accounts, storage, settings |
+| GET | /v1/admin/accounts?q=&sort= | Owner | Accounts: sign-in name, account name, dates, size, devices, status. Never vaults or keys |
+| POST | /v1/admin/account | Owner | `{id, action}`: `suspend`, `resume`, `signout`, `delete` (with `confirm` = the id) |
+| PUT | /v1/admin/settings | Owner | `{notice: {on, text, level}, signupsOpen}` |
+
+**Owner routes** are for the Watchkeel Command Center's server (Sentinel Keel tab). They need
+`Authorization: Bearer <ADMIN_TOKEN>`, refuse any request that carries a browser `Origin`, and
+lock out an address after 10 wrong tokens in 15 minutes. They are off when `ADMIN_TOKEN` is unset.
+A paused account is signed out everywhere and answers `403 suspended` until it is turned back on.
 
 Wrong passwords are limited to 10 per account per 15 minutes; unknown accounts get the same answers and timing as real ones.
 
@@ -41,10 +51,11 @@ Wrong passwords are limited to 10 per account per 15 minutes; unknown accounts g
 | `SERVER_SECRET` | long random string (generate in Railway) |
 | `NODE_ENV` | `production` |
 | `ALLOWED_ORIGINS` | `https://sentinelkeel.click,https://www.sentinelkeel.click` |
+| `ADMIN_TOKEN` | long random string (32+ characters); the same value is `SK_ADMIN_TOKEN` on the Watchkeel service |
 
 ## Local run and test
 
 ```
 DATABASE_URL=postgres://… PORT=8099 node server.js
-API_URL=http://localhost:8099 node test.js
+API_URL=http://localhost:8099 ADMIN_TOKEN=… node test.js   # owner routes are tested when ADMIN_TOKEN is set
 ```
