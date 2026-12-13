@@ -35,6 +35,25 @@ No one with access to the server or database can read badge data or passwords.
 | GET | /v1/admin/accounts?q=&sort= | Owner | Accounts: sign-in name, account name, dates, size, devices, status. Never vaults or keys |
 | POST | /v1/admin/account | Owner | `{id, action}`: `suspend`, `resume`, `signout`, `delete` (with `confirm` = the id) |
 | PUT | /v1/admin/settings | Owner | `{notice: {on, text, level}, signupsOpen}` |
+| GET | /v1/pricing | – | Card prices: tiers, add-ons, shipping, whether orders are open, `payments` (`card` or `invoice`) |
+| POST | /v1/orders | Bearer | `{spec, previews}`: start an order; the server works out the price |
+| PUT | /v1/orders/file?id= | Bearer | Body: the print-ready PDF (one page per card side). Returns a Stripe Checkout `url`, or `invoice` |
+| POST | /v1/orders/confirm | Bearer | `{id, retry?}`: check payment after Checkout; `retry` returns a fresh payment link |
+| GET | /v1/orders | Bearer | The customer's orders and their status and tracking |
+| POST | /v1/orders/cancel | Bearer | Cancel an order that is not paid yet |
+| GET | /v1/admin/orders?status=&q= | Owner | Orders, counts by status, 30-day revenue |
+| GET | /v1/admin/order?id= | Owner | One order: people, address, previews, history |
+| GET | /v1/admin/order/file?id= | Owner | The print-ready PDF |
+| POST | /v1/admin/order | Owner | `{id, status?, tracking?, carrier?, note?, markPaid?, emailed?}` |
+| GET, PUT | /v1/admin/pricing | Owner | `{open, maxCards, tiers: [{min, each}], addons: {back, thick, slot, overlay}, shipping: {flat, freeOver}}` (cents) |
+
+**Printed card orders are not end-to-end encrypted.** To print and ship cards, the owner has to see
+them: an order stores the card PDF, small previews, the people's names and ID numbers, the contact
+email and the shipping address. Unfinished orders are deleted after 7 days; print files are deleted
+90 days after an order ships or is cancelled. Card numbers go to Stripe only.
+
+Order status: `draft` → `pay` (waiting for Stripe) → `new` → `proofed` → `printing` → `shipped` (or `cancelled`).
+Without `STRIPE_SECRET_KEY`, uploaded orders go straight to `new` marked `invoice`, and the owner bills the customer.
 
 **Owner routes** are for the Watchkeel Command Center's server (Sentinel Keel tab). They need
 `Authorization: Bearer <ADMIN_TOKEN>`, refuse any request that carries a browser `Origin`, and
@@ -52,6 +71,8 @@ Wrong passwords are limited to 10 per account per 15 minutes; unknown accounts g
 | `NODE_ENV` | `production` |
 | `ALLOWED_ORIGINS` | `https://sentinelkeel.click,https://www.sentinelkeel.click` |
 | `ADMIN_TOKEN` | long random string (32+ characters); the same value is `SK_ADMIN_TOKEN` on the Watchkeel service |
+| `STRIPE_SECRET_KEY` | optional: Stripe secret key for card payments (Checkout). Without it, orders are invoiced |
+| `APP_URL` | optional, default `https://sentinelkeel.click` (where Checkout returns) |
 
 ## Local run and test
 

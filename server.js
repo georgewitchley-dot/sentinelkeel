@@ -62,6 +62,27 @@ async function migrate() {
       key   text primary key,
       value jsonb not null
     );
+    create table if not exists orders (
+      id             text primary key,
+      account_id     text references accounts(id) on delete set null on update cascade,
+      status         text not null,
+      spec           jsonb not null,
+      price          jsonb not null,
+      cards          integer not null,
+      previews       jsonb not null default '[]',
+      file           bytea,
+      file_pages     integer,
+      pay            text,
+      stripe_session text,
+      paid_at        timestamptz,
+      tracking       text,
+      carrier        text,
+      history        jsonb not null default '[]',
+      created_at     timestamptz not null default now(),
+      updated_at     timestamptz not null default now()
+    );
+    create index if not exists orders_account on orders(account_id);
+    create index if not exists orders_status on orders(status, created_at desc);
   `);
 }
 
@@ -146,6 +167,123 @@ async function settings() {
   const v = { ...SETTINGS_DEFAULT, ...(r.rows[0]?.value || {}) };
   settingsCache = { v, at: Date.now() };
   return v;
+}
+
+/* ---------- card orders ---------- */
+// Printed-card orders are NOT end-to-end encrypted: the owner must see the cards to print and ship them.
+const STRIPE_KEY = process.env.STRIPE_SECRET_KEY || '';
+const APP_URL = process.env.APP_URL || 'https://sentinelkeel.click';
+const STRIPE_API = process.env.STRIPE_API_BASE || 'https://api.stripe.com'; // override only for tests
+const MAX_PDF = 80 * 1024 * 1024;
+const STATUSES = ['draft', 'pay', 'new', 'proofed', 'printing', 'shipped', 'cancelled'];
+const PRICING_DEFAULT = {
+  open: true, currency: 'usd', maxCards: 100,
+  tiers: [{ min: 1, each: 900 }, { min: 10, each: 700 }, { min: 50, each: 575 }, { min: 100, each: 495 }],
+  addons: { back: 100, thick: 100, slot: 40, overlay: 100 },
+  shipping: { flat: 700, freeOver: 6000 },
+};
+let pricingCache = null;
+async function pricing() {
+  if (pricingCache && pricingCache.at > Date.now() - 30000) return pricingCache.v;
+  const r = await pool.query("select value from settings where key = 'pricing'");
+  const v = { ...PRICING_DEFAULT, ...(r.rows[0]?.value || {}) };
+  pricingCache = { v, at: Date.now() };
+  return v;
+}
+const cents = (v, max = 100000) => { const n = Math.round(Number(v)); if (!Number.isFinite(n) || n < 0 || n > max) throw bad('price'); return n; };
+function cleanPricing(b, cur) {
+  const p = { ...cur };
+  if (b.open !== undefined) p.open = b.open !== false;
+  if (b.maxCards !== undefined) { const m = parseInt(b.maxCards, 10); if (!(m >= 1 && m <= 500)) throw bad('maxCards'); p.maxCards = m; }
+  if (b.tiers !== undefined) {
+    if (!Array.isArray(b.tiers) || !b.tiers.length || b.tiers.length > 8) throw bad('tiers');
+    const t = b.tiers.map(x => ({ min: parseInt(x?.min, 10), each: cents(x?.each) })).sort((a, c) => a.min - c.min);
+    if (t[0].min !== 1 || t.some((x, i) => !(x.min >= 1) || (i && x.min === t[i - 1].min))) throw bad('tiers');
+    p.tiers = t;
+  }
+  if (b.addons !== undefined) { const a = isObj(b.addons) ? b.addons : {}; p.addons = { back: cents(a.back), thick: cents(a.thick), slot: cents(a.slot), overlay: cents(a.overlay) }; }
+  if (b.shipping !== undefined) { const h = isObj(b.shipping) ? b.shipping : {}; p.shipping = { flat: cents(h.flat), freeOver: cents(h.freeOver, 10000000) }; }
+  return p;
+}
+const str = (v, max) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
+function cleanSpec(s, maxCards) {
+  if (!isObj(s)) throw bad('spec');
+  const one = (v, ok, d) => ok.includes(v) ? v : d;
+  const people = Array.isArray(s.people) ? s.people.slice(0, maxCards + 1).map(p => ({ name: str(p?.name, 80), idno: str(p?.idno, 40) })) : [];
+  if (!people.length) throw bad('no_cards');
+  if (people.length > maxCards) throw new HttpError(400, 'too_many', { max: maxCards });
+  const c = isObj(s.contact) ? s.contact : {}, h = isObj(s.ship) ? s.ship : {};
+  const out = {
+    kind: str(s.kind, 40), design: str(s.design, 60),
+    orient: one(s.orient, ['vertical', 'horizontal'], 'vertical'),
+    sides: s.sides === 2 ? 2 : 1, thick: s.thick === 40 ? 40 : 30,
+    slot: one(s.slot, ['none', 'short', 'long'], 'none'), overlay: one(s.overlay, ['none', 'clear', 'holo'], 'none'),
+    contact: { name: str(c.name, 80), email: str(c.email, 120).toLowerCase(), phone: str(c.phone, 30) },
+    ship: { name: str(h.name, 80), company: str(h.company, 80), line1: str(h.line1, 120), line2: str(h.line2, 120), city: str(h.city, 60), state: str(h.state, 30), zip: str(h.zip, 12), country: 'US' },
+    notes: str(s.notes, 500), people,
+  };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(out.contact.email)) throw bad('email');
+  if (!out.ship.name || !out.ship.line1 || !out.ship.city || !/^[A-Za-z]{2}$/.test(out.ship.state) || !/^\d{5}(-\d{4})?$/.test(out.ship.zip)) throw bad('address');
+  out.ship.state = out.ship.state.toUpperCase();
+  return out;
+}
+function quote(spec, n, P) {
+  const tier = [...P.tiers].reverse().find(t => n >= t.min) || P.tiers[0];
+  const a = P.addons, lines = [{ label: 'Printed cards', each: tier.each, qty: n }];
+  if (spec.sides === 2) lines.push({ label: 'Printed back', each: a.back, qty: n });
+  if (spec.thick === 40) lines.push({ label: 'Thick 40 mil cards', each: a.thick, qty: n });
+  if (spec.slot !== 'none') lines.push({ label: 'Slot punch', each: a.slot, qty: n });
+  if (spec.overlay !== 'none') lines.push({ label: spec.overlay === 'holo' ? 'Holographic overlay' : 'Clear protective overlay', each: a.overlay, qty: n });
+  const subtotal = lines.reduce((t, l) => t + l.each * l.qty, 0);
+  const shipping = subtotal >= P.shipping.freeOver ? 0 : P.shipping.flat;
+  return { currency: P.currency, lines, subtotal, shipping, total: subtotal + shipping, tier: tier.min };
+}
+const newOrderId = () => 'SK-' + crypto.randomBytes(5).toString('hex').toUpperCase().slice(0, 8);
+async function stripe(method, path, form) {
+  const r = await fetch(STRIPE_API + '/v1' + path, {
+    method, headers: { Authorization: 'Bearer ' + STRIPE_KEY, 'Content-Type': 'application/x-www-form-urlencoded', ...(form?.idem ? { 'Idempotency-Key': form.idem } : {}) },
+    body: form ? new URLSearchParams(form.data).toString() : undefined,
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { console.error('stripe', r.status, j?.error?.message); throw new HttpError(502, 'payments'); }
+  return j;
+}
+async function checkout(o) {
+  const d = {
+    mode: 'payment', client_reference_id: o.id, 'metadata[order]': o.id, customer_email: o.spec.contact.email,
+    success_url: `${APP_URL}/?order=${o.id}&paid=1`, cancel_url: `${APP_URL}/?order=${o.id}&paid=0`,
+  };
+  const items = o.price.lines.filter(l => l.each > 0).map(l => ({ name: l.label, amount: l.each, qty: l.qty }));
+  if (o.price.shipping) items.push({ name: 'Shipping', amount: o.price.shipping, qty: 1 });
+  items.forEach((it, i) => {
+    d[`line_items[${i}][quantity]`] = it.qty;
+    d[`line_items[${i}][price_data][currency]`] = o.price.currency;
+    d[`line_items[${i}][price_data][unit_amount]`] = it.amount;
+    d[`line_items[${i}][price_data][product_data][name]`] = `${it.name} · order ${o.id}`;
+  });
+  return stripe('POST', '/checkout/sessions', { data: d, idem: 'sk-order-' + o.id + '-' + o.price.total });
+}
+async function refreshPaid(o) {
+  if (o.status !== 'pay' || !o.stripe_session || !STRIPE_KEY) return o;
+  const cs = await stripe('GET', '/checkout/sessions/' + encodeURIComponent(o.stripe_session));
+  if (cs.payment_status === 'paid' && cs.amount_total === o.price.total && cs.client_reference_id === o.id) {
+    const r = await pool.query(`update orders set status = 'new', paid_at = now(), updated_at = now(),
+        history = history || $2::jsonb where id = $1 and status = 'pay' returning *`,
+      [o.id, JSON.stringify([{ at: new Date().toISOString(), status: 'new', by: 'payment' }])]);
+    return r.rows[0] || o;
+  }
+  return o;
+}
+const pubOrder = o => ({ id: o.id, status: o.status, cards: o.cards, price: o.price, pay: o.pay, paid_at: o.paid_at, tracking: o.tracking, carrier: o.carrier,
+  created_at: o.created_at, updated_at: o.updated_at, design: o.spec.design, kind: o.spec.kind, sides: o.spec.sides, ship: o.spec.ship });
+function countPages(buf) { const m = buf.toString('latin1').match(/\/Type\s*\/Page(?![s\w])/g); return m ? m.length : 0; }
+function readRaw(req, max) {
+  return new Promise((resolve, reject) => {
+    let size = 0; const parts = [];
+    req.on('data', c => { size += c.length; if (size > max) { reject(new HttpError(413, 'too_large')); req.destroy(); } else parts.push(c); });
+    req.on('end', () => resolve(Buffer.concat(parts)));
+    req.on('error', reject);
+  });
 }
 
 /* ---------- http plumbing ---------- */
@@ -337,6 +475,73 @@ const routes = {
     return { notice: st.notice.on && st.notice.text ? { text: st.notice.text, level: st.notice.level } : null, signupsOpen: st.signupsOpen };
   },
 
+
+  /* ----- printed card orders ----- */
+  'GET /v1/pricing': async () => {
+    const P = await pricing();
+    return { ...P, payments: STRIPE_KEY ? 'card' : 'invoice' };
+  },
+
+  'POST /v1/orders': async ({ user, body }) => {
+    const P = await pricing();
+    if (!P.open) throw new HttpError(403, 'orders_closed');
+    if (limited('order|' + user.id, 20, 3600e3)) throw new HttpError(429, 'slow_down');
+    const spec = cleanSpec(body.spec, P.maxCards);
+    const n = spec.people.length;
+    const previews = (Array.isArray(body.previews) ? body.previews : []).slice(0, n)
+      .map(v => typeof v === 'string' && v.length < 60000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v) ? v : null);
+    const price = quote(spec, n, P);
+    const id = newOrderId();
+    await pool.query(`insert into orders(id, account_id, status, spec, price, cards, previews, history) values ($1,$2,'draft',$3,$4,$5,$6,$7)`,
+      [id, user.id, spec, price, n, JSON.stringify(previews), JSON.stringify([{ at: new Date().toISOString(), status: 'draft', by: 'customer' }])]);
+    return { status: 201, body: { id, price, pages: n * spec.sides } };
+  },
+
+  // Body: the print-ready PDF itself (application/pdf), one page per card side.
+  'PUT /v1/orders/file': async ({ user, query, raw }) => {
+    const id = String(query.get('id') || '');
+    const o = (await pool.query('select * from orders where id = $1 and account_id = $2', [id, user.id])).rows[0];
+    if (!o) throw new HttpError(404, 'no_order');
+    if (o.status !== 'draft') throw new HttpError(409, 'not_draft');
+    if (raw.length < 100 || raw.subarray(0, 5).toString('latin1') !== '%PDF-') throw bad('not_pdf');
+    const pages = countPages(raw);
+    if (pages !== o.cards * o.spec.sides) throw new HttpError(400, 'pages', { want: o.cards * o.spec.sides, got: pages });
+    let status = 'new', pay = 'invoice', url = null, sessionId = null;
+    if (STRIPE_KEY) {
+      const cs = await checkout(o);
+      status = 'pay'; pay = 'card'; url = cs.url; sessionId = cs.id;
+    }
+    await pool.query(`update orders set file = $2, file_pages = $3, status = $4, pay = $5, stripe_session = $6, updated_at = now(),
+        history = history || $7::jsonb where id = $1`,
+      [id, raw, pages, status, pay, sessionId, JSON.stringify([{ at: new Date().toISOString(), status, by: 'customer' }])]);
+    console.log(`order ${id}: ${o.cards} card(s), ${o.price.total} cents, ${pay}`);
+    return { id, status, pay, url };
+  },
+
+  'POST /v1/orders/confirm': async ({ user, body }) => {
+    let o = (await pool.query('select * from orders where id = $1 and account_id = $2', [String(body.id || ''), user.id])).rows[0];
+    if (!o) throw new HttpError(404, 'no_order');
+    if (o.status === 'pay') o = await refreshPaid(o);
+    if (o.status === 'pay' && STRIPE_KEY && o.stripe_session && body.retry) {
+      const cs = await stripe('GET', '/checkout/sessions/' + encodeURIComponent(o.stripe_session));
+      return { order: pubOrder(o), url: cs.status === 'open' ? cs.url : null };
+    }
+    return { order: pubOrder(o) };
+  },
+
+  'GET /v1/orders': async ({ user }) => {
+    const r = await pool.query(`select * from orders where account_id = $1 and status <> 'draft' order by created_at desc limit 100`, [user.id]);
+    return { orders: r.rows.map(pubOrder) };
+  },
+
+  'POST /v1/orders/cancel': async ({ user, body }) => {
+    const r = await pool.query(`update orders set status = 'cancelled', file = null, updated_at = now(),
+        history = history || $3::jsonb where id = $1 and account_id = $2 and status in ('draft','pay') returning id`,
+      [String(body.id || ''), user.id, JSON.stringify([{ at: new Date().toISOString(), status: 'cancelled', by: 'customer' }])]);
+    if (!r.rowCount) throw new HttpError(409, 'cannot_cancel');
+    return { ok: true };
+  },
+
   /* ----- owner (Command Center) routes: Authorization: Bearer ADMIN_TOKEN, server to server ----- */
   // What the owner sees: sign-in names, account names, dates, sizes and device counts.
   // Never badges, photos or settings: those are encrypted and the server cannot read them.
@@ -410,8 +615,75 @@ const routes = {
     return { settings: await settings() };
   },
 
+  'GET /v1/admin/orders': async ({ query }) => {
+    const st = String(query.get('status') || '');
+    const term = String(query.get('q') || '').toLowerCase().slice(0, 120);
+    // Card payments are confirmed when the customer returns; catch the ones who closed the tab.
+    if (STRIPE_KEY) {
+      const waiting = (await pool.query(`select * from orders where status = 'pay' and updated_at > now() - interval '2 days' order by updated_at desc limit 10`)).rows;
+      for (const o of waiting) await refreshPaid(o).catch(() => {});
+    }
+    const r = await pool.query(`select id, account_id, status, cards, price, pay, paid_at, tracking, carrier, created_at, updated_at,
+        spec->'contact' as contact, spec->'ship' as ship, spec->>'design' as design, spec->>'kind' as kind, spec->'sides' as sides,
+        file is not null as has_file
+      from orders
+      where status <> 'draft' and ($1 = '' or status = $1)
+        and ($2 = '' or lower(id) like '%' || $2 || '%' or lower(spec->'contact'->>'email') like '%' || $2 || '%'
+             or lower(spec->'ship'->>'name') like '%' || $2 || '%' or lower(coalesce(spec->'ship'->>'company','')) like '%' || $2 || '%')
+      order by created_at desc limit 300`, [STATUSES.includes(st) ? st : '', term]);
+    const c = (await pool.query(`select status, count(*)::int as n from orders where status <> 'draft' group by status`)).rows;
+    const m = (await pool.query(`select coalesce(sum((price->>'total')::int), 0)::bigint as revenue30, count(*)::int as orders30, coalesce(sum(cards),0)::int as cards30
+      from orders where paid_at > now() - interval '30 days' or (pay = 'invoice' and status not in ('draft','cancelled') and created_at > now() - interval '30 days')`)).rows[0];
+    return { orders: r.rows, counts: Object.fromEntries(c.map(x => [x.status, x.n])), revenue30: Number(m.revenue30), orders30: m.orders30, cards30: m.cards30, payments: STRIPE_KEY ? 'card' : 'invoice' };
+  },
+
+  'GET /v1/admin/order': async ({ query }) => {
+    let o = (await pool.query('select * from orders where id = $1', [String(query.get('id') || '')])).rows[0];
+    if (!o) throw new HttpError(404, 'no_order');
+    if (o.status === 'pay') o = await refreshPaid(o).catch(() => o);
+    const { file, ...rest } = o;
+    return { order: { ...rest, has_file: !!file, file_bytes: file ? file.length : 0 } };
+  },
+
+  // The print-ready PDF, as stored (binary).
+  'GET /v1/admin/order/file': async ({ query }) => {
+    const r = await pool.query('select file from orders where id = $1', [String(query.get('id') || '')]);
+    if (!r.rows[0]?.file) throw new HttpError(404, 'no_file');
+    return { pdf: r.rows[0].file };
+  },
+
+  'POST /v1/admin/order': async ({ body }) => {
+    const o = (await pool.query('select * from orders where id = $1', [String(body.id || '')])).rows[0];
+    if (!o) throw new HttpError(404, 'no_order');
+    const sets = [], vals = [o.id], ev = { at: new Date().toISOString(), by: 'owner' };
+    if (body.status !== undefined) {
+      if (!['new', 'proofed', 'printing', 'shipped', 'cancelled'].includes(body.status)) throw bad('status');
+      if (o.status === 'draft' || o.status === 'pay') { if (body.status !== 'cancelled' && !body.markPaid) throw new HttpError(409, 'unpaid'); }
+      vals.push(body.status); sets.push(`status = $${vals.length}`); ev.status = body.status;
+      if (body.markPaid && o.status === 'pay') { sets.push('paid_at = now()'); ev.paid = 'marked by owner'; }
+    }
+    if (body.tracking !== undefined) { vals.push(str(body.tracking, 60)); sets.push(`tracking = $${vals.length}`); ev.tracking = str(body.tracking, 60); }
+    if (body.carrier !== undefined) { vals.push(['USPS', 'UPS', 'FedEx', 'DHL', 'Other'].includes(body.carrier) ? body.carrier : 'Other'); sets.push(`carrier = $${vals.length}`); }
+    if (body.note !== undefined) ev.note = str(body.note, 300);
+    if (body.emailed) ev.emailed = true;
+    if (!sets.length && !ev.note && !ev.emailed) throw bad('nothing');
+    vals.push(JSON.stringify([ev]));
+    const r = await pool.query(`update orders set ${[...sets, 'updated_at = now()', `history = history || $${vals.length}::jsonb`].join(', ')} where id = $1 returning *`, vals);
+    console.log(`owner: order ${o.id} ${ev.status || 'updated'}`);
+    const { file, ...rest } = r.rows[0];
+    return { order: { ...rest, has_file: !!file, file_bytes: file ? file.length : 0 } };
+  },
+
+  'GET /v1/admin/pricing': async () => ({ pricing: await pricing(), payments: STRIPE_KEY ? 'card' : 'invoice' }),
+  'PUT /v1/admin/pricing': async ({ body }) => {
+    const next = cleanPricing(body, await pricing());
+    await pool.query(`insert into settings(key, value) values ('pricing', $1) on conflict (key) do update set value = excluded.value`, [next]);
+    pricingCache = null;
+    return { pricing: await pricing(), payments: STRIPE_KEY ? 'card' : 'invoice' };
+  },
+
 };
-const PUBLIC = new Set(['GET /v1/health', 'GET /v1/notice', 'POST /v1/prelogin', 'POST /v1/register', 'POST /v1/login', 'POST /v1/recover/start', 'POST /v1/recover']);
+const PUBLIC = new Set(['GET /v1/health', 'GET /v1/notice', 'GET /v1/pricing', 'POST /v1/prelogin', 'POST /v1/register', 'POST /v1/login', 'POST /v1/recover/start', 'POST /v1/recover']);
 const isAdmin = key => key.includes(' /v1/admin/');
 function adminOk(req) {
   const m = /^Bearer (.+)$/.exec(req.headers.authorization || '');
@@ -432,7 +704,8 @@ const server = http.createServer(async (req, res) => {
   const o = req.headers.origin;
   if (o && !ORIGINS.includes(o)) return send(res, 403, { error: 'origin' });
   try {
-    const ctx = { req, ip: ipOf(req), query: url.searchParams, body: req.method === 'GET' ? {} : await readJson(req) };
+    const rawRoute = key === 'PUT /v1/orders/file';
+    const ctx = { req, ip: ipOf(req), query: url.searchParams, body: req.method === 'GET' || rawRoute ? {} : await readJson(req) };
     if (isAdmin(key)) {
       // owner routes are for the Command Center's server only: never from a browser page
       if (o) throw new HttpError(403, 'forbidden');
@@ -440,7 +713,9 @@ const server = http.createServer(async (req, res) => {
       if (f && f.n >= 10 && f.reset > Date.now()) throw new HttpError(429, 'slow_down');
       if (!adminOk(req)) { limited('admfail|' + ctx.ip, 10, 900e3); throw new HttpError(401, 'owner_only'); }
     } else if (!PUBLIC.has(key)) { ctx.user = await auth(req); if (!ctx.user) throw new HttpError(401, 'signed_out'); }
+    if (rawRoute) ctx.raw = await readRaw(req, MAX_PDF);
     const out = await fn(ctx);
+    if (out && Buffer.isBuffer(out.pdf)) { res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Length': out.pdf.length }); return res.end(out.pdf); }
     if (out && out.status && out.body) send(res, out.status, out.body); else send(res, 200, out);
   } catch (e) {
     if (e instanceof HttpError) return send(res, e.status, { error: e.code, ...(e.extra || {}) });
@@ -450,7 +725,12 @@ const server = http.createServer(async (req, res) => {
 });
 server.requestTimeout = 120000;
 
-setInterval(() => pool.query('delete from sessions where expires_at < now()').catch(() => {}), 3600e3).unref();
+setInterval(() => {
+  pool.query('delete from sessions where expires_at < now()').catch(() => {});
+  // Unfinished orders go after 7 days; print files 90 days after an order ships or is cancelled.
+  pool.query(`delete from orders where status in ('draft','pay') and updated_at < now() - interval '7 days'`).catch(() => {});
+  pool.query(`update orders set file = null where file is not null and status in ('shipped','cancelled') and updated_at < now() - interval '90 days'`).catch(() => {});
+}, 3600e3).unref();
 
 migrate().then(() => server.listen(PORT, () => console.log(`Sentinel Keel API on :${PORT}`)))
   .catch(e => { console.error('startup failed', e); process.exit(1); });

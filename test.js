@@ -74,6 +74,41 @@ const wrap = () => ({ s: 'AAAA', i: 'BBBB', c: 'CCCC', n: 600000 });
     r = await own('POST', '/v1/admin/account', { id: aid, action: 'delete', confirm: aid }); assert.equal(r.s, 200);
     r = await call('POST', '/v1/login', { id: aid, auth }); assert.equal(r.s, 401, 'deleted');
     r = await own('POST', '/v1/admin/account', { id: aid, action: 'resume' }); assert.equal(r.s, 404);
+    // printed card orders (no Stripe key locally: orders become "invoice")
+    const fakePdf = n => Buffer.from('%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Count ' + n + ' >> endobj\n' + Array.from({ length: n }, (_, i) => `${3 + i} 0 obj << /Type /Page /Parent 2 0 R >> endobj\n`).join('') + '%%EOF\n');
+    r = await call('GET', '/v1/pricing'); assert.equal(r.s, 200); assert.equal(r.j.tiers[0].each, 900);
+    const oid = 'ord' + Date.now() % 1e6;
+    r = await call('POST', '/v1/register', { id: oid, salt: 'c2FsdA==', auth, dek, meta: { ...meta, acct: { id: oid } }, vault: { i: 'a', c: 'b' } }); const to = r.j.token;
+    const spec = { kind: 'Employee ID', design: 'Corporate ID', orient: 'vertical', sides: 2, thick: 30, slot: 'short', overlay: 'none',
+      contact: { name: 'Pat Lee', email: 'Pat@Example.com' }, ship: { name: 'Pat Lee', line1: '1 Main St', city: 'Austin', state: 'tx', zip: '78701' },
+      people: Array.from({ length: 12 }, (_, i) => ({ name: 'Person ' + i, idno: 'E' + i })) };
+    r = await call('POST', '/v1/orders', { spec }); assert.equal(r.s, 401, 'orders need sign-in');
+    r = await call('POST', '/v1/orders', { spec: { ...spec, ship: { ...spec.ship, zip: 'abc' } } }, to); assert.equal(r.j.error, 'address');
+    r = await call('POST', '/v1/orders', { spec, previews: ['data:image/jpeg;base64,AAAA', 'javascript:x'] }, to); assert.equal(r.s, 201);
+    const ord = r.j.id; // 12 cards at the 10+ tier ($7) + back $1 + slot $0.40 = $101 → free shipping
+    assert.equal(r.j.price.subtotal, 12 * (700 + 100 + 40)); assert.equal(r.j.price.shipping, 0); assert.equal(r.j.pages, 24);
+    const put = (id, buf, tk = to) => fetch(API + '/v1/orders/file?id=' + id, { method: 'PUT', headers: { 'Content-Type': 'application/pdf', Origin: 'https://sentinelkeel.click', Authorization: 'Bearer ' + tk }, body: buf }).then(async x => ({ s: x.status, j: await x.json() }));
+    r = await put(ord, fakePdf(23)); assert.equal(r.s, 400); assert.equal(r.j.error, 'pages');
+    r = await put(ord, fakePdf(24), t4 || to); assert.ok(r.s === 404 || r.s === 401, 'only the owner of the order uploads');
+    r = await put(ord, fakePdf(24)); assert.equal(r.s, 200); assert.equal(r.j.status, 'new'); assert.equal(r.j.pay, 'invoice');
+    r = await put(ord, fakePdf(24)); assert.equal(r.s, 409, 'file only once');
+    r = await call('GET', '/v1/orders', null, to); assert.equal(r.j.orders.length, 1); assert.equal(r.j.orders[0].status, 'new'); assert.equal(r.j.orders[0].file, undefined);
+    r = await call('POST', '/v1/orders/cancel', { id: ord }, to); assert.equal(r.s, 409, 'paid orders are not cancelled by the customer');
+    r = await own('GET', '/v1/admin/orders?q=pat@example'); assert.equal(r.s, 200); const lo = r.j.orders.find(o => o.id === ord);
+    assert.ok(lo && lo.has_file && lo.contact.email === 'pat@example.com' && lo.ship.state === 'TX'); assert.ok(r.j.counts.new >= 1);
+    r = await own('GET', '/v1/admin/order?id=' + ord); assert.equal(r.j.order.spec.people.length, 12); assert.equal(r.j.order.previews[1], null); assert.equal(r.j.order.file, undefined);
+    let f = await fetch(API + '/v1/admin/order/file?id=' + ord, { headers: { Authorization: 'Bearer ' + ADM } }); assert.equal(f.headers.get('content-type'), 'application/pdf');
+    assert.equal((await f.arrayBuffer()).byteLength, fakePdf(24).length);
+    r = await own('POST', '/v1/admin/order', { id: ord, status: 'shipped', tracking: '9400 1000', carrier: 'USPS', emailed: true }); assert.equal(r.s, 200); assert.equal(r.j.order.tracking, '9400 1000');
+    assert.equal(r.j.order.history.at(-1).status, 'shipped');
+    r = await call('GET', '/v1/orders', null, to); assert.equal(r.j.orders[0].status, 'shipped'); assert.equal(r.j.orders[0].carrier, 'USPS');
+    r = await own('PUT', '/v1/admin/pricing', { tiers: [{ min: 5, each: 100 }] }); assert.equal(r.s, 400, 'first tier starts at 1');
+    r = await own('PUT', '/v1/admin/pricing', { tiers: [{ min: 1, each: 1000 }, { min: 25, each: 600 }], open: false }); assert.equal(r.s, 200);
+    r = await call('POST', '/v1/orders', { spec }, to); assert.equal(r.s, 403); assert.equal(r.j.error, 'orders_closed');
+    r = await own('PUT', '/v1/admin/pricing', { tiers: [{ min: 1, each: 900 }, { min: 10, each: 700 }, { min: 50, each: 575 }, { min: 100, each: 495 }], open: true });
+    r = await call('POST', '/v1/orders', { spec: { ...spec, sides: 1, people: [{ name: 'Solo' }] } }, to); assert.equal(r.j.price.total, 900 + 40 + 700, 'one card + slot + shipping');
+    r = await call('POST', '/v1/orders/cancel', { id: r.j.id }, to); assert.equal(r.s, 200, 'unfinished order cancelled');
+    console.log('order routes passed');
     console.log('owner routes passed');
   } else console.log('(owner routes skipped: set ADMIN_TOKEN)');
   console.log('API tests passed');
