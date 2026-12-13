@@ -252,6 +252,8 @@ footer button:hover{color:var(--g);box-shadow:none}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--g)}.stack td:empty{display:none}.g2{grid-template-columns:minmax(0,1fr)}}
 #skNotice{position:sticky;top:0;z-index:60;display:flex;gap:12px;align-items:center;justify-content:center;padding:9px 44px 9px 16px;background:#16324a;color:#e8f3ff;font-size:14px;line-height:1.4;text-align:center;border-bottom:1px solid #2b5878}#skNotice.warn{background:#4a3a10;color:#fff3cf;border-color:#8a6d1a}#skNotice[hidden]{display:none!important}#skNoticeX{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:4px 8px}
 /* order wizard */
+#t-order[data-ful=digital] .shipOnly{display:none}
+.kinds.ful{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 #t-order{text-align:left}
 #t-order>h2,#t-order>.lead{text-align:center}
 .steps{list-style:none;display:flex;gap:6px;margin:0 auto 16px;padding:0;max-width:1180px;overflow-x:auto}
@@ -544,7 +546,7 @@ footer button:hover{color:var(--g);box-shadow:none}
     </div></details>
     </div>
     <div id="stage">
-    <div class="row"><button id="undo" title="Undo (Ctrl+Z)">Undo</button><button id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button><button id="newB">New badge</button><button id="presentB" class="pri" title="Show the badge full screen with a live validity bar">Present badge</button></div>
+    <div class="row"><button id="newB">New badge</button><button id="presentB" class="pri" title="Show the badge full screen with a live validity bar">Present badge</button></div>
     <p class="sample-note" id="sampleNote" hidden>Example badge with sample details. Replace them with your own.</p>
     <div class="seg" role="group" aria-label="Side"><button id="sideF" aria-pressed="true">Front</button><button id="sideB" aria-pressed="false">Back</button></div>
     <canvas id="cv" width="638" height="1013" role="img" aria-label="Badge preview"></canvas>
@@ -648,20 +650,22 @@ footer button:hover{color:var(--g);box-shadow:none}
 
   <!-- BATCH -->
   <section class="tab" id="t-order" role="tabpanel" hidden>
-   <h2>Order printed cards</h2>
-   <p class="lead">Design your cards, add your people, and we print them on PVC cards and mail them to you. Five short steps, with a live preview and the price at every step.</p>
+   <h2>Order your cards</h2>
+   <p class="lead">Design your cards and add your people. Then have us print them on PVC cards and mail them to you, or buy the design only as print-ready files. Five short steps, with a live preview and the price at every step.</p>
    <div id="ordMine" class="ordMine" hidden><div class="ordMineH"><h3>Your orders</h3><button id="ordRefresh" class="link">Refresh</button></div><div id="ordList"></div></div>
    <ol class="steps" id="ordSteps" aria-label="Order steps">
     <li><button data-step="1"><b>1</b><span>Card type</span></button></li>
     <li><button data-step="2"><b>2</b><span>Design</span></button></li>
     <li><button data-step="3"><b>3</b><span>People</span></button></li>
-    <li><button data-step="4"><b>4</b><span>Options &amp; shipping</span></button></li>
+    <li><button data-step="4"><b>4</b><span id="ordS4L">Options &amp; shipping</span></button></li>
     <li><button data-step="5"><b>5</b><span>Review &amp; pay</span></button></li>
    </ol>
    <div class="ordWrap">
     <div class="ordMain">
      <div class="ordStep" data-s="1">
-      <h3>What kind of card?</h3>
+      <h3>What would you like?</h3>
+      <div class="kinds ful" id="ordFul"></div>
+      <h3 style="margin-top:18px">What kind of card?</h3>
       <div class="kinds" id="ordKinds"></div>
       <h3 style="margin-top:18px">Pick a design</h3>
       <div class="ordTpls" id="ordTpls"></div>
@@ -699,23 +703,23 @@ footer button:hover{color:var(--g);box-shadow:none}
      <div class="ordStep" data-s="4" hidden>
       <h3>Card options</h3>
       <div class="opts" id="ooOpts"></div>
-      <h3 style="margin-top:18px">Contact and shipping</h3>
-      <p class="small mut">We ship to US addresses. We email order updates and tracking to this address.</p>
+      <h3 style="margin-top:18px" id="osH">Contact and shipping</h3>
+      <p class="small mut" id="osP">We ship to US addresses. We email order updates and tracking to this address.</p>
       <div class="g2">
-       <label for="osName">Ship to (name)<input id="osName" maxlength="80" autocomplete="name"></label>
-       <label for="osCo">Company (optional)<input id="osCo" maxlength="80" autocomplete="organization"></label>
+       <label class="shipOnly" for="osName">Ship to (name)<input id="osName" maxlength="80" autocomplete="name"></label>
+       <label class="shipOnly" for="osCo">Company (optional)<input id="osCo" maxlength="80" autocomplete="organization"></label>
        <label for="osEmail">Email for updates<input id="osEmail" type="email" maxlength="120" autocomplete="email"></label>
        <label for="osPhone">Phone (optional)<input id="osPhone" type="tel" maxlength="30" autocomplete="tel"></label>
-       <label for="osL1">Street address<input id="osL1" maxlength="120" autocomplete="address-line1"></label>
-       <label for="osL2">Apartment, suite, unit (optional)<input id="osL2" maxlength="120" autocomplete="address-line2"></label>
-       <label for="osCity">City<input id="osCity" maxlength="60" autocomplete="address-level2"></label>
-       <div class="g2"><label for="osState">State<input id="osState" maxlength="2" autocomplete="address-level1" placeholder="TX" style="text-transform:uppercase"></label><label for="osZip">ZIP code<input id="osZip" maxlength="10" inputmode="numeric" autocomplete="postal-code"></label></div>
+       <label class="shipOnly" for="osL1">Street address<input id="osL1" maxlength="120" autocomplete="address-line1"></label>
+       <label class="shipOnly" for="osL2">Apartment, suite, unit (optional)<input id="osL2" maxlength="120" autocomplete="address-line2"></label>
+       <label class="shipOnly" for="osCity">City<input id="osCity" maxlength="60" autocomplete="address-level2"></label>
+       <div class="g2 shipOnly"><label for="osState">State<input id="osState" maxlength="2" autocomplete="address-level1" placeholder="TX" style="text-transform:uppercase"></label><label for="osZip">ZIP code<input id="osZip" maxlength="10" inputmode="numeric" autocomplete="postal-code"></label></div>
       </div>
       <label for="osNotes" style="margin-top:10px">Notes for us (optional)<textarea id="osNotes" maxlength="500" style="min-height:60px"></textarea></label>
      </div>
      <div class="ordStep" data-s="5" hidden>
       <h3>Check every card</h3>
-      <p class="small mut">This is exactly what we print. Zoom in on any card by clicking it.</p>
+      <p class="small mut" id="orLead">This is exactly what we print. Zoom in on any card by clicking it.</p>
       <div id="orWarn"></div>
       <div id="orGrid" class="orGrid"></div>
       <label class="ck" for="orOk" style="margin-top:12px"><input id="orOk" type="checkbox"> I have permission to make ID cards for these people, and the names, photos and details are correct.</label>
@@ -766,7 +770,7 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
     </div>
     <div class="panel">
      <h3>Automatic screen hiding</h3>
-     <label for="s-lock">Hide the screen after no activity for<select id="s-lock"><option value="1">1 minute</option><option value="2">2 minutes</option><option value="3">3 minutes</option><option value="5">5 minutes (longest allowed)</option></select></label>
+     <label for="s-lock">Hide the screen after no activity for<select id="s-lock"><option value="1">1 minute</option><option value="2">2 minutes</option><option value="3">3 minutes</option><option value="5">5 minutes</option><option value="0">Never (turn off auto-hide)</option></select></label>
      <label class="ck"><input type="checkbox" id="s-blur"> Also hide when I switch to another tab or app</label>
      <p class="small mut">Hiding clears the decryption key and your badges from memory. Press Ctrl+Shift+L to hide at once.</p>
     </div>
@@ -855,7 +859,7 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 </thead>
 <tbody>
 <tr>
-<td>No activity for your chosen time (1 to 5 minutes)</td>
+<td>No activity for your chosen time (1 to 5 minutes, or never if you turn auto-hide off)</td>
 <td>A 30-second warning appears, then the screen hides</td>
 </tr>
 <tr>
@@ -913,7 +917,7 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 <p><strong>Back of badge:</strong> terms of use, a return address, an emergency contact and a signature line, plus the barcode and microtext.</p>
 <p><strong>To finish:</strong> under the preview, a row of buttons names anything the badge still needs, such as a photo, badge number or licence expiry. Press one to jump to that field. When nothing is missing it reads "Ready to print".</p>
 <p><strong>Present badge</strong> shows the badge full screen, for showing to a client, a site manager or an inspector. Tap the card to flip it. A live bar under the card shows LIVE · VALID with the current time and date, so a screenshot is easy to spot. It turns red and reads EXPIRED or LICENCE EXPIRED when a date has passed. Press Close or Esc. Present mode closes when the screen hides.</p>
-<p>Use Front and Back above the preview to switch sides. Undo (Ctrl+Z) and Redo (Ctrl+Shift+Z) keep a history of your changes. New badge starts a fresh badge in the current style. Every change saves to the encrypted vault, and the indicator at top left shows "Saved · encrypted".</p></section>
+<p>Use Front and Back above the preview to switch sides. Press Ctrl+Z (Cmd+Z on a Mac) to undo a change and Ctrl+Shift+Z to redo it. New badge starts a fresh badge in the current style. Every change saves to the encrypted vault, and the indicator at top left shows "Saved · encrypted".</p></section>
 <section class="msec" id="m6"><h3>6. Security officer badges</h3><p>The Security officer panel turns any badge into an officer credential. It adds the officer's role, team, sites and guard licence.</p>
 <div class="scroll"><table class="stack">
 <thead>
@@ -1077,7 +1081,7 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 </tbody>
 </table></div>
 <p>The face check runs in browsers that offer face detection. In other browsers, turn on print guides in Card printer and line the face up with the oval on the preview.</p>
-<p><strong>Auto-fix lighting</strong> stretches the brightness and contrast of a dark or flat photo, then checks it again. Undo brings back the original. <strong>Check photo</strong> runs the checks again at any time.</p>
+<p><strong>Auto-fix lighting</strong> stretches the brightness and contrast of a dark or flat photo, then checks it again. Ctrl+Z brings back the original. <strong>Check photo</strong> runs the checks again at any time.</p>
 <p>Badges whose photo fails show "Photo needs fixing" in the Library. Exporting one asks you to fix it first or export anyway.</p></section>
 <section class="msec" id="m9"><h3>9. Brand kits</h3><p>A brand kit saves a design so every badge for a client or site looks the same.</p>
 <ul>
@@ -1193,7 +1197,12 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 </ul>
 <p>Always print at 100% scale (actual size). Print one test card before a full batch to check orientation and the back-side flip.</p>
 <p><strong>Export checks.</strong> Before any export, Sentinel Keel stops badges that name a police, military or government body, as the Acceptable Use Policy requires. It also applies the owner rules: password before export, a stamp watermark on every export, and the expired-licence block.</p></section>
-<section class="msec" id="m14"><h3>14. Order printed cards</h3><p>Open <strong>Order cards</strong> to have real PVC ID cards printed and mailed to you. The wizard has five steps, and the card preview and the price stay on the right the whole time.</p>
+<section class="msec" id="m14"><h3>14. Order printed cards</h3><p>Open <strong>Order cards</strong> to buy your cards. First choose what you want:</p>
+<ul>
+<li><strong>Designed and printed:</strong> we print real PVC ID cards and mail them to you.</li>
+<li><strong>Design only:</strong> you buy the finished designs as one print-ready PDF (exact CR80 size, 300 dpi, one page per side) and print them yourself or at any print shop. The download is ready as soon as you pay, under <strong>Your orders</strong>.</li>
+</ul>
+<p>The wizard has five steps, and the card preview and the price stay on the right the whole time. For design only, step 4 asks only for the sides and your email.</p>
 <ol>
 <li><strong>Card type.</strong> Pick Employee ID, Security officer, Contractor ID or Visitor pass, then a design, and vertical or horizontal. Every card is standard CR80 size (3.375 × 2.125 in), like a credit card, so it fits badge holders and card readers.</li>
 <li><strong>Design.</strong> Enter your organization name, add your logo, and pick a color pair (or your own colors, or a saved brand kit). Add the "If found, return to" address and phone for the back.</li>
@@ -1254,7 +1263,7 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 <section class="msec" id="m16"><h3>16. Security settings</h3><p>The Security tab controls how your vault is protected.</p>
 <ul>
 <li><strong>Storage encryption:</strong> every badge, photo, log entry and setting is sealed with AES-256-GCM. Keys come from your password with PBKDF2-SHA-256 at 600,000 rounds.</li>
-<li><strong>Automatic screen hiding:</strong> 1 to 5 minutes, and optionally on tab or app switch.</li>
+<li><strong>Automatic screen hiding:</strong> after 1 to 5 minutes without activity, or <strong>Never</strong> to turn it off (not recommended on shared computers), and optionally on tab or app switch.</li>
 <li><strong>Screen watermark:</strong> a faint CONFIDENTIAL · name · date time pattern over the whole app, so photos of the screen can be traced. Set its text and strength.</li>
 <li><strong>Your name:</strong> used in the watermark and the activity log.</li>
 <li><strong>Owner rules:</strong> ask for the password before exporting or printing; ask for the password before deleting; stamp a watermark (such as SPECIMEN) on every export; block exports when a guard licence has expired. Changing any owner rule asks for your password.</li>
@@ -1671,7 +1680,7 @@ const BACK_TEXT='This badge remains the property of the issuing organization. We
 function blank(t='corp'){const T=TPL[t];return{id:uid(),tpl:t,layout:T.layout,name:'',title:'',org:'',dept:'',event:'',idno:'',issued:today(),expires:'',access:T.access||'',photo:null,pz:1,px:0,py:0,shape:'rounded',logo:null,c1:T.c1,c2:T.c2,bg1:T.bg1,bg2:T.bg2,ink:T.ink,font:T.font,barcode:true,micro:true,wm:{on:!T.cred,text:'{org}',img:null,mode:'tile',opacity:.06,angle:-28,size:30},back:{on:true,text:T.cred?CRED_BACK:T.sec?SEC_BACK:BACK_TEXT,ret:'',emerg:''},role:'',team:'',sites:'',lic:'',licClass:'',licState:'',licExp:'',roleBand:!!T.sec,secBack:!!T.sec,pchk:null,ach:'',achLabel:'',achDetail:'',achIcon:'',frame:'gold',achDate:'',signer:'',badgeNo:'',iss:'01',agencyLic:'',desig:T.cred?'UNARMED':'',desigC:DESIG.UNARMED,lic2:'',lic2Class:'',quals:'',phone:'',addr:'',web:'',verify:'',sup:'',supTitle:'Area supervisor',sigImg:null,backTitle:'Duty & travel authorization',authText:AUTH_TEXT,uniText:UNI_TEXT,ghost:true,created:Date.now(),updated:Date.now()}}
 function sample(){return Object.assign(blank('sentinel'),{sample:true,name:'Jordan Reyes',title:'Field Operations Lead',org:'Northwind Facilities',dept:'Site Services',idno:'NW-004512',access:'Staff · All sites',expires:plusYear(),back:{on:true,text:BACK_TEXT,ret:'Northwind Facilities, 100 Harbor Way, Suite 4',emerg:'Security desk 555-0142'}})}
 function defaultState(){return{v:1,badges:[],brands:[],cur:null,log:[],sessions:[],settings:{operator:'',lockMins:5,hideOnBlur:false,screenWm:{on:true,text:'CONFIDENTIAL · {name} · {date} {time}',opacity:.07},policy:{pinExport:false,pinDelete:true,forceWm:false,forceText:'SPECIMEN',blockLic:true},renewMonths:12,printer:{model:'generic',duplex:true,rot:false,bleed:0,slot:'none',guides:false}}}}
-function migrate(s){const d=defaultState();for(const k of Object.keys(d))if(s[k]==null)s[k]=d[k];s.settings=Object.assign(d.settings,s.settings);s.settings.screenWm=Object.assign(defaultState().settings.screenWm,s.settings.screenWm);s.settings.policy=Object.assign(defaultState().settings.policy,s.settings.policy);s.settings.lockMins=Math.min(MAX_LOCK,Math.max(1,+s.settings.lockMins||5));if(!Array.isArray(s.brands))s.brands=[];s.settings.printer=Object.assign(defaultState().settings.printer,s.settings.printer||{});s.settings.renewMonths=+s.settings.renewMonths||12;s.badges=s.badges.map(b=>{const x=blank(b.tpl&&TPL[b.tpl]?b.tpl:'corp');return Object.assign(x,b,{wm:Object.assign(x.wm,b.wm),back:Object.assign(x.back,b.back)})});return s}
+function migrate(s){const d=defaultState();for(const k of Object.keys(d))if(s[k]==null)s[k]=d[k];s.settings=Object.assign(d.settings,s.settings);s.settings.screenWm=Object.assign(defaultState().settings.screenWm,s.settings.screenWm);s.settings.policy=Object.assign(defaultState().settings.policy,s.settings.policy);s.settings.lockMins=+s.settings.lockMins===0?0:Math.min(MAX_LOCK,Math.max(1,+s.settings.lockMins||5));if(!Array.isArray(s.brands))s.brands=[];s.settings.printer=Object.assign(defaultState().settings.printer,s.settings.printer||{});s.settings.renewMonths=+s.settings.renewMonths||12;s.badges=s.badges.map(b=>{const x=blank(b.tpl&&TPL[b.tpl]?b.tpl:'corp');return Object.assign(x,b,{wm:Object.assign(x.wm,b.wm),back:Object.assign(x.back,b.back)})});return s}
 const getp=(o,k)=>k.split('.').reduce((a,x)=>a?.[x],o);
 const setp=(o,k,v)=>{const p=k.split('.');const l=p.pop();p.reduce((a,x)=>a[x],o)[l]=v};
 
@@ -1975,8 +1984,8 @@ $('#ctl').addEventListener('input',e=>{const el=e.target,k=el.dataset.k;if(!k||!
 $('#ctl').addEventListener('change',async e=>{const el=e.target,k=el.dataset.f;if(!k||!el.files?.[0]||!cur)return;const max=k==='photo'?900:k==='logo'?700:500;try{const r=await shrink(el.files[0],max,k==='photo'?'image/jpeg':'image/png');const url=r.url;edit(b=>{setp(b,k,url);if(k==='photo'){b.pz=1;b.px=0;b.py=0;b.pchk=null}if(k==='wm.img')b.wm.on=true},1);fillForm();log('Image added',k==='wm.img'?'watermark image':k);if(k==='photo')runCheck(r.w,r.h)}catch(err){toast('That image could not be read.')}});
 $('#ctl').addEventListener('click',e=>{const k=e.target.dataset.clear;if(!k||!cur)return;edit(b=>{setp(b,k,null);if(k==='photo')b.pchk=null},1);if(k==='photo')renderPchk()});
 function shrink(file,max,type){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const i=new Image();i.onerror=rej;i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);const x=c.getContext('2d');if(type==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(i,0,0,c.width,c.height);res({url:c.toDataURL(type,.86),w:i.width,h:i.height})};i.src=r.result};r.readAsDataURL(file)})}
-$('#undo').onclick=()=>{if(!hist.length)return toast('Nothing to undo');fut.push(JSON.stringify(cur));replaceCur(JSON.parse(hist.pop()))};
-$('#redo').onclick=()=>{if(!fut.length)return toast('Nothing to redo');hist.push(JSON.stringify(cur));replaceCur(JSON.parse(fut.pop()))};
+const doUndo=()=>{if(!hist.length)return toast('Nothing to undo');fut.push(JSON.stringify(cur));replaceCur(JSON.parse(hist.pop()))};
+const doRedo=()=>{if(!fut.length)return toast('Nothing to redo');hist.push(JSON.stringify(cur));replaceCur(JSON.parse(fut.pop()))};
 $('#newB').onclick=()=>{const b=blank(cur?.tpl&&TPL[cur.tpl]?cur.tpl:'corp');if(cur){Object.assign(b,JSON.parse(JSON.stringify(pickStyle(cur))));b.brand=cur.brand||null}state.badges.unshift(b);openBadge(b.id);log('Badge created',b.org||'');$('#f-name').focus()};
 $('#sideF').onclick=()=>{side='front';queueDraw()};$('#sideB').onclick=()=>{side='back';queueDraw()};
 
@@ -1986,6 +1995,8 @@ let DL=null;
 async function saveFile(name,data,kind){
  if(DL){try{await DL.save({filename:name,data});toast('Saved '+name);return true}catch(e){if(e?.code==='declined'){toast('Download cancelled');return false}if(e?.code==='rate_limited'){toast('Another download is waiting. Try again in a moment.');return false}}}
  const blob=data instanceof Blob?data:new Blob([data]);const url=URL.createObjectURL(blob);
+ let framed=true;try{framed=window.top!==window}catch(e){}
+ if(!framed){const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('Saved '+name);return true}
  const box=document.createElement('div');
  box.innerHTML=`<p>Downloads are not available in this view. ${kind==='image'?'Press and hold or right-click the image to save it, or ':''}open the file in a new tab and save it from there.</p>${kind==='image'?`<img src="${url}" alt="Exported badge" style="max-width:100%;max-height:50vh;justify-self:center">`:''}<a href="${url}" target="_blank" rel="noopener" download="${esc(name)}">Open ${esc(name)}</a>`;
  await modal('Save your file',box,[{v:'ok',t:'Done',p:1}]);setTimeout(()=>URL.revokeObjectURL(url),60000);return true}
@@ -2126,7 +2137,7 @@ function renderCC(){if(!state)return;const A=alerts(),B=state.badges,off=B.filte
  const rc=[...Object.keys(ROLES),''].map(r=>[r,B.filter(b=>(b.role||'')===r).length]),mx=Math.max(1,...rc.map(x=>x[1]));
  $('#ccRoles').innerHTML=rc.map(([r,n])=>`<div class="bar" style="cursor:default"><span>${r||'No role'}</span><span class="tr"><span class="fl" style="display:block;width:${(n/mx*100).toFixed(1)}%;background:${ROLES[r]||'#5b6675'}"></span></span><span class="n">${n}</span></div>`).join('');
  const P=state.settings.policy,left=meta?.codes?.filter(c=>!c.used).length??0,ses=state.sessions[1];
- const S2=[['Storage','Encrypted · AES-256-GCM'],['Auto-hide',`After ${state.settings.lockMins} min idle`],['Backup codes left',`${left} of 10`],['Previous unlock',ses?`${when(ses.t)} · ${ses.m}`:'This is the first'],['Owner rules',[P.pinExport&&'PIN to export',P.pinDelete&&'PIN to delete',P.forceWm&&'stamp exports',P.blockLic&&'block expired licences'].filter(Boolean).join(', ')||'None on'],['Desktop shortcuts',DESK.on?'Alt+Shift+L hides · Alt+Shift+K opens':'Off']];
+ const S2=[['Storage','Encrypted · AES-256-GCM'],['Auto-hide',state.settings.lockMins?`After ${state.settings.lockMins} min idle`:'Off'],['Backup codes left',`${left} of 10`],['Previous unlock',ses?`${when(ses.t)} · ${ses.m}`:'This is the first'],['Owner rules',[P.pinExport&&'PIN to export',P.pinDelete&&'PIN to delete',P.forceWm&&'stamp exports',P.blockLic&&'block expired licences'].filter(Boolean).join(', ')||'None on'],['Desktop shortcuts',DESK.on?'Alt+Shift+L hides · Alt+Shift+K opens':'Off']];
  $('#ccSec').innerHTML=S2.map(([a,b])=>`<div class="stat"><span>${a}</span><span>${esc(b)}</span></div>`).join('');
  $('#ccLog').innerHTML=state.log.slice(0,7).map(l=>`<li><span>${esc(l.e)}${l.d?' · '+esc(l.d):''}</span><span>${esc(when(l.t))}</span></li>`).join('')||'<li><span>No activity yet</span><span></span></li>';
  renderDesk();deskBadge()}
@@ -2314,13 +2325,13 @@ $('#expPrint').onclick=()=>printSheet(state.badges.filter(b=>expSel.has(b.id)));
 const ORDK=[{k:'staff',n:'Employee ID',d:'Staff and office teams',t:['corp','sentinel','health']},{k:'security',n:'Security officer',d:'Guards, patrol and site teams',t:['security','patrol','credential','credNavy']},{k:'contractor',n:'Contractor ID',d:'Vendors and temporary staff',t:['contractor','corp']},{k:'visitor',n:'Visitor pass',d:'Front desk and guests',t:['visitor']}];
 const ORD_SW=[['#101418','#ffd84a'],['#13294b','#c7d0da'],['#0b5cad','#ffd84a'],['#0f6e6e','#7fd1c7'],['#1d4f91','#ff7a1a'],['#b3261e','#f2b8b5'],['#0b6b3a','#c9a227'],['#161616','#c9a227'],['#4b2a83','#e0c3ff']];
 const PFIELDS=['name','title','idno','issued','expires','photo','pz','px','py','pchk','role','team','sites','lic','licClass','licState','licExp','badgeNo','created','updated'];
-const PRICE_DEF={open:true,currency:'usd',maxCards:100,tiers:[{min:1,each:900},{min:10,each:700},{min:50,each:575},{min:100,each:495}],addons:{back:100,thick:100,slot:40,overlay:100},shipping:{flat:700,freeOver:6000},payments:'card'};
-const ORD_ST={pay:'Waiting for payment',new:'Received',proofed:'Approved for print',printing:'Printing',shipped:'Shipped',cancelled:'Cancelled'};
+const PRICE_DEF={open:true,currency:'usd',maxCards:100,digital:{each:300},tiers:[{min:1,each:900},{min:10,each:700},{min:50,each:575},{min:100,each:495}],addons:{back:100,thick:100,slot:40,overlay:100},shipping:{flat:700,freeOver:6000},payments:'card'};
+const ORD_ST={delivered:'Files ready',pay:'Waiting for payment',new:'Received',proofed:'Approved for print',printing:'Printing',shipped:'Shipped',cancelled:'Cancelled'};
 const TRACK={USPS:'https://tools.usps.com/go/TrackConfirmAction?tLabels=',UPS:'https://www.ups.com/track?tracknum=',FedEx:'https://www.fedex.com/fedextrack/?trknbr=',DHL:'https://www.dhl.com/us-en/home/tracking.html?tracking-id='};
 let PRICE=null,ordSideV='front',myOrders=null,ordBusy=false,ordT=0;
 const money=c=>'$'+(c/100).toFixed(2);
-function od(){if(!state.order||typeof state.order!=='object')state.order={step:1,kind:'staff',tpl:'corp',orient:'vertical',org:'',dept:'',logo:null,brand:null,c1:TPL.corp.c1,c2:TPL.corp.c2,ret:'',em:'',ids:[],sides:2,thick:30,slot:'none',overlay:'none',ship:{name:'',company:'',line1:'',line2:'',city:'',state:'',zip:''},email:'',phone:'',notes:''};
- const d=state.order;if(!Array.isArray(d.ids))d.ids=[];if(!d.ship)d.ship={};if(!TPL[d.tpl])d.tpl='corp';if(!d.email&&meta?.acct?.kind==='email')d.email=meta.acct.shown;return d}
+function od(){if(!state.order||typeof state.order!=='object')state.order={step:1,fulfil:'print',kind:'staff',tpl:'corp',orient:'vertical',org:'',dept:'',logo:null,brand:null,c1:TPL.corp.c1,c2:TPL.corp.c2,ret:'',em:'',ids:[],sides:2,thick:30,slot:'none',overlay:'none',ship:{name:'',company:'',line1:'',line2:'',city:'',state:'',zip:''},email:'',phone:'',notes:''};
+ const d=state.order;if(d.fulfil!=='digital')d.fulfil='print';if(!Array.isArray(d.ids))d.ids=[];if(!d.ship)d.ship={};if(!TPL[d.tpl])d.tpl='corp';if(!d.email&&meta?.acct?.kind==='email')d.email=meta.acct.shown;return d}
 const ordLayout=d=>TPL[d.tpl].layout==='credential'?'credential':d.orient==='horizontal'?'landscape':'portrait';
 function ordBuild(src,d){const n=blank(d.tpl);for(const k of PFIELDS)if(src[k]!=null&&src[k]!=='')n[k]=src[k];
  n.id=src.id||uid();n.ord=true;if(src.ordered)n.ordered=src.ordered;n.layout=ordLayout(d);Object.assign(n,{c1:d.c1,c2:d.c2,org:d.org,dept:d.dept||src.dept||'',logo:d.logo||null,brand:d.brand||null});
@@ -2328,7 +2339,9 @@ function ordBuild(src,d){const n=blank(d.tpl);for(const k of PFIELDS)if(src[k]!=
 function ordPeople(){const d=od();const out=[];for(const id of d.ids){const b=state.badges.find(x=>x.id===id);if(b)out.push(b)}if(out.length!==d.ids.length)d.ids=out.map(b=>b.id);return out}
 function ordApply(){const d=od();for(const id of d.ids){const i=state.badges.findIndex(x=>x.id===id);if(i<0||!state.badges[i].ord)continue;state.badges[i]=ordBuild(state.badges[i],d);thumbs.delete(id)}}
 function ordSample(){const d=od();const s=ordBuild({name:'Jordan Reyes',title:d.kind==='visitor'?'':'Field Operations Lead',idno:'NW-004512',expires:plusYear()},d);s.id='ordpreview';return s}
-function ordQuote(){const d=od(),P=PRICE||PRICE_DEF,n=d.ids.length;const tier=[...P.tiers].reverse().find(t=>n>=t.min)||P.tiers[0],a=P.addons;
+const isDig=()=>od().fulfil==='digital';
+function ordQuote(){const d=od(),P=PRICE||PRICE_DEF,n=d.ids.length;
+ if(d.fulfil==='digital'){const each=(P.digital||PRICE_DEF.digital).each;return{lines:[{label:'Card design files',each,qty:n}],subtotal:each*n,shipping:0,total:each*n,tier:0}}const tier=[...P.tiers].reverse().find(t=>n>=t.min)||P.tiers[0],a=P.addons;
  const lines=[{label:'Printed cards',each:tier.each,qty:n}];
  if(d.sides===2)lines.push({label:'Printed back',each:a.back,qty:n});if(d.thick===40)lines.push({label:'Thick 40 mil cards',each:a.thick,qty:n});
  if(d.slot!=='none')lines.push({label:'Slot punch',each:a.slot,qty:n});if(d.overlay!=='none')lines.push({label:d.overlay==='holo'?'Holographic overlay':'Clear protective overlay',each:a.overlay,qty:n});
@@ -2337,10 +2350,10 @@ async function ordPricing(){try{PRICE=await api('GET','/v1/pricing',null,false)}
 function ordSum(){const d=od(),P=PRICE||PRICE_DEF,q=ordQuote(),n=d.ids.length,T=TPL[d.tpl];
  const per=n?Math.round(q.subtotal/n):0;
  $('#ordSum').innerHTML=`<div class="ln"><b>${esc(ORDK.find(k=>k.k===d.kind)?.n||'Cards')}</b><span class="mut">${esc(T.n)}</span></div>
- <div class="ln mut small"><span>${d.sides===2?'Two sides':'One side'} · ${d.thick} mil${d.slot!=='none'?' · slot punch':''}${d.overlay!=='none'?' · '+(d.overlay==='holo'?'holographic':'clear')+' overlay':''}</span></div>
- <div class="tiers" aria-label="Price per card">${P.tiers.map((t,i)=>{const nx=P.tiers[i+1];return `<span class="${q.tier===t.min&&n?'on':''}">${t.min}${nx?'–'+(nx.min-1):'+'}<br><b>${money(t.each)}</b></span>`}).join('')}</div>
+ ${d.fulfil==='digital'?`<div class="ln mut small"><span>Design only · print-ready files · ${d.sides===2?'front and back':'front only'}</span></div><div class="ln small"><span>${money((P.digital||PRICE_DEF.digital).each)} per card design · no shipping</span></div><div class="tiers" hidden>`:`<div class="ln mut small"><span>Printed and mailed · ${d.sides===2?'two sides':'one side'} · ${d.thick} mil${d.slot!=='none'?' · slot punch':''}${d.overlay!=='none'?' · '+(d.overlay==='holo'?'holographic':'clear')+' overlay':''}</span></div>
+ <div class="tiers" aria-label="Price per card">`}${P.tiers.map((t,i)=>{const nx=P.tiers[i+1];return `<span class="${q.tier===t.min&&n?'on':''}">${t.min}${nx?'–'+(nx.min-1):'+'}<br><b>${money(t.each)}</b></span>`}).join('')}</div>
  ${n?q.lines.map(l=>`<div class="ln"><span>${esc(l.label)}${l.qty>1?` <span class="mut">× ${l.qty}</span>`:''}</span><span>${money(l.each*l.qty)}</span></div>`).join('')+
- `<div class="ln"><span>Shipping</span><span>${q.shipping?money(q.shipping):'Free'}</span></div><div class="ln tot"><span>Total</span><span>${money(q.total)}</span></div><div class="small mut">${money(per)} per card${q.shipping&&P.shipping.freeOver?` · free shipping from ${money(P.shipping.freeOver)}`:''}</div>`
+ (d.fulfil==='digital'?'':`<div class="ln"><span>Shipping</span><span>${q.shipping?money(q.shipping):'Free'}</span></div>`)+`<div class="ln tot"><span>Total</span><span>${money(q.total)}</span></div><div class="small mut">${money(per)} per card${d.fulfil==='digital'?' · download right after payment':''}${q.shipping&&P.shipping.freeOver?` · free shipping from ${money(P.shipping.freeOver)}`:''}</div>`
  :'<p class="small mut" style="margin:6px 0 0">Add people in step 3 to see your price.</p>'}
  ${PRICE&&!PRICE.open?'<p class="err" style="margin:6px 0 0">Ordering is paused for a short while. You can still prepare your order.</p>':''}`}
 async function ordPreview(){const d=od(),ppl=ordPeople();const b=ppl[0]||ordSample();await ready(b);const sd=d.sides===1&&ordSideV==='back'?'front':ordSideV;
@@ -2348,14 +2361,15 @@ async function ordPreview(){const d=od(),ppl=ordPeople();const b=ppl[0]||ordSamp
  $$('#ordSide button').forEach(x=>{x.setAttribute('aria-pressed',x.dataset.v===sd);x.disabled=x.dataset.v==='back'&&d.sides===1})}
 function ordQueue(apply){clearTimeout(ordT);ordT=setTimeout(()=>{if(apply)ordApply();save();ordPreview();ordSum()},apply?250:0)}
 function thumbOf(b,sd,max){const big=canvasFor(b,sd,{});const s=Math.min(1,max/Math.max(big.width,big.height));const t=document.createElement('canvas');t.width=Math.round(big.width*s);t.height=Math.round(big.height*s);t.getContext('2d').drawImage(big,0,0,t.width,t.height);return t}
-function renderOrder(){if(!state)return;const d=od();if(!PRICE)ordPricing();
+function renderOrder(){if(!state)return;const d=od();if(!PRICE)ordPricing();$('#t-order').dataset.ful=d.fulfil;$('#ordS4L').textContent=d.fulfil==='digital'?'Options & contact':'Options & shipping';
  $$('#ordSteps button').forEach(b=>{const n=+b.dataset.step;b.setAttribute('aria-current',n===d.step?'step':'false');b.classList.toggle('done',n<d.step)});
  $$('.ordStep').forEach(s=>s.hidden=+s.dataset.s!==d.step);$('#ordStepErr').textContent='';
  $('#ordBack').style.visibility=d.step===1?'hidden':'visible';
  ({1:ordS1,2:ordS2,3:ordS3,4:ordS4,5:ordS5})[d.step]();ordNextLabel();ordSum();ordPreview();loadMyOrders()}
 function ordNextLabel(){const d=od(),q=ordQuote(),P=PRICE||PRICE_DEF;const b=$('#ordNext');
  b.textContent=d.step<5?'Next':P.payments==='invoice'?`Place order · ${money(q.total)}`:`Pay ${money(q.total)}`;b.disabled=ordBusy}
-function ordS1(){const d=od();
+function ordS1(){const d=od(),P=PRICE||PRICE_DEF;
+ $('#ordFul').innerHTML=[['print','Designed and printed',`We print PVC cards and mail them to you. From ${money(P.tiers[P.tiers.length-1].each)} a card.`],['digital','Design only',`Print-ready files to print yourself or anywhere you like. ${money((P.digital||PRICE_DEF.digital).each)} a card, download right after payment.`]].map(([k,n,t])=>`<button data-ful="${k}" aria-pressed="${d.fulfil===k}"><b>${n}</b><span>${t}</span></button>`).join('');
  $('#ordKinds').innerHTML=ORDK.map(k=>`<button data-kind="${k.k}" aria-pressed="${d.kind===k.k}"><b>${esc(k.n)}</b><span>${esc(k.d)}</span></button>`).join('');
  const box=$('#ordTpls');box.replaceChildren();const K=ORDK.find(k=>k.k===d.kind)||ORDK[0];
  for(const t of K.t){const btn=document.createElement('button');btn.dataset.tpl=t;btn.setAttribute('aria-pressed',d.tpl===t);
@@ -2375,11 +2389,12 @@ function ordS3(){const d=od(),ppl=ordPeople(),P=PRICE||PRICE_DEF;
   ready(b).then(()=>r.querySelector('.th').append(thumbOf(b,'front',160)));L.append(r)}}
 function ordS4(){const d=od(),a=(PRICE||PRICE_DEF).addons;const plus=c=>c?`+${money(c)} per card`:'Included';
  const grp=(t,key,ch)=>`<div class="grp"><b>${t}</b><div class="ch">${ch.map(([v,n,s])=>`<button data-opt="${key}" data-v="${v}" aria-pressed="${String(d[key])===String(v)}"><b>${n}</b><span>${s}</span></button>`).join('')}</div></div>`;
- $('#ooOpts').innerHTML=grp('Printing','sides',[[1,'Front only','Included'],[2,'Front and back',plus(a.back)]])+grp('Card thickness','thick',[[30,'30 mil standard','Included · like a credit card'],[40,'40 mil thick',plus(a.thick)+' · extra sturdy']])+
+ const dig=d.fulfil==='digital';$('#osH').textContent=dig?'Contact':'Contact and shipping';$('#osP').textContent=dig?'We email your receipt and a link to your files to this address.':'We ship to US addresses. We email order updates and tracking to this address.';
+ $('#ooOpts').innerHTML=dig?grp('Sides in your files','sides',[[1,'Front only','Included'],[2,'Front and back','Included']])+'<p class="small mut" style="margin:0">You get one PDF with every card at exact CR80 size (300 dpi), one page per side, ready for a card printer or a print shop. The designs also stay in your library.</p>':grp('Printing','sides',[[1,'Front only','Included'],[2,'Front and back',plus(a.back)]])+grp('Card thickness','thick',[[30,'30 mil standard','Included · like a credit card'],[40,'40 mil thick',plus(a.thick)+' · extra sturdy']])+
   grp('Slot punch for a clip or lanyard','slot',[['none','No slot','Included'],['short','Slot on the short side',plus(a.slot)],['long','Slot on the long side',plus(a.slot)]])+grp('Protective overlay','overlay',[['none','None','Included'],['clear','Clear overlay',plus(a.overlay)+' · resists wear'],['holo','Holographic overlay',plus(a.overlay)+' · harder to copy']]);
  const s=d.ship;$('#osName').value=s.name||meta?.acct?.name||'';$('#osCo').value=s.company||d.org||'';$('#osEmail').value=d.email||'';$('#osPhone').value=d.phone||'';$('#osL1').value=s.line1||'';$('#osL2').value=s.line2||'';$('#osCity').value=s.city||'';$('#osState').value=s.state||'';$('#osZip').value=s.zip||'';$('#osNotes').value=d.notes||''}
 function ordShipRead(){const d=od();d.ship={name:$('#osName').value.trim(),company:$('#osCo').value.trim(),line1:$('#osL1').value.trim(),line2:$('#osL2').value.trim(),city:$('#osCity').value.trim(),state:$('#osState').value.trim().toUpperCase(),zip:$('#osZip').value.trim()};d.email=$('#osEmail').value.trim();d.phone=$('#osPhone').value.trim();d.notes=$('#osNotes').value.trim()}
-async function ordS5(){const d=od(),ppl=ordPeople(),g=$('#orGrid');g.replaceChildren();$('#orErr').textContent='';$('#orOk').checked=false;
+async function ordS5(){const d=od(),ppl=ordPeople(),g=$('#orGrid');$('#orLead').textContent=d.fulfil==='digital'?'This is exactly what is in your files. Zoom in on any card by clicking it.':'This is exactly what we print. Zoom in on any card by clicking it.';g.replaceChildren();$('#orErr').textContent='';$('#orOk').checked=false;
  const w=[];const noPh=ppl.filter(b=>!b.photo).length,badPh=ppl.filter(b=>b.photo&&gradeP(b.pchk)?.worst==='fail').length,rs=ppl.find(b=>restricted(b));
  if(rs)w.push(`<p class="err">The card for ${esc(rs.name||'an unnamed person')} contains “${esc(restricted(rs))}”. We cannot print government, military or law-enforcement credentials.</p>`);
  if(badPh)w.push(`<p class="small"><span class="chip bad">${badPh}</span> photo${badPh>1?'s have':' has'} problems (too dark or blurry). Fix ${badPh>1?'them':'it'} in step 3 for the best result.</p>`);
@@ -2390,13 +2405,14 @@ async function ordS5(){const d=od(),ppl=ordPeople(),g=$('#orGrid');g.replaceChil
 function ordCheck(step){const d=od(),P=PRICE||PRICE_DEF,n=d.ids.length;
  if(step===2&&!d.org.trim())return 'Enter your organization name. It prints on every card.';
  if(step===3){if(!n)return 'Add at least one person.';if(n>P.maxCards)return `An order holds up to ${P.maxCards} cards. Remove ${n-P.maxCards}, or place two orders.`;if(ordPeople().some(b=>!b.name?.trim()))return 'Every card needs a name.'}
- if(step===4){ordShipRead();const s=d.ship;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email))return 'Enter an email address for order updates.';if(!s.name||!s.line1||!s.city)return 'Enter the name, street address and city to ship to.';if(!/^[A-Z]{2}$/.test(s.state))return 'Enter the two-letter state, such as TX.';if(!/^\d{5}(-\d{4})?$/.test(s.zip))return 'Enter a 5-digit ZIP code.'}
+ if(step===4){ordShipRead();const s=d.ship;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email))return 'Enter an email address for order updates.';if(d.fulfil==='digital')return '';if(!s.name||!s.line1||!s.city)return 'Enter the name, street address and city to ship to.';if(!/^[A-Z]{2}$/.test(s.state))return 'Enter the two-letter state, such as TX.';if(!/^\d{5}(-\d{4})?$/.test(s.zip))return 'Enter a 5-digit ZIP code.'}
  return ''}
 function ordGo(step){const d=od();for(let s=1;s<Math.min(step,5);s++){if(s<d.step||s===d.step){const e=ordCheck(s);if(e){d.step=s;renderOrder();$('#ordStepErr').textContent=e;return}}}if(step>d.step+1)step=d.step+1;d.step=Math.max(1,Math.min(5,step));save();renderOrder();$('#t-order').scrollIntoView({block:'start',behavior:'smooth'})}
 $('#ordSteps').addEventListener('click',e=>{const s=+e.target.closest('[data-step]')?.dataset.step;if(s){if(od().step===4)ordShipRead();ordGo(s)}});
 $('#ordBack').onclick=()=>{const d=od();if(d.step===4)ordShipRead();d.step=Math.max(1,d.step-1);save();renderOrder()};
 $('#ordNext').onclick=()=>{const d=od();if(d.step<5){const e=ordCheck(d.step);if(e){$('#ordStepErr').textContent=e;return}ordGo(d.step+1)}else placeOrder()};
 $('#ordSide').addEventListener('click',e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v){ordSideV=v;ordPreview()}});
+$('#ordFul').addEventListener('click',e=>{const k=e.target.closest('[data-ful]')?.dataset.ful;if(!k)return;od().fulfil=k;save();renderOrder()});
 $('#ordKinds').addEventListener('click',e=>{const k=e.target.closest('[data-kind]')?.dataset.kind;if(!k)return;const d=od();d.kind=k;const K=ORDK.find(x=>x.k===k);if(!K.t.includes(d.tpl)){d.tpl=K.t[0];d.c1=TPL[d.tpl].c1;d.c2=TPL[d.tpl].c2}ordApply();save();ordS1();ordQueue()});
 $('#ordTpls').addEventListener('click',e=>{const t=e.target.closest('[data-tpl]')?.dataset.tpl;if(!t)return;const d=od();d.tpl=t;d.c1=TPL[t].c1;d.c2=TPL[t].c2;ordApply();save();ordS1();ordQueue()});
 $('#ordOrient').addEventListener('click',e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(!v)return;od().orient=v;ordApply();ordS1();ordQueue()});
@@ -2451,26 +2467,29 @@ async function placeOrder(){if(ordBusy)return;const d=od(),ppl=ordPeople(),btn=$
    const f=canvasFor(b,'front',{print:true});const jp=async c=>{const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));return{jpg:new Uint8Array(await blob.arrayBuffer()),w:c.width,h:c.height,pw:c.width/300*72,ph:c.height/300*72}};
    pages.push(await jp(f));if(d.sides===2)pages.push(await jp(canvasFor(b,'back',{print:true})));
    const t=thumbOf(b0,'front',220);previews.push(t.toDataURL('image/jpeg',.72));await new Promise(r=>setTimeout(r))}
-  const spec={kind:ORDK.find(k=>k.k===d.kind)?.n||'',design:TPL[d.tpl].n,orient:d.orient,sides:d.sides,thick:d.thick,slot:d.slot,overlay:d.overlay,contact:{name:d.ship.name,email:d.email,phone:d.phone},ship:d.ship,notes:d.notes,people:ppl.map(b=>({name:b.name,idno:b.idno||''}))};
+  const spec={fulfil:d.fulfil,kind:ORDK.find(k=>k.k===d.kind)?.n||'',design:TPL[d.tpl].n,orient:d.orient,sides:d.sides,thick:d.thick,slot:d.slot,overlay:d.overlay,contact:{name:d.ship.name,email:d.email,phone:d.phone},ship:d.ship,notes:d.notes,people:ppl.map(b=>({name:b.name,idno:b.idno||''}))};
   btn.textContent='Sending your order…';const o=await api('POST','/v1/orders',{spec,previews});
   btn.textContent='Uploading the print file…';let r;try{r=await fetch(API+'/v1/orders/file?id='+encodeURIComponent(o.id),{method:'PUT',headers:{'Content-Type':'application/pdf',Authorization:'Bearer '+sess},body:pdf(pages)})}catch(x){const e=new Error('offline');e.status=0;throw e}
   const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'http');e.status=r.status;e.j=j;throw e}
   state.myOrd=state.myOrd||{};state.myOrd[o.id]={ids:ppl.map(b=>b.id),at:Date.now(),tpl:d.tpl};for(const b of state.badges)if(d.ids.includes(b.id)&&b.ord)b.ordered=o.id;
   log('Card order placed',`${o.id} · ${ppl.length} card(s) · ${money(o.price.total)}`);d.ids=[];d.step=1;save();await flush();
   if(j.url){sessionStorage.setItem('sk:ordRet',JSON.stringify({id:o.id,paid:'go'}));location.href=j.url;return}
-  await modal('Order placed',`<p>Thank you. Order <b>${esc(o.id)}</b> for ${ppl.length} card${ppl.length>1?'s':''} is in. We will email an invoice for <b>${money(o.price.total)}</b> to ${esc(spec.contact.email)}, then print and ship your cards.</p>`);renderOrder()}
+  await modal('Order placed',`<p>Thank you. Order <b>${esc(o.id)}</b> for ${ppl.length} card${ppl.length>1?'s':''} is in. We will email an invoice for <b>${money(o.price.total)}</b> to ${esc(spec.contact.email)}, ${d.fulfil==='digital'?'and your files are ready to download under Your orders once it is paid':'then print and ship your cards'}.</p>`);renderOrder()}
  catch(e){err.textContent=e.status===0?'You are offline. Connect and try again.':ORD_ERR[e.j?.error]||(e.j?.error==='pages'?'The print file did not match the order. Try again.':'The order could not be placed. Try again in a minute.');if(e.status===401)sess=null}
  finally{ordBusy=false;btn.disabled=false;if(btn.textContent!==was&&!btn.textContent.startsWith('Pay')&&!btn.textContent.startsWith('Place'))ordNextLabel()}}
+async function ordDownload(id){toast('Downloading your files…');let r;try{r=await fetch(API+'/v1/orders/file?id='+encodeURIComponent(id),{headers:{Authorization:'Bearer '+sess}})}catch(e){return toast('You are offline.')}
+ if(!r.ok)return toast(r.status===409?'Your files are ready once the order is paid.':'The files are no longer available. Make a new order, or export from Design.');log('Card design files downloaded',id);save();await saveFile(`${id}-cards.pdf`,await r.blob(),'file')}
 async function loadMyOrders(){const box=$('#ordMine');if(!sess||!cloudOn()){box.hidden=true;return}try{myOrders=(await api('GET','/v1/orders')).orders}catch(e){box.hidden=true;return}renderMyOrders()}
 function renderMyOrders(){const box=$('#ordMine');if(!myOrders?.length){box.hidden=true;return}box.hidden=false;const step=s=>['new','proofed','printing','shipped'].indexOf(s);
  $('#ordList').innerHTML=myOrders.slice(0,20).map(o=>{const k=step(o.status);const tr=o.tracking?(TRACK[o.carrier]?`<a href="${TRACK[o.carrier]+encodeURIComponent(o.tracking)}" target="_blank" rel="noopener">Track ${esc(o.carrier)} ${esc(o.tracking)}</a>`:`Tracking ${esc(o.carrier||'')} ${esc(o.tracking)}`):'';
   return `<div class="oRow" data-oid="${esc(o.id)}"><span class="id">${esc(o.id)}</span><span>${o.cards} card${o.cards>1?'s':''} · ${money(o.price.total)}</span><span class="mut small">${esc(fmtD(String(o.created_at).slice(0,10)))}</span>
-  ${o.status==='cancelled'||o.status==='pay'?`<span class="chip ${o.status==='pay'?'warn':'mut'}">${ORD_ST[o.status]}</span>`:`<span class="pbar" title="${ORD_ST[o.status]}">${[0,1,2,3].map(i=>`<i class="${i<=k?'on':''}"></i>`).join('')}</span><b class="small">${ORD_ST[o.status]||esc(o.status)}</b>`}
+  ${o.fulfil==='digital'&&o.status!=='pay'&&o.status!=='cancelled'?`<span class="chip ${o.status==='delivered'?'ok':'warn'}">${o.status==='delivered'?'Files ready':'Files after payment'}</span><span class="small mut">Design only</span>`:o.status==='cancelled'||o.status==='pay'?`<span class="chip ${o.status==='pay'?'warn':'mut'}">${ORD_ST[o.status]}</span>`:`<span class="pbar" title="${ORD_ST[o.status]}">${[0,1,2,3].map(i=>`<i class="${i<=k?'on':''}"></i>`).join('')}</span><b class="small">${ORD_ST[o.status]||esc(o.status)}</b>`}
   <span class="small">${tr}${o.pay==='invoice'&&o.status!=='cancelled'?' <span class="mut">· invoice</span>':''}</span><span class="sp"></span>
-  ${o.status==='pay'?'<button data-oa="pay" class="pri">Pay now</button><button data-oa="cancel">Cancel</button>':''}${state.myOrd?.[o.id]?'<button data-oa="again">Order again</button>':''}</div>`}).join('')}
+  ${o.status==='pay'?'<button data-oa="pay" class="pri">Pay now</button><button data-oa="cancel">Cancel</button>':''}${o.files?'<button data-oa="dl" class="pri">Download files</button>':''}${state.myOrd?.[o.id]?'<button data-oa="again">Order again</button>':''}</div>`}).join('')}
 $('#ordRefresh').onclick=()=>loadMyOrders();
 $('#ordList').addEventListener('click',async e=>{const b=e.target.closest('[data-oa]');if(!b)return;const id=b.closest('[data-oid]').dataset.oid,a=b.dataset.oa;
- try{if(a==='pay'){const r=await api('POST','/v1/orders/confirm',{id,retry:true});if(r.url){sessionStorage.setItem('sk:ordRet',JSON.stringify({id,paid:'go'}));location.href=r.url}else{toast(r.order.status==='new'?'Paid. Thank you.':'This payment link has expired. Place the order again.');loadMyOrders()}}
+ try{if(a==='dl'){await ordDownload(id);return}
+  if(a==='pay'){const r=await api('POST','/v1/orders/confirm',{id,retry:true});if(r.url){sessionStorage.setItem('sk:ordRet',JSON.stringify({id,paid:'go'}));location.href=r.url}else{toast(r.order.status==='new'?'Paid. Thank you.':'This payment link has expired. Place the order again.');loadMyOrders()}}
   if(a==='cancel'){if(await modal('Cancel order',`<p>Cancel order ${esc(id)}? Nothing has been charged.</p>`,[{v:'',t:'Keep it'},{v:'ok',t:'Cancel order',p:1}])!=='ok')return;await api('POST','/v1/orders/cancel',{id});toast('Order cancelled');loadMyOrders()}
   if(a==='again'){const m=state.myOrd[id],d=od();const ids=m.ids.filter(x=>state.badges.some(b=>b.id===x));if(!ids.length)return toast('Those badges are no longer in your library.');d.ids=[...new Set([...d.ids,...ids])];if(m.tpl&&TPL[m.tpl])d.tpl=m.tpl;d.step=3;save();renderOrder();toast(`${ids.length} card${ids.length>1?'s':''} added. Check the details, then continue.`)}}
  catch(x){toast(x.status===0?'You are offline.':'That did not work. Try again.')}});
@@ -2478,6 +2497,7 @@ $('#ordList').addEventListener('click',async e=>{const b=e.target.closest('[data
 setInterval(async()=>{const raw=sessionStorage.getItem('sk:ordRet');if(!raw||!state||!DEK||!sess)return;sessionStorage.removeItem('sk:ordRet');let x;try{x=JSON.parse(raw)}catch(e){return}if(x.paid==='go')return;
  try{const r=await api('POST','/v1/orders/confirm',{id:x.id});showTab('order');const o=r.order;
   if(o.status==='pay')await modal('Payment not finished',`<p>Order <b>${esc(o.id)}</b> is saved but not paid. Use <b>Pay now</b> under Your orders when you are ready, or cancel it.</p>`);
+  else if(o.status==='delivered'){if(await modal('Your files are ready',`<p>Payment received. Thank you! Order <b>${esc(o.id)}</b>: the print-ready file for ${o.cards} card${o.cards>1?'s':''} is ready. You can download it again any time from Your orders.</p>`,[{v:'',t:'Later'},{v:'dl',t:'Download files',p:1}])==='dl')await ordDownload(o.id)}
   else if(o.status!=='cancelled')await modal('Order placed',`<p>Payment received. Thank you! Order <b>${esc(o.id)}</b> for ${o.cards} card${o.cards>1?'s':''} is in. We email you when your cards are approved, printed and shipped.</p>`);loadMyOrders()}catch(e){}},1500);
 /* ---------- batch ---------- */
 function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(y=>y.trim()))}
@@ -2532,14 +2552,14 @@ let last=Date.now(),warned=false;
 ['pointerdown','pointermove','keydown','wheel','touchstart','input','scroll'].forEach(ev=>addEventListener(ev,()=>{last=Date.now();if(warned){warned=false;$('#idle').hidden=true}},{passive:true,capture:true}));
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return `${Math.floor(s/60)}:${pad(s%60)}`};
 setInterval(()=>{
- if(!DEK||!state)return;const lim=state.settings.lockMins*60000,left=lim-(Date.now()-last);
+ if(!DEK||!state)return;if(Date.now()%60000<1000)screenWM();
+ if(!state.settings.lockMins){$('#timer').hidden=true;return}$('#timer').hidden=false;const lim=state.settings.lockMins*60000,left=lim-(Date.now()-last);
  $('#timer').textContent='Hides in '+mmss(left);
  if(left<=30000&&left>0&&!warned){warned=true;const i=$('#idle');i.textContent='Screen hides in 30 seconds. Move or tap to stay.';i.hidden=false}
  if(left<=0)lock(`Hidden after ${state.settings.lockMins} minute${state.settings.lockMins>1?'s':''} without activity.`);
- if(Date.now()%60000<1000)screenWM();
 },1000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&DEK&&state?.settings.hideOnBlur)lock('Hidden because you switched away.')});
-addEventListener('keydown',e=>{if(!DEK)return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&e.shiftKey&&k==='l'){e.preventDefault();lock('Hidden by you.')}else if((e.ctrlKey||e.metaKey)&&k==='z'&&!e.target.matches('input,textarea')&&$('#t-design').hidden===false){e.preventDefault();(e.shiftKey?$('#redo'):$('#undo')).click()}});
+addEventListener('keydown',e=>{if(!DEK)return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&e.shiftKey&&k==='l'){e.preventDefault();lock('Hidden by you.')}else if((e.ctrlKey||e.metaKey)&&k==='z'&&!e.target.matches('input,textarea')&&$('#t-design').hidden===false){e.preventDefault();(e.shiftKey?doRedo:doUndo)()}});
 $('#lockNow').onclick=()=>lock('Hidden by you.');
 let lockMode='full',qTries=0;
 async function lock(why,signout){
@@ -2670,7 +2690,7 @@ function showTab(t){if(!state)return;$$('nav [data-tab]').forEach(b=>b.setAttrib
 $('nav').addEventListener('click',e=>{const t=e.target.dataset.tab;if(t)showTab(t)});
 
 /* ---------- security tab ---------- */
-function fillSettings(){const s=state.settings;$('#s-lock').value=String(s.lockMins);$('#s-blur').checked=s.hideOnBlur;$('#s-wm').checked=s.screenWm.on;$('#s-wmtext').value=s.screenWm.text;$('#s-op').value=s.screenWm.opacity;$('#s-name').value=s.operator;
+function fillSettings(){const s=state.settings;$('#timer').hidden=!s.lockMins;$('#s-lock').value=String(s.lockMins);$('#s-blur').checked=s.hideOnBlur;$('#s-wm').checked=s.screenWm.on;$('#s-wmtext').value=s.screenWm.text;$('#s-op').value=s.screenWm.opacity;$('#s-name').value=s.operator;
  $('#p-export').checked=s.policy.pinExport;$('#p-delete').checked=s.policy.pinDelete;$('#p-force').checked=s.policy.forceWm;$('#p-lic').checked=s.policy.blockLic;fillPrinter();$('#p-forcetext').value=s.policy.forceText;$('#secFig').textContent=`Hides after ${s.lockMins} min`}
 async function renderSec(){fillSettings();
  $('#secStore').textContent={idb:'This browser (IndexedDB)',ls:'This browser (local storage)',mem:'Memory only: lost on reload'}[S.mode];
@@ -2681,7 +2701,7 @@ async function renderSec(){fillSettings();
  $('#sessT').innerHTML=`<thead><tr><th>When</th><th>How</th><th>Device</th></tr></thead><tbody>${state.sessions.slice(0,20).map(s=>`<tr><td>${esc(when(s.t))}</td><td>${esc(s.m)}</td><td>${esc(s.ua)}</td></tr>`).join('')}</tbody>`;
  $('#logT').innerHTML=`<thead><tr><th>When</th><th>What changed</th><th>Details</th><th>By</th></tr></thead><tbody>${state.log.slice(0,100).map(l=>`<tr><td>${esc(when(l.t))}</td><td>${esc(l.e)}</td><td>${esc(l.d)}</td><td>${esc(l.by||'Owner')}</td></tr>`).join('')}</tbody>`}
 function setS(fn,msg){fn(state.settings);if(msg)log('Setting changed',msg);fillSettings();screenWM();queueDraw();save()}
-$('#s-lock').addEventListener('change',e=>setS(s=>s.lockMins=Math.min(MAX_LOCK,+e.target.value),`Screen hides after ${e.target.value} min`));
+$('#s-lock').addEventListener('change',async e=>{const v=+e.target.value;if(v===0&&await modal('Turn off auto-hide?','<p>Your badges will stay on screen until you press <b>Hide now</b>, close the app or sign out. Anyone who uses this device while you are away can see and change them.</p><p class="small mut">Keep auto-hide on for shared or public computers.</p>',[{v:'',t:'Keep it on'},{v:'off',t:'Turn off',p:1}])!=='off'){e.target.value=String(state.settings.lockMins||5);return}setS(s=>s.lockMins=v?Math.min(MAX_LOCK,v):0,v?`Screen hides after ${v} min`:'Auto-hide turned off')});
 $('#s-blur').addEventListener('change',e=>setS(s=>s.hideOnBlur=e.target.checked,`Hide on tab switch ${e.target.checked?'on':'off'}`));
 $('#s-wm').addEventListener('change',e=>setS(s=>s.screenWm.on=e.target.checked,`Screen watermark ${e.target.checked?'on':'off'}`));
 $('#s-wmtext').addEventListener('change',e=>setS(s=>s.screenWm.text=e.target.value.slice(0,80),'Screen watermark text'));
@@ -2764,7 +2784,7 @@ const DOCS={
 <h3>4. Badges are not official identification</h3><p>Badges made with Sentinel Keel are visual credentials for your own organization or event. They are not government-issued identification. Barcodes and watermarks deter casual copying but are not a substitute for an access-control system.</p>
 <h3>5. Acceptable use</h3><p>You must follow the Acceptable Use Policy. We may block exports that appear to break it, as the Software does for badges naming government, military or law-enforcement bodies.</p>
 <h3>6. Fees</h3><p>If you bought a paid licence, the price, billing period and refund rules shown at purchase apply. Unless the law requires otherwise, fees are non-refundable once the licence key is delivered.</p>
-<h3>6a. Printed card orders</h3><p>You can order printed PVC cards from the Order cards section. The price shown before you pay, including shipping, is the price you pay; any sales tax shown at checkout is added. Cards are printed to order from the files you approve in the review step, so check every card: names, spelling, photos and dates. We ship to addresses in the United States. If a card arrives damaged or does not match the approved file because of our mistake, tell us within 30 days and we will reprint it at no cost. Because cards are made to order, we cannot refund orders for mistakes in the details you approved, or for change of mind once printing has started. You may cancel an order before it is paid, or ask us to cancel it before printing starts for a full refund. We may refuse or cancel an order that breaks the Acceptable Use Policy, with a full refund. Delivery dates are estimates.</p>
+<h3>6a. Printed card orders</h3><p>You can order printed PVC cards, or design-only print-ready files, from the Order cards section. Design-only orders are delivered as a download as soon as they are paid; because the files are delivered at once, they are not refundable unless they do not match the cards you approved. The price shown before you pay, including shipping, is the price you pay; any sales tax shown at checkout is added. Cards are printed to order from the files you approve in the review step, so check every card: names, spelling, photos and dates. We ship to addresses in the United States. If a card arrives damaged or does not match the approved file because of our mistake, tell us within 30 days and we will reprint it at no cost. Because cards are made to order, we cannot refund orders for mistakes in the details you approved, or for change of mind once printing has started. You may cancel an order before it is paid, or ask us to cancel it before printing starts for a full refund. We may refuse or cancel an order that breaks the Acceptable Use Policy, with a full refund. Delivery dates are estimates.</p>
 <h3>7. Availability and changes</h3><p>We may change, suspend or discontinue features. We may update these Terms; we will show the new version and its effective date in the Software and ask you to accept material changes before you continue.</p>
 <h3>8. Termination</h3><p>You may stop using Sentinel Keel at any time and erase your data under Security → Erase everything. We may end your licence if you breach these Terms. If you use sign-in from any device, we may also pause your online account (which signs it out everywhere) or remove its encrypted online copy; badges already on your devices stay there.</p>
 <h3>9. Disclaimers and liability</h3><p>The disclaimers and limitation of liability in the EULA apply to these Terms as well.</p>
@@ -2778,7 +2798,7 @@ const DOCS={
 <h3>3. Data that leaves your device</h3><ul><li><b>Fonts.</b> Typefaces load from Google Fonts. Google receives your IP address and browser details when the page loads, under Google's own privacy policy.</li><li><b>Hosting.</b> GitHub Pages hosts the app, and Railway hosts our account servers. Both may log technical access data (such as IP address and time) to deliver and secure the service.</li><li><b>Account servers.</b> The encrypted data listed in section 1, if you use sign-in from any device. Wrong sign-in attempts are counted to stop password guessing.</li><li><b>Files you export.</b> PNG, PDF, CSV and backup files go wherever you save or send them. Backup files stay encrypted.</li></ul>
 <h3>3a. Printed card orders</h3><p>When you order printed cards, the cards in that order are <b>not end-to-end encrypted</b>, because we have to see them to print and ship them. For each order we keep: a print file of the cards (with the names, photos, job titles, ID numbers and other details on them), small previews of the fronts, the name and ID number of each card holder, the card options, your contact name, email and phone, the shipping address, any notes, the price, and the order's status and tracking number. The order is linked to your online account. Our staff use this only to make, ship and support your order, and to email you about it. We send order emails through our email provider (Resend, United States). <b>Payments</b> are handled by Stripe, Inc.: you enter card details on Stripe's page, and we never see or store your card number. Stripe tells us whether the payment went through. For card holders' data in an order, we act as your processor: we use it only to fulfil the order.</p>
 <h3>4. What we do not do</h3><p>No analytics, advertising, tracking pixels, profiling, sale or sharing of personal information. We honor Global Privacy Control signals.</p>
-<h3>5. Security</h3><p>Keys are derived from your password with PBKDF2-SHA-256 (600,000 rounds), the screen hides after at most 5 minutes without activity and clears the key from memory, repeated wrong passwords trigger growing pauses, and sensitive actions can require your password again. Online sign-in is limited to 10 wrong passwords per account every 15 minutes, and changing your password signs out every other device. No system is perfectly secure; choose a strong password and protect your device.</p>
+<h3>5. Security</h3><p>Keys are derived from your password with PBKDF2-SHA-256 (600,000 rounds), the screen hides after up to 5 minutes without activity and clears the key from memory (you can turn this off in Security), repeated wrong passwords trigger growing pauses, and sensitive actions can require your password again. Online sign-in is limited to 10 wrong passwords per account every 15 minutes, and changing your password signs out every other device. No system is perfectly secure; choose a strong password and protect your device.</p>
 <h3>6. Retention and deletion</h3><p>Data stays on your device until you delete badges or erase the vault under Security → Erase everything. Clearing your browser's site data also deletes it. The encrypted online copy stays until you choose Security → Turn off and delete the online copy, which deletes it from our servers at once. Sessions expire after 30 days. Server backups made by our host may keep encrypted copies for a short time after deletion. <b>Orders:</b> an order you start but do not pay for is deleted after 7 days. The print file of an order is deleted 90 days after it ships or is cancelled; the order record (contact, address, card holders' names, price and status) is kept for up to 7 years for tax and accounting, even if you delete your account.</p>
 <h3>7. Your rights</h3><p>Depending on where you live, you may have rights to access, correct, delete, restrict or port personal data, to object to processing, to withdraw consent, and to complain to a supervisory authority. You can exercise most of these yourself in the app, including deleting the online copy. Badge holders should contact the organization that issued their badge. For questions about this policy, contact ${p.email}.</p>
 <h3>8. Children</h3><p>Sentinel Keel is not intended for children under 16. Organizations making badges for minors (for example, at schools or camps) must obtain parental consent where the law requires it.</p>
