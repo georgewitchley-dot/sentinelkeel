@@ -557,6 +557,7 @@ footer button:hover{color:var(--g);box-shadow:none}
      <button id="exPdf">Print sheet (PDF)</button>
      <button id="exCard">Card printer (PDF)</button>
     </div>
+    <p class="small mut" id="freeNote" style="text-align:center;margin:4px 0 0">Free exports carry a SAMPLE watermark (5 a day). For clean, print-ready files, <a href="#" id="buyClean">buy them in Order cards</a>.</p>
     <p class="small mut" id="specLine"></p>
     <div id="todo" class="todo" aria-live="polite"></div>
     </div>
@@ -1156,7 +1157,8 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 </tbody>
 </table></div>
 <p>Dates use the YYYY-MM-DD format, for example 2027-12-31. Extra columns are ignored. Rename any column to one of these names before you import.</p></section>
-<section class="msec" id="m13"><h3>13. Exporting and printing</h3><div class="scroll"><table class="stack">
+<section class="msec" id="m13"><h3>13. Exporting and printing</h3><p><strong>Free exports are samples.</strong> Everything you export yourself carries a large red <strong>SAMPLE</strong> watermark, so you can proof a design, share it for approval or test your printer. You get <strong>5 free sample exports a day</strong>; each PNG, print sheet, card-printer PDF or certificate counts as one, and the count resets at midnight. To get clean, watermark-free files, buy them in <strong>Order cards</strong> (design only, or printed cards): use the <strong>buy them in Order cards</strong> link under the export buttons, or <strong>Buy clean files</strong> when the day's limit is reached. Present mode still shows the badge without the watermark on your screen. Removing or covering the watermark is not allowed (see Terms 6b).</p>
+<div class="scroll"><table class="stack">
 <thead>
 <tr>
 <th>Output</th>
@@ -1343,6 +1345,14 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 <td>Open the file link in the dialog and save it from the new tab</td>
 </tr>
 <tr>
+<td>"Daily free exports used"</td>
+<td>You have made 5 free sample exports today. Press <strong>Buy clean files</strong> to order watermark-free files of the design, or wait until midnight</td>
+</tr>
+<tr>
+<td>My export says SAMPLE</td>
+<td>All free exports are samples. Buy clean files in Order cards</td>
+</tr>
+<tr>
 <td>Export blocked</td>
 <td>Read the message: an expired guard licence, a restricted word, or an owner rule that needs your password</td>
 </tr>
@@ -1468,7 +1478,7 @@ const plusYear=()=>{const d=new Date();return `${d.getFullYear()+1}-${pad(d.getM
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fmtD=s=>{if(!s)return '';const [y,m,d]=s.split('-');return `${+d} ${MON[m-1]} ${y}`};
 const when=t=>new Date(t).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
-const LEGAL_V='1.2', EFFECTIVE='13 December 2026', CONSENT_V='1.0';
+const LEGAL_V='1.3', EFFECTIVE='13 December 2026', CONSENT_V='1.0';
 const ITER={pin:600000,rec:200000,code:150000};
 const AAD=te.encode('badgewright/vault/v1');
 const MAX_LOCK=5;
@@ -1711,6 +1721,9 @@ function drawWM(ctx,W,H,o,text,f,color){
  else if(im){const w=o.size*3,h=w*im.height/im.width;let r=0;for(let y=-D/2;y<D/2;y+=h*1.7,r++)for(let x=-D/2-(r%2)*w*.85;x<D/2;x+=w*1.7)ctx.drawImage(im,x,y,w,h)}
  else{ctx.textAlign='left';ctx.font=F(800,o.size,f);const tw=ctx.measureText(text).width+o.size*1.6;let r=0;for(let y=-D/2;y<D/2;y+=o.size*2.4,r++)for(let x=-D/2-(r%2)*tw/2;x<D/2;x+=tw)ctx.fillText(text,x,y)}
  ctx.restore()}
+const FREE_X=5,SAMPLE_TXT='SAMPLE · sentinelkeel.click';
+function sampleMark(ctx,W,H,k){k=k||1;drawWM(ctx,W,H,{opacity:.2,angle:-30,mode:'tile',size:30*k,img:null},SAMPLE_TXT,'Inter','#c62828');
+ ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-.55);ctx.globalAlpha=.32;ctx.fillStyle='#c62828';ctx.textAlign='center';ctx.textBaseline='middle';fit(ctx,'SAMPLE',Math.hypot(W,H)*.62,260*k,800,'Inter');ctx.fillText('SAMPLE',0,0);ctx.restore()}
 function micro(ctx,t,y,W,color){ctx.save();ctx.font='600 9px Inter, sans-serif';ctx.fillStyle=color;ctx.globalAlpha=.75;ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText((t+' • ').repeat(Math.ceil(W/Math.max(20,ctx.measureText(t+' • ').width))+1),0,y);ctx.restore()}
 function shape(ctx,x,y,s,kind){ctx.beginPath();if(kind==='circle')ctx.arc(x+s/2,y+s/2,s/2,0,Math.PI*2);else ctx.roundRect(x,y,s,s,kind==='square'?0:s*.08)}
 let PH_RECT=null;
@@ -1849,7 +1862,7 @@ function awardBack(ctx,b,W,H){
  if(b.back.ret)txt(ctx,'If found, return to '+b.back.ret,W/2,H-70,{color:ink,align:'center',maxW:W-2*pad,size:19,w:600,f:'Inter',alpha:.7});
  if(b.micro)micro(ctx,(b.org||'Sentinel Keel').toUpperCase(),H-14,W,ink)}
 async function certificate(b){
- if(!b)return;if(!(await canExport([b])))return;await ready(b);
+ if(!b)return;if(!(await canExport([b]))||!(await freeGate([b])))return;await ready(b);
  const k=300/72,c=document.createElement('canvas');c.width=3300;c.height=2550;const x=c.getContext('2d');x.scale(k,k);
  const g=x.createLinearGradient(0,0,0,612);g.addColorStop(0,'#fffef9');g.addColorStop(1,'#fbf5e4');x.fillStyle=g;x.fillRect(0,0,792,612);
  if(b.wm.on){x.save();drawWM(x,792,612,Object.assign({},b.wm,{size:b.wm.size*.45,opacity:Math.min(b.wm.opacity,.08)}),tok(b.wm.text,b),b.font,b.c1);x.restore()}
@@ -1869,7 +1882,7 @@ async function certificate(b){
  x.fillStyle='#555555';x.font=F(500,11,'Inter');x.fillText('Date',220,496);x.fillText('Supervisor',572,496);
  medal(x,b,396,452,44,{ribbon:true,photo:false});
  x.fillStyle='#777777';x.font=F(500,9,'Inter');x.fillText([b.org,b.idno&&'Certificate no. '+b.idno].filter(Boolean).join(' · '),396,556);
- const st=stamp();if(st){x.setTransform(1,0,0,1,0,0);drawWM(x,3300,2550,{opacity:.16,angle:-30,mode:'tile',size:120,img:null},st,'Inter','#c62828')}
+ const st=stamp();x.setTransform(1,0,0,1,0,0);if(st)drawWM(x,3300,2550,{opacity:.16,angle:-30,mode:'tile',size:120,img:null},st,'Inter','#c62828');sampleMark(x,3300,2550,4);freeCount();
  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));const p=pdf([{jpg:new Uint8Array(await blob.arrayBuffer()),w:3300,h:2550,pw:792,ph:612}]);
  log('Certificate exported',`${b.name||'Unnamed'} · ${b.achLabel||'Award'}`);save();await saveFile(`certificate-${slug(b.name)}.pdf`,p,'file')}
 /* ---------- officer credential ---------- */
@@ -1948,6 +1961,7 @@ function drawBadge(ctx,b,sd,opt={}){
  if(b.expires&&b.expires<today()){ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-.5);ctx.globalAlpha=.55;ctx.fillStyle='#c62828';ctx.textAlign='center';ctx.textBaseline='middle';fit(ctx,'EXPIRED',Math.hypot(W,H)*.7,200,800,'Inter');ctx.fillText('EXPIRED',0,0);ctx.restore()}
  else if(b.licExp&&b.licExp<today()){ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-.5);ctx.globalAlpha=.5;ctx.fillStyle='#c62828';ctx.textAlign='center';ctx.textBaseline='middle';fit(ctx,'LICENCE EXPIRED',Math.hypot(W,H)*.8,140,800,'Inter');ctx.fillText('LICENCE EXPIRED',0,0);ctx.restore()}
  if(opt.stamp)drawWM(ctx,W,H,{opacity:.16,angle:-30,mode:'tile',size:44,img:null},opt.stamp,'Inter','#c62828');
+ if(opt.sample)sampleMark(ctx,W,H);
  if(opt.guides)guides(ctx,W,H,sd);
  ctx.restore()}
 function guides(ctx,W,H,sd){const pr=state.settings.printer,sz=37;ctx.save();ctx.setLineDash([12,8]);ctx.lineWidth=3;ctx.strokeStyle='#00c2ff';ctx.strokeRect(sz,sz,W-2*sz,H-2*sz);ctx.setLineDash([]);ctx.font='700 18px Inter, sans-serif';ctx.fillStyle='#00c2ff';ctx.textBaseline='bottom';ctx.fillText('Safe area',sz+8,H-sz-6);
@@ -2007,12 +2021,25 @@ async function canExport(list){
  if(bad.length){const v=await modal('Photo problems',`<p>${bad.length===1?`The photo of <b>${esc(bad[0].name||'an unnamed holder')}</b> fails`:`${bad.length} photos fail`} the photo checks (for example, too dark or blurry). Badges may be hard to verify.</p>`,[{v:'',t:'Fix first'},{v:'go',t:'Export anyway'}]);if(v!=='go')return false}
  if(state.settings.policy.pinExport&&!(await reauth('Enter your password to export.')))return false;return true}
 const stamp=()=>state.settings.policy.forceWm?state.settings.policy.forceText||'SPECIMEN':'';
+const cardLike=b=>b&&!b.sample&&['portrait','landscape','credential'].includes(b.layout);
+function freeUsed(){const t=today();let ls=0;try{const x=JSON.parse(localStorage.getItem('sk:fx')||'{}');if(x.d===t)ls=+x.n||0}catch(e){}const u=state.usage&&state.usage.d===t?+state.usage.n||0:0;return Math.max(ls,u)}
+function freeCount(){const t=today(),n=freeUsed()+1;state.usage={d:t,n};try{localStorage.setItem('sk:fx',JSON.stringify({d:t,n}))}catch(e){}
+ const left=Math.max(0,FREE_X-n);toast(`Free sample export: SAMPLE watermark added. ${left} left today. Clean files: Order cards.`)}
+function buyFiles(list){const d=od();const ids=list.filter(cardLike).map(b=>b.id);if(!ids.length){showTab('order');return}
+ if(d.ids.length&&!d.ids.every(i=>ids.includes(i))&&!confirm('Replace the people in your current card order with this design?'))return;
+ d.ids=ids;d.fulfil='digital';d.step=3;save();showTab('order');if(typeof renderOrder==='function')renderOrder();toast('Added to your order. Review and pay to get clean, print-ready files.')}
+async function freeGate(list){const used=freeUsed(),cards=list.filter(cardLike);
+ if(used<FREE_X)return true;
+ const btns=[{v:'',t:'Not now'}];if(cards.length)btns.push({v:'buy',t:'Buy clean files',p:1});
+ const v=await modal('Daily free exports used',`<p>You have used your ${FREE_X} free sample exports for today. Free exports always carry a <b>SAMPLE</b> watermark and are for proofing only.</p><p>${cards.length?`Buy clean, print-ready files of ${cards.length===1?'this design':`these ${cards.length} designs`} (design only, no printing) or order printed PVC cards in <b>Order cards</b>.`:'Event and award badges cannot be ordered yet.'} Free exports reset at midnight.</p>`,btns);
+ if(v==='buy')buyFiles(cards);return false}
 const slug=s=>(s||'badge').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'badge';
-async function exportPng(sd){if(!cur||!(await canExport([cur])))return;await ready(cur);const c=canvasFor(cur,sd,{stamp:stamp()});const blob=await new Promise(r=>c.toBlob(r,'image/png'));log('Badge exported',`${cur.name||'Unnamed'} · ${sd} · PNG`);save();await saveFile(`${slug(cur.name)}-${sd}.png`,blob,'image')}
+async function exportPng(sd){if(!cur||!(await canExport([cur]))||!(await freeGate([cur])))return;await ready(cur);const c=canvasFor(cur,sd,{stamp:stamp(),sample:true});freeCount();const blob=await new Promise(r=>c.toBlob(r,'image/png'));log('Badge exported',`${cur.name||'Unnamed'} · ${sd} · PNG`);save();await saveFile(`${slug(cur.name)}-${sd}.png`,blob,'image')}
 $('#exFront').onclick=()=>exportPng('front');$('#exBack').onclick=()=>exportPng('back');
 $('#exPdf').onclick=()=>cur&&printSheet([cur]);
 $('#exCard').onclick=()=>cur&&cardPDF([cur]);
 $('#exCert').onclick=()=>certificate(cur);
+$('#buyClean').onclick=e=>{e.preventDefault();if(cur&&cardLike(cur)&&!cur.sample)buyFiles([cur]);else{showTab('order');toast(cur&&!cardLike(cur)?'Event and award badges cannot be ordered yet.':'Start your order here.')}};
 function todo(){const b=cur,c=b.layout==='credential',need=[['f-name','name',b.name],['f-org','organization',b.org],['f-photo','photo',b.photo],['f-logo','logo',b.logo],['f-idno','ID number',b.idno],['f-expires','expiry date',b.expires]];
  if(c)need.push(['f-badgeNo','badge number',b.badgeNo],['f-lic','guard licence',b.lic],['f-licExp','licence expiry',b.licExp],['f-phone','verification phone',b.phone]);
  if(b.layout==='award')need.splice(4,2,['f-achLabel','award',b.achLabel],['f-signer','signed by',b.signer]);
@@ -2041,16 +2068,16 @@ $('#prGo').onclick=()=>cur&&cardPDF([cur]);
 function rot180(c){const n=document.createElement('canvas');n.width=c.width;n.height=c.height;const x=n.getContext('2d');x.translate(c.width,c.height);x.rotate(Math.PI);x.drawImage(c,0,0);return n}
 function withBleed(c,b){const n=document.createElement('canvas');n.width=c.width+2*b;n.height=c.height+2*b;const x=n.getContext('2d');x.drawImage(c,0,0,n.width,n.height);x.drawImage(c,b,b);return n}
 async function cardPDF(list,checked){
- if(!list.length)return toast('Pick at least one badge');if(!checked&&!(await canExport(list)))return;
+ if(!list.length)return toast('Pick at least one badge');if(!checked&&!(await canExport(list)))return;if(!(await freeGate(list)))return;
  const pr=state.settings.printer,stp=stamp(),pages=[];toast('Building card PDF…');
  const page=async c=>{const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));pages.push({jpg:new Uint8Array(await blob.arrayBuffer()),w:c.width,h:c.height,pw:c.width/300*72,ph:c.height/300*72})};
- for(const b of list){await ready(b);let f=canvasFor(b,'front',{stamp:stp,print:true});if(pr.bleed)f=withBleed(f,pr.bleed);await page(f);
-  if(pr.duplex){let k;if(b.back.on){k=canvasFor(b,'back',{stamp:stp,print:true});if(pr.rot)k=rot180(k)}else{k=document.createElement('canvas');k.width=f.width-2*pr.bleed;k.height=f.height-2*pr.bleed;const x=k.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,k.width,k.height)}if(pr.bleed)k=withBleed(k,pr.bleed);await page(k)}}
+ for(const b of list){await ready(b);let f=canvasFor(b,'front',{stamp:stp,print:true,sample:true});if(pr.bleed)f=withBleed(f,pr.bleed);await page(f);
+  if(pr.duplex){let k;if(b.back.on){k=canvasFor(b,'back',{stamp:stp,print:true,sample:true});if(pr.rot)k=rot180(k)}else{k=document.createElement('canvas');k.width=f.width-2*pr.bleed;k.height=f.height-2*pr.bleed;const x=k.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,k.width,k.height)}if(pr.bleed)k=withBleed(k,pr.bleed);await page(k)}}
  log('Card printer PDF exported',`${list.length} card(s) · ${PRINTERS[pr.model].n}${pr.duplex?' · duplex':''}${pr.bleed?' · bleed':''}`);save();
- await saveFile(`cards-${today()}.pdf`,pdf(pages),'file')}
+ freeCount();await saveFile(`cards-${today()}.pdf`,pdf(pages),'file')}
 async function printSheet(list){
  if(!list.length)return toast('Pick at least one badge');
- if(!(await canExport(list)))return;
+ if(!(await canExport(list))||!(await freeGate(list)))return;
  const hasBack=list.some(b=>b.back.on);
  const v=await modal('Print badges',`<p>${list.length} badge${list.length>1?'s':''}. A <b>letter sheet</b> fits several badges per page with cut guides, for desktop printers and perforated card stock. <b>Card printer</b> makes one card per page at exact card size for printers such as Zebra, Evolis, Fargo and Magicard.</p>`,[{v:'c',t:'Card printer'},...(hasBack?[{v:'f',t:'Sheet: fronts only'},{v:'b',t:'Sheet: fronts + backs',p:1}]:[{v:'f',t:'Letter sheet',p:1}])]);if(!v)return;if(v==='c')return cardPDF(list,true);const withBacks=v==='b';
  toast('Building PDF…');const pages=[],PW=2550,PH=3300,M=75,stp=stamp();
@@ -2058,12 +2085,12 @@ async function printSheet(list){
  const groups={};list.forEach(b=>(groups[b.layout]=groups[b.layout]||[]).push(b));
  for(const [lay,arr] of Object.entries(groups)){const [w,h]=SZ[lay];const cols=Math.floor((PW-2*M)/w),rows=Math.floor((PH-2*M)/h),per=cols*rows;const ox=Math.round((PW-cols*w)/2),oy=Math.round((PH-rows*h)/2);
   for(let i=0;i<arr.length;i+=per){const chunk=arr.slice(i,i+per);for(const sd of withBacks?['front','back']:['front']){const c=document.createElement('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);
-   chunk.forEach((b,j)=>{const col=j%cols,row=Math.floor(j/cols);const cc=sd==='back'?cols-1-col:col;if(sd==='back'&&!b.back.on)return;x.drawImage(canvasFor(b,sd,{stamp:stp}),ox+cc*w,oy+row*h)});
+   chunk.forEach((b,j)=>{const col=j%cols,row=Math.floor(j/cols);const cc=sd==='back'?cols-1-col:col;if(sd==='back'&&!b.back.on)return;x.drawImage(canvasFor(b,sd,{stamp:stp,sample:true}),ox+cc*w,oy+row*h)});
    x.strokeStyle='#9aa3ad';x.lineWidth=2;for(let cI=0;cI<=cols;cI++){const X=ox+cI*w;x.beginPath();x.moveTo(X,oy-50);x.lineTo(X,oy-8);x.moveTo(X,oy+rows*h+8);x.lineTo(X,oy+rows*h+50);x.stroke()}for(let r=0;r<=rows;r++){const Y=oy+r*h;x.beginPath();x.moveTo(ox-50,Y);x.lineTo(ox-8,Y);x.moveTo(ox+cols*w+8,Y);x.lineTo(ox+cols*w+50,Y);x.stroke()}
    x.fillStyle='#6b7480';x.font='600 26px Inter, sans-serif';x.fillText(`Sentinel Keel · ${SPEC[lay]} · ${sd} · print at 100%`,M,PH-30);
    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.93));pages.push({jpg:new Uint8Array(await blob.arrayBuffer()),w:PW,h:PH,pw:612,ph:792})}}}
  const pdfB=pdf(pages);log('Print sheet exported',`${list.length} badge(s) · ${pages.length} page(s)`);save();
- await saveFile(`badges-${today()}.pdf`,pdfB,'file')}
+ freeCount();await saveFile(`badges-${today()}.pdf`,pdfB,'file')}
 function pdf(pages){
  const parts=[],offs=[];let len=0;const put=x=>{const u=typeof x==='string'?te.encode(x):x;parts.push(u);len+=u.length};
  put('%PDF-1.4\n%âã\n');
@@ -2767,7 +2794,8 @@ const DOCS={
  eula:{t:'End User Licence Agreement',s:'Your licence to install and use the software',h:p=>`${hdr()}
 <p>This End User Licence Agreement (“EULA”) is between you and ${p.co} (“we”, “us”), the publisher of Sentinel Keel (the “Software”). By creating a vault or using the Software you agree to this EULA. If you do not agree, do not use the Software.</p>
 <h3>1. Licence</h3><p>We grant you a personal or internal-business, non-exclusive, non-transferable, revocable licence to use the Software to design and print identification badges, passes and name tags for lawful purposes, subject to this EULA, the Terms of Service and the Acceptable Use Policy.</p>
-<h3>2. Restrictions</h3><ul><li>Do not copy, modify, distribute, sell, rent, lease or sublicense the Software, except as the law expressly allows.</li><li>Do not reverse engineer, decompile or disassemble the Software, except to the extent applicable law permits despite this restriction.</li><li>Do not remove or alter any notices, watermarks applied under an owner rule, or security features.</li><li>Do not use the Software to make government, military, law-enforcement or other official credentials, or any document meant to deceive.</li></ul>
+<h3>2. Restrictions</h3><ul><li>Do not copy, modify, distribute, sell, rent, lease or sublicense the Software, except as the law expressly allows.</li><li>Do not reverse engineer, decompile or disassemble the Software, except to the extent applicable law permits despite this restriction.</li><li>Do not remove or alter any notices, watermarks applied under an owner rule, or security features.</li><li>Do not remove, crop, cover, edit out or otherwise obscure the SAMPLE watermark on free exports, and do not get around the daily free-export limit (for example by clearing storage, using several accounts or automating exports).</li><li>Do not use the Software to make government, military, law-enforcement or other official credentials, or any document meant to deceive.</li></ul>
+<h3>2a. Free sample exports</h3><p>Exports you make yourself (PNG images, print sheets, card-printer PDFs and certificates) are free sample exports. They carry a SAMPLE watermark, are for proofing and review only, and are limited in number each day. Clean, watermark-free files are available only by buying them through Order cards, as design-only files or printed cards.</p>
 <h3>3. Your content</h3><p>You own the badges, photos, logos and data you create or add (“Your Content”). You are responsible for having all rights and consents needed for Your Content, including consent from every person whose photo or details appear on a badge and permission to use any logo or trademark.</p>
 <h3>4. Security and your keys</h3><p>Your Content is encrypted on your device with keys derived from your password, recovery password and backup codes. We never receive those keys or your password. If you turn on sign-in from any device, we store an encrypted copy of Your Content that we cannot read. If you lose your password and all recovery keys, Your Content cannot be recovered by anyone, including us.</p>
 <h3>5. Ownership</h3><p>The Software, including its code, design and templates, is licensed, not sold. We and our licensors keep all rights not expressly granted.</p>
@@ -2785,6 +2813,7 @@ const DOCS={
 <h3>5. Acceptable use</h3><p>You must follow the Acceptable Use Policy. We may block exports that appear to break it, as the Software does for badges naming government, military or law-enforcement bodies.</p>
 <h3>6. Fees</h3><p>If you bought a paid licence, the price, billing period and refund rules shown at purchase apply. Unless the law requires otherwise, fees are non-refundable once the licence key is delivered.</p>
 <h3>6a. Printed card orders</h3><p>You can order printed PVC cards, or design-only print-ready files, from the Order cards section. Design-only orders are delivered as a download as soon as they are paid; because the files are delivered at once, they are not refundable unless they do not match the cards you approved. The price shown before you pay, including shipping, is the price you pay; any sales tax shown at checkout is added. Cards are printed to order from the files you approve in the review step, so check every card: names, spelling, photos and dates. We ship to addresses in the United States. If a card arrives damaged or does not match the approved file because of our mistake, tell us within 30 days and we will reprint it at no cost. Because cards are made to order, we cannot refund orders for mistakes in the details you approved, or for change of mind once printing has started. You may cancel an order before it is paid, or ask us to cancel it before printing starts for a full refund. We may refuse or cancel an order that breaks the Acceptable Use Policy, with a full refund. Delivery dates are estimates.</p>
+<h3>6b. Free sample exports, limits and purchased files</h3><ul><li><b>Free exports are samples.</b> Every PNG, print sheet, card-printer PDF and certificate you export yourself carries a SAMPLE watermark. They are for proofing, review and approval only. Do not issue, wear or present them as working badges.</li><li><b>Daily limit.</b> You can make up to 5 free sample exports a day on each device and account. The count resets at midnight on your device. We may change the limit, and we will show the current limit in the Software.</li><li><b>No removal.</b> You must not remove, crop, cover, edit out or otherwise obscure the watermark, or get around the limit (for example by clearing storage, using several accounts or automating exports). Doing so breaches these Terms and ends your licence.</li><li><b>Clean files.</b> Watermark-free files are available only through a paid order in Order cards: design-only files, or printed cards. Purchased design-only files may be printed by you or any printer you choose, for the cards in that order, for use by your organization or event. You may not resell them or offer them as templates.</li><li><b>Presenting on screen.</b> Present mode shows the badge on your screen without the SAMPLE watermark so you can check it. Screenshots or photos of the screen used to avoid buying files count as removing the watermark.</li></ul>
 <h3>7. Availability and changes</h3><p>We may change, suspend or discontinue features. We may update these Terms; we will show the new version and its effective date in the Software and ask you to accept material changes before you continue.</p>
 <h3>8. Termination</h3><p>You may stop using Sentinel Keel at any time and erase your data under Security → Erase everything. We may end your licence if you breach these Terms. If you use sign-in from any device, we may also pause your online account (which signs it out everywhere) or remove its encrypted online copy; badges already on your devices stay there.</p>
 <h3>9. Disclaimers and liability</h3><p>The disclaimers and limitation of liability in the EULA apply to these Terms as well.</p>
@@ -2810,7 +2839,7 @@ const DOCS={
 <tr><td>vault</td><td>Strictly necessary</td><td>Your encrypted badges, logs and settings</td><td>Until you erase it</td></tr>
 <tr><td>meta</td><td>Strictly necessary</td><td>Your username or email and name, encrypted key wraps, agreement version, wrong-password counter, sync status</td><td>Until you erase it</td></tr>
 <tr><td>consent</td><td>Strictly necessary</td><td>Remembers your choice on this banner</td><td>Until you change it or erase</td></tr>
-<tr><td>sk:ordRet (session storage)</td><td>Strictly necessary</td><td>Remembers which order to check after you return from the payment page</td><td>Until it is checked or the tab closes</td></tr>
+<tr><td>sk:fx</td><td>Strictly necessary</td><td>Counts today's free sample exports so the daily limit applies on this device (a date and a number)</td><td>Replaced each day</td></tr><tr><td>sk:ordRet (session storage)</td><td>Strictly necessary</td><td>Remembers which order to check after you return from the payment page</td><td>Until it is checked or the tab closes</td></tr>
 <tr><td>prefs</td><td>Preferences (optional)</td><td>Remembers the last section you opened</td><td>Only if you allow it</td></tr>
 </tbody></table></div>
 <h3>Consent</h3><p>Strictly necessary storage is needed for the app to work and does not require consent. Preferences are stored only if you allow them. There are no analytics, advertising or third-party cookies. Change your choice at any time under Cookie settings in the footer.</p>
@@ -2819,7 +2848,7 @@ const DOCS={
  aup:{t:'Acceptable Use Policy',s:'What you must not make',h:p=>`${hdr()}
 <p>This policy protects people from fraud and impersonation. Breaking it ends your licence and may be reported to authorities where the law requires.</p>
 <h3>You must not use Sentinel Keel to make</h3><ul><li>Government identification of any kind: passports, driving licences, national or state ID cards, visas, residence permits, voter or benefits cards.</li><li>Credentials of police, sheriffs, marshals, federal or national agencies, military, border, customs or immigration services, emergency services, embassies or consulates, or anything that imitates them.</li><li>Badges for an organization, event or brand you are not authorised to represent, or that copy another organization's real badge design.</li><li>Any badge intended to gain access, goods, services or trust you are not entitled to, or to deceive any person.</li></ul>
-<h3>You must not</h3><ul><li>Use a person's photo or details without their permission or a lawful basis.</li><li>Use logos, trademarks or artwork you have no right to use.</li><li>Include hateful, harassing, sexually explicit or unlawful content.</li><li>Try to bypass the Software's security, export blocks or owner-rule watermarks.</li></ul>
+<h3>You must not</h3><ul><li>Use a person's photo or details without their permission or a lawful basis.</li><li>Use logos, trademarks or artwork you have no right to use.</li><li>Include hateful, harassing, sexually explicit or unlawful content.</li><li>Try to bypass the Software's security, export blocks, owner-rule watermarks, the SAMPLE watermark on free exports or the daily free-export limit.</li></ul>
 <h3>Enforcement</h3><p>The Software blocks exports of badges that appear to name government, military or law-enforcement bodies. This automatic check is limited; you remain fully responsible for lawful use. Report misuse to ${p.email}.</p>`},
  notices:{t:'Notices & credits',s:'Third-party software and fonts',h:p=>`${hdr()}
 <p>Sentinel Keel © ${new Date().getFullYear()} ${p.name}. All rights reserved. The official home of Sentinel Keel is ${SITE}. Copies offered from any other address are not provided by us.</p>
