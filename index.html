@@ -250,10 +250,12 @@ footer button:hover{color:var(--g);box-shadow:none}
  .wordmark{font-size:24px}
 }
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--g)}.stack td:empty{display:none}.g2{grid-template-columns:minmax(0,1fr)}}
+#skNotice{position:sticky;top:0;z-index:60;display:flex;gap:12px;align-items:center;justify-content:center;padding:9px 44px 9px 16px;background:#16324a;color:#e8f3ff;font-size:14px;line-height:1.4;text-align:center;border-bottom:1px solid #2b5878}#skNotice.warn{background:#4a3a10;color:#fff3cf;border-color:#8a6d1a}#skNotice[hidden]{display:none!important}#skNoticeX{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:4px 8px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div id="skNotice" role="status" hidden><span id="skNoticeT"></span><button type="button" id="skNoticeX" aria-label="Hide this notice">×</button></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="skS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2630"/><stop offset="1" stop-color="#0b0f13"/></linearGradient>
 <linearGradient id="skG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f2c12e"/></linearGradient>
@@ -1154,6 +1156,18 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 </thead>
 <tbody>
 <tr>
+<td>"This account is paused"</td>
+<td>Your online account was paused by Sentinel Keel. Badges already on your device are still there. Contact support to turn it back on</td>
+</tr>
+<tr>
+<td>"New sign-ups are paused for a short while"</td>
+<td>Sentinel Keel isn't taking new accounts for a moment. Try again later; existing accounts can still sign in</td>
+</tr>
+<tr>
+<td>A coloured banner at the top</td>
+<td>A notice from Sentinel Keel, such as planned maintenance. Press × to hide it</td>
+</tr>
+<tr>
 <td>"Downloads are not available in this view"</td>
 <td>Open the file link in the dialog and save it from the new tab</td>
 </tr>
@@ -1370,6 +1384,12 @@ const saveMeta=()=>S.set('meta',meta);
 // The server only ever receives encrypted data and a slow hash of a key derived from the password.
 const API=(()=>{if(/(^|\.)sentinelkeel\.click$/.test(location.hostname))return 'https://api.sentinelkeel.click';try{return localStorage.getItem('sk:api')||''}catch(e){return ''}})();
 
+/* ---------- owner notice (set in the Command Center) ---------- */
+async function loadNotice(){if(!API)return;try{const r=await fetch(API+'/v1/notice').then(x=>x.json());const n=r.notice,b=document.getElementById('skNotice');if(!b)return;
+ if(!n||!n.text){b.hidden=true;return}const k='sk:notice:'+n.text;let seen=false;try{seen=sessionStorage.getItem(k)==='x'}catch(e){}
+ document.getElementById('skNoticeT').textContent=n.text;b.className=n.level==='warn'?'warn':'';b.hidden=seen;
+ document.getElementById('skNoticeX').onclick=()=>{b.hidden=true;try{sessionStorage.setItem(k,'x')}catch(e){}}}catch(e){}}
+if(API){addEventListener('load',loadNotice);setInterval(loadNotice,600000)}
 /* ---------- installable web app (sentinelkeel.click only) ---------- */
 const WEBAPP=/(^|\.)sentinelkeel\.click$/.test(location.hostname)||(()=>{try{return localStorage.getItem('sk:pwa')==='1'}catch(e){return false}})();
 const PWA={evt:null,ios:/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
@@ -1402,7 +1422,7 @@ function mergeState(a,b){const o=JSON.parse(JSON.stringify(a));for(const k of ['
 function schedulePush(){if(!sess||!cloudOn())return;clearTimeout(pushT);pushT=setTimeout(push,1200)}
 function push(){if(!sess||!cloudOn())return Promise.resolve();if(pushing)return pushing.then(()=>{if(meta?.cloud?.dirty)schedulePush()});clearTimeout(pushT);
  pushing=(async()=>{try{await chain;const v=await S.get('vault');if(!v)return;const r=await api('PUT','/v1/vault',{vault:v,meta:cloudMeta(),base:meta.cloud.rev});meta.cloud.rev=r.rev;meta.cloud.dirty=false;meta.cloud.at=Date.now();await saveMeta();if(DEK)setInd('Saved · encrypted · synced')}
-  catch(e){if(e.status===409){if(DEK)await pullMerge(true)}else if(e.status===401){sess=null;if(DEK)setInd('Saved on this device · sign in again to sync',1)}else if(DEK)setInd('Saved on this device · will sync when online',1)}finally{pushing=null}})();return pushing}
+  catch(e){if(e.status===409){if(DEK)await pullMerge(true)}else if(e.status===401){sess=null;if(DEK)setInd('Saved on this device · sign in again to sync',1)}else if(e.status===403&&e.j?.error==='suspended'){sess=null;if(DEK)setInd('Saved on this device · online account paused',1)}else if(DEK)setInd('Saved on this device · will sync when online',1)}finally{pushing=null}})();return pushing}
 async function applyRemote(r,preferLocal){
  let srv;try{srv=await dec(r.vault,DEK)}catch(e){toast('The online copy could not be read.');return false}
  const merged=preferLocal?mergeState(state,srv):srv,qp=meta.qpin,rem=meta.rem;
@@ -1412,7 +1432,7 @@ async function applyRemote(r,preferLocal){
  renderBrandSelect();fillForm();fillSettings();screenWM();showTab(tab);queueDraw();await flush();if(preferLocal)schedulePush();return true}
 async function pullMerge(preferLocal){try{const r=await api('GET','/v1/vault');if(await applyRemote(r,preferLocal)&&!preferLocal)toast('Updated with changes from your other device.')}catch(e){if(e.status===401)sess=null}}
 async function pullIfNewer(){if(!sess||!cloudOn()||!DEK||pushing||$('#dlg').open)return;const a=document.activeElement;if(a&&a.matches('#app input,#app textarea,#app select'))return;
- try{const r=await api('GET','/v1/rev');if(r.rev>meta.cloud.rev)await pullMerge(!!meta.cloud.dirty)}catch(e){if(e.status===401)sess=null}}
+ try{const r=await api('GET','/v1/rev');if(r.rev>meta.cloud.rev)await pullMerge(!!meta.cloud.dirty)}catch(e){if(e.status===401)sess=null;else if(e.status===403&&e.j?.error==='suspended'){sess=null;setInd('Saved on this device · online account paused',1)}}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullIfNewer()});
 setInterval(pullIfNewer,120000);
 async function cloudSignIn(id,pw){const {salt}=await api('POST','/v1/prelogin',{id},false);return api('POST','/v1/login',{id,auth:await authKey(pw,salt)},false)}
@@ -1426,7 +1446,7 @@ async function cloudAfterLocal(pw){
  const v=await modal('Sign in from any device?',`<p>Turn this on to sign in as <b>${esc(meta.acct.shown)}</b> on any computer, phone or tablet and see the same badges.</p><p class="small mut">Your badges are encrypted on this device before they are uploaded. Sentinel Keel cannot read them or see your password.</p>`,[{v:'',t:'Not now'},{v:'on',t:'Turn on',p:1}]);
  if(v==='on')await turnOnCloud(pw)}
 async function turnOnCloud(pw){try{await flush();await cloudRegister(pw,DEK);log('Sign-in from any device turned on');save();toast('On. Sign in with '+meta.acct.shown+' on any device.');if(!$('#t-security').hidden)renderSec();return true}
- catch(e){if(e.status===409)await modal('Name already used','<p>Another account already uses <b>'+esc(meta.acct.shown)+'</b> online. Change your username or email in Security → Account &amp; sign-in, then turn this on again.</p>');else toast(e.status===0?'You are offline. Try again when you are connected.':'Could not turn it on. Try again later.');return false}}
+ catch(e){if(e.status===409)await modal('Name already used','<p>Another account already uses <b>'+esc(meta.acct.shown)+'</b> online. Change your username or email in Security → Account &amp; sign-in, then turn this on again.</p>');else toast(e.status===0?'You are offline. Try again when you are connected.':e.j?.error==='signups_closed'?'New sign-ups are paused for a short while. Try again later.':'Could not turn it on. Try again later.');return false}}
 
 
 /* ---------- templates & badges ---------- */
@@ -2214,6 +2234,7 @@ $('#lockForm').addEventListener('submit',async e=>{e.preventDefault();const p=$(
   if(full&&API&&(!local||!key)){
    try{const r=await cloudSignIn(id,p);try{key=await unwrap(r.meta.pw,p);remote=r}catch(err){key=null}}
    catch(err){if(err.status===429){$('#lpErr').textContent='Too many tries for this account. Wait 15 minutes, or use Forgot password.';return}
+    if(err.status===403&&err.j?.error==='suspended'){$('#lpErr').textContent='This account is paused. Contact Sentinel Keel support to turn it back on.';return}
     if(err.status===0&&!local){$('#lpErr').textContent='Cannot reach Sentinel Keel online. Check your connection and try again.';return}}}
   if(!key){if(meta)await failCount();$('#lp').value='';
    if(q){qTries++;if(qTries>=3){showLock($('#lockWhy').textContent,'hidden');$('#lpErr').textContent='Three wrong PINs. Enter your password to unlock.';return}}
@@ -2247,7 +2268,7 @@ $('#recForm').addEventListener('submit',async e=>{e.preventDefault();const leg=l
     if(key){const r=await api('POST','/v1/recover',{id,dek:await dekProof(key)},false);sess=r.token;markUsed(r.meta,used);
      if(meta&&meta.acct?.id!==r.meta.acct?.id&&!meta.cloud?.on){const v=await modal('Replace the account in this browser?','<p>This browser holds another account that is saved only here. Recovering replaces it.</p>',[{v:'',t:'Cancel'},{v:'go',t:'Replace',d:1}]);if(v!=='go'){sess=null;return}}
      meta=localFrom(r.meta,r.rev);meta.cloud.dirty=true;await saveMeta();await S.set('vault',r.vault)}}
-   catch(err){key=null;if(!local){$('#rpErr').textContent=err.status===0?'Cannot reach Sentinel Keel online. Check your connection and try again.':err.status===429?'Too many tries. Wait 15 minutes and try again.':'That username or email and recovery key do not match.';return}}}
+   catch(err){key=null;if(err.status===403&&err.j?.error==='suspended'){$('#rpErr').textContent='This account is paused. Contact Sentinel Keel support to turn it back on.';return}if(!local){$('#rpErr').textContent=err.status===0?'Cannot reach Sentinel Keel online. Check your connection and try again.':err.status===429?'Too many tries. Wait 15 minutes and try again.':'That username or email and recovery key do not match.';return}}}
   if(!key&&local){[key,method,used]=await tryWraps(meta);markUsed(meta,used)}
   if(!key){if(meta)await failCount();$('#rpErr').textContent=leg?'That did not match an unused recovery password or backup code.':'That username or email and recovery key do not match.';return}
   await saveMeta();await openVault(key,method);log(method==='Backup code'?'Backup code used':'Recovery password used',`${meta.codes.filter(c=>!c.used).length} backup codes left`);save();
@@ -2293,6 +2314,7 @@ $('#onbNext2').onclick=async()=>{const nm=$('#acName').value.trim().slice(0,60),
   DEK=key;state=defaultState();if(nm)state.settings.operator=nm;const s=sample();state.badges=[s];state.cur=s.id;log('Account created',meta.acct.kind+(qw?' · quick-unlock PIN on':''));log('Vault created','AES-256-GCM · PBKDF2-SHA-256 600,000 rounds');log('Agreements accepted','version '+LEGAL_V);await flush();
   if(API){try{await cloudRegister(a,key)}catch(x){
     if(x.status===409){DEK=null;state=null;meta=null;await S.del('meta');await S.del('vault');err.textContent='That username or email is already used. Choose another, or use "Already have an account? Sign in" on the first screen.';$('#acId').focus();return}
+    if(x.status===403&&x.j?.error==='signups_closed'){DEK=null;state=null;meta=null;await S.del('meta');await S.del('vault');err.textContent='New sign-ups are paused for a short while. Please try again later.';return}
     meta.cloud={on:false};await saveMeta();toast('Account created in this browser. Turn on sign-in from any device in Security when you are online.')}}
   newKeys={rec,codes,id};$('#recOut').textContent=rec;$('#codesOut').innerHTML=codes.map(c=>`<span>${c}</span>`).join('');['#np1','#np2','#qp1'].forEach(x=>$(x).value='');pwMeter();step(3)}
  catch(e){console.error(e);err.textContent='Encryption is not available in this browser.'}finally{btn.disabled=false;btn.textContent='Create account'}};
@@ -2404,14 +2426,14 @@ const DOCS={
 <h3>5. Acceptable use</h3><p>You must follow the Acceptable Use Policy. We may block exports that appear to break it, as the Software does for badges naming government, military or law-enforcement bodies.</p>
 <h3>6. Fees</h3><p>If you bought a paid licence, the price, billing period and refund rules shown at purchase apply. Unless the law requires otherwise, fees are non-refundable once the licence key is delivered.</p>
 <h3>7. Availability and changes</h3><p>We may change, suspend or discontinue features. We may update these Terms; we will show the new version and its effective date in the Software and ask you to accept material changes before you continue.</p>
-<h3>8. Termination</h3><p>You may stop using Sentinel Keel at any time and erase your data under Security → Erase everything. We may end your licence if you breach these Terms.</p>
+<h3>8. Termination</h3><p>You may stop using Sentinel Keel at any time and erase your data under Security → Erase everything. We may end your licence if you breach these Terms. If you use sign-in from any device, we may also pause your online account (which signs it out everywhere) or remove its encrypted online copy; badges already on your devices stay there.</p>
 <h3>9. Disclaimers and liability</h3><p>The disclaimers and limitation of liability in the EULA apply to these Terms as well.</p>
 <h3>10. Indemnity</h3><p>You agree to indemnify and hold harmless ${p.co} from claims arising from Your Content or your breach of these Terms or the law.</p>
 <h3>11. Disputes</h3><p>These Terms are governed by the laws of ${p.law}. Courts located there have exclusive jurisdiction, except that consumers keep any right to bring claims in the courts where they live.</p>
 <h3>12. Contact</h3><p>${p.co}, ${p.addr}. Email: ${p.email}. Website: ${SITE}.</p>`},
  privacy:{t:'Privacy Policy',s:'What data exists and who sees it',h:p=>`${hdr()}
 <p>${p.co} built Sentinel Keel so that we can never read your badge data. This policy explains what is processed, where, and your rights. It is written to meet the EU and UK GDPR, the California CCPA/CPRA and similar laws.</p>
-<h3>1. Your badge data is always encrypted</h3><p>Names, job titles, ID numbers, dates, photos, logos, activity logs, unlock history and settings are encrypted with AES-256-GCM in your browser and stored on your device (IndexedDB or local storage). The key that unlocks them is protected by your password, which never leaves your device.</p><p><b>Sign in from any device (optional, on by default at sentinelkeel.click).</b> So you can use your account on other devices, we store on our servers: your username or email; a one-way hash of a key derived from your password (not the password itself); your encrypted vault key, locked by your password, recovery password and backup codes; your encrypted badge data; and, for each signed-in device, a session record with its browser and system name and sign-in time. We cannot decrypt your badge data or work out your password. Our servers are run for us by Railway Corp. in the United States. You can turn this off and delete the online copy at any time under Security → Account &amp; sign-in.</p>
+<h3>1. Your badge data is always encrypted</h3><p>Names, job titles, ID numbers, dates, photos, logos, activity logs, unlock history and settings are encrypted with AES-256-GCM in your browser and stored on your device (IndexedDB or local storage). The key that unlocks them is protected by your password, which never leaves your device.</p><p><b>Sign in from any device (optional, on by default at sentinelkeel.click).</b> So you can use your account on other devices, we store on our servers: your username or email and account name; a one-way hash of a key derived from your password (not the password itself); your encrypted vault key, locked by your password, recovery password and backup codes; your encrypted badge data; and, for each signed-in device, a session record with its browser and system name and sign-in time. We cannot decrypt your badge data or work out your password. To run the service, our staff can see your username or email, account name, when the account was made and last used, how much encrypted data it holds and how many devices are signed in. We use this to support you, to count customers, to sign an account out of every device, and to pause or remove an account that breaks our Terms or Acceptable Use Policy. Our servers are run for us by Railway Corp. in the United States. You can turn this off and delete the online copy at any time under Security → Account &amp; sign-in.</p>
 <h3>2. Your role and ours</h3><p>When you make badges for other people (staff, visitors, attendees), you or your organization decide what data is used and why, so you are the data controller for that data. Because we cannot read it (we only hold it encrypted if you use sign-in from any device), we act at most as your processor for encrypted storage. You are responsible for giving badge holders notice, having a lawful basis (for example, consent or legitimate interests), keeping the data accurate and deleting it when no longer needed.</p>
 <h3>3. Data that leaves your device</h3><ul><li><b>Fonts.</b> Typefaces load from Google Fonts. Google receives your IP address and browser details when the page loads, under Google's own privacy policy.</li><li><b>Hosting.</b> GitHub Pages hosts the app, and Railway hosts our account servers. Both may log technical access data (such as IP address and time) to deliver and secure the service.</li><li><b>Account servers.</b> The encrypted data listed in section 1, if you use sign-in from any device. Wrong sign-in attempts are counted to stop password guessing.</li><li><b>Files you export.</b> PNG, PDF, CSV and backup files go wherever you save or send them. Backup files stay encrypted.</li></ul>
 <h3>4. What we do not do</h3><p>No analytics, advertising, tracking pixels, profiling, sale or sharing of personal information. We honor Global Privacy Control signals.</p>
