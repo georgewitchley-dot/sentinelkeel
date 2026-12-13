@@ -30,11 +30,11 @@ No one with access to the server or database can read badge data or passwords.
 | PUT | /v1/account | Bearer | Change username, password or key wraps |
 | POST | /v1/logout, /v1/logout-all | Bearer | End this or every session |
 | POST | /v1/delete | Bearer | Delete the account and its data |
-| GET | /v1/notice | – | The owner's in-app notice, and whether new sign-ups are open |
+| GET | /v1/notice | – | The owner's in-app notice, whether new sign-ups are open, free sample exports a day (`freeExports`) and the Present-mode watermark (`presentWm`) |
 | GET | /v1/admin/overview | Owner | Customer counts, sign-ups per day (30 days), active accounts, storage, settings |
 | GET | /v1/admin/accounts?q=&sort= | Owner | Accounts: sign-in name, account name, dates, size, devices, status. Never vaults or keys |
 | POST | /v1/admin/account | Owner | `{id, action}`: `suspend`, `resume`, `signout`, `delete` (with `confirm` = the id) |
-| PUT | /v1/admin/settings | Owner | `{notice: {on, text, level}, signupsOpen}` |
+| PUT | /v1/admin/settings | Owner | `{notice: {on, text, level}, signupsOpen, freeExports (0–100), presentWm}` |
 | GET | /v1/pricing | – | Card prices: tiers, add-ons, shipping, whether orders are open, `payments` (`card` or `invoice`) |
 | POST | /v1/orders | Bearer | `{spec, previews}`: start an order; the server works out the price |
 | PUT | /v1/orders/file?id= | Bearer | Body: the print-ready PDF (one page per card side). Returns a Stripe Checkout `url`, or `invoice` |
@@ -47,6 +47,11 @@ No one with access to the server or database can read badge data or passwords.
 | GET | /v1/admin/order/file?id= | Owner | The print-ready PDF |
 | POST | /v1/admin/order | Owner | `{id, status?, tracking?, carrier?, note?, markPaid?, emailed?}` |
 | GET, PUT | /v1/admin/pricing | Owner | `{open, maxCards, tiers: [{min, each}], addons: {back, thick, slot, overlay}, shipping: {flat, freeOver}}` (cents) |
+| GET, PUT | /v1/me | Bearer | The customer's plan (`pro`: clean exports) and product-news choice (`PUT {news}`) |
+| GET | /v1/admin/account?id= | Owner | One account: facts, plan, note, news choice and orders (never badge data) |
+| POST | /v1/admin/account `{action: "flags", pro, note}` | Owner | Give or take clean exports; private note (500 chars) |
+| GET | /v1/admin/sales?days=7\|30\|90\|365 | Owner | Revenue, orders, cards, printed vs design-only, invoices owed, unfinished checkouts, per-day series, top customers, by card type |
+| GET | /v1/admin/recipients?group=all\|news\|pro\|buyers\|inactive | Owner | Email addresses (accounts that sign in with an email) for the Command Center to email |
 
 **Printed card orders are not end-to-end encrypted.** To print and ship cards, the owner has to see
 them: an order stores the card PDF, small previews, the people's names and ID numbers, the contact

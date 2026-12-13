@@ -58,6 +58,7 @@ async function migrate() {
     );
     create index if not exists sessions_account on sessions(account_id);
     alter table accounts add column if not exists suspended_at timestamptz;
+    alter table accounts add column if not exists flags jsonb not null default '{}';
     create table if not exists settings (
       key   text primary key,
       value jsonb not null
@@ -159,7 +160,9 @@ async function auth(req) {
 }
 
 /* ---------- owner settings ---------- */
-const SETTINGS_DEFAULT = { notice: { on: false, text: '', level: 'info' }, signupsOpen: true };
+const SOLD_ST = ['new', 'proofed', 'printing', 'shipped', 'delivered'];
+const SOLD = `status in ('new','proofed','printing','shipped','delivered')`;
+const SETTINGS_DEFAULT = { notice: { on: false, text: '', level: 'info' }, signupsOpen: true, freeExports: 5, presentWm: true };
 let settingsCache = null;
 async function settings() {
   if (settingsCache && settingsCache.at > Date.now() - 30000) return settingsCache.v;
@@ -483,7 +486,20 @@ const routes = {
   // Public: the owner's notice for the app's banner, and whether new sign-ups are open.
   'GET /v1/notice': async () => {
     const st = await settings();
-    return { notice: st.notice.on && st.notice.text ? { text: st.notice.text, level: st.notice.level } : null, signupsOpen: st.signupsOpen };
+    return { notice: st.notice.on && st.notice.text ? { text: st.notice.text, level: st.notice.level } : null, signupsOpen: st.signupsOpen,
+      freeExports: st.freeExports, presentWm: st.presentWm };
+  },
+
+  // The signed-in customer's plan and email choices.
+  'GET /v1/me': async ({ user }) => {
+    const r = await pool.query('select id, flags from accounts where id = $1', [user.id]);
+    const f = r.rows[0]?.flags || {};
+    return { id: user.id, pro: f.pro === true, news: f.news === true, email: user.id.includes('@') };
+  },
+  'PUT /v1/me': async ({ user, body }) => {
+    if (typeof body.news !== 'boolean') throw bad();
+    await pool.query(`update accounts set flags = flags || $2::jsonb where id = $1`, [user.id, JSON.stringify({ news: body.news, news_at: new Date().toISOString() })]);
+    return { ok: true, news: body.news };
   },
 
 
@@ -587,16 +603,21 @@ const routes = {
 
   'GET /v1/admin/accounts': async ({ query }) => {
     const term = String(query.get('q') || '').toLowerCase().slice(0, 120);
-    const sort = { newest: 'created_at desc', active: 'greatest(last_login, updated_at) desc nulls last', largest: 'octet_length(vault::text) desc', name: 'id asc' }[query.get('sort')] || 'created_at desc';
+    const sort = { spent: 'spent desc, created_at desc', newest: 'created_at desc', active: 'greatest(last_login, updated_at) desc nulls last', largest: 'octet_length(vault::text) desc', name: 'id asc' }[query.get('sort')] || 'created_at desc';
     const limit = Math.min(Math.max(parseInt(query.get('limit'), 10) || 100, 1), 500);
     const r = await pool.query(`select a.id, a.meta->'acct'->>'shown' as shown, a.meta->'acct'->>'name' as name,
         a.created_at, a.updated_at, a.last_login, a.suspended_at, a.rev,
+        coalesce((a.flags->>'pro')::boolean, false) as pro, coalesce((a.flags->>'news')::boolean, false) as news, a.flags->>'note' as note,
+        (select count(*)::int from orders o where o.account_id = a.id and ${SOLD}) as orders,
+        (select coalesce(sum((o.price->>'total')::int), 0)::int from orders o where o.account_id = a.id and ${SOLD}) as spent,
         octet_length(a.vault::text)::int as bytes,
         (select count(*)::int from sessions s where s.account_id = a.id and s.expires_at > now()) as devices,
         (select count(*)::int from jsonb_array_elements(case when jsonb_typeof(a.meta->'codes') = 'array' then a.meta->'codes' else '[]'::jsonb end) c where (c->>'used') is not null and c->>'used' not in ('0','false')) as codes_used
       from accounts a
-      where $1 = '' or a.id like '%' || $1 || '%' or lower(coalesce(a.meta->'acct'->>'name', '')) like '%' || $1 || '%'
-      order by ${sort} limit $2`, [term, limit]);
+      where ($1 = '' or a.id like '%' || $1 || '%' or lower(coalesce(a.meta->'acct'->>'name', '')) like '%' || $1 || '%')
+        and ($3 = '' or ($3 = 'pro' and a.flags->>'pro' = 'true') or ($3 = 'paused' and a.suspended_at is not null)
+             or ($3 = 'buyers' and exists (select 1 from orders o where o.account_id = a.id and ${SOLD})) or ($3 = 'news' and a.flags->>'news' = 'true'))
+      order by ${sort} limit $2`, [term, limit, ['pro', 'paused', 'buyers', 'news'].includes(query.get('filter')) ? query.get('filter') : '']);
     const total = (await pool.query('select count(*)::int as n from accounts')).rows[0].n;
     return { total, accounts: r.rows };
   },
@@ -614,6 +635,12 @@ const routes = {
     } else if (act === 'signout') {
       r = await pool.query('select 1 from accounts where id = $1', [id]);
       await pool.query('delete from sessions where account_id = $1', [id]);
+    } else if (act === 'flags') {
+      const f = {};
+      if (typeof body.pro === 'boolean') f.pro = body.pro;
+      if (body.note !== undefined) f.note = String(body.note || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 500);
+      if (!Object.keys(f).length) throw bad('nothing');
+      r = await pool.query(`update accounts set flags = flags || $2::jsonb where id = $1`, [id, JSON.stringify(f)]);
     } else if (act === 'delete') {
       if (normId(body.confirm) !== id) throw bad('confirm');
       r = await pool.query('delete from accounts where id = $1', [id]);
@@ -621,6 +648,71 @@ const routes = {
     if (!r.rowCount && act !== 'suspend') throw new HttpError(404, 'no_account');
     console.log(`owner: ${act} ${id}`);
     return { ok: true };
+  },
+
+  // One customer: account facts, plan, note and their orders (no badge data: that is encrypted).
+  'GET /v1/admin/account': async ({ query }) => {
+    const id = normId(query.get('id'));
+    const a = (await pool.query(`select id, meta->'acct'->>'shown' as shown, meta->'acct'->>'name' as name, created_at, updated_at, last_login, suspended_at,
+        octet_length(vault::text)::int as bytes, flags,
+        (select count(*)::int from sessions s where s.account_id = accounts.id and s.expires_at > now()) as devices
+      from accounts where id = $1`, [id])).rows[0];
+    if (!a) throw new HttpError(404, 'no_account');
+    const orders = (await pool.query(`select id, status, cards, price->>'total' as total, pay, paid_at, created_at, coalesce(spec->>'fulfil','print') as fulfil
+      from orders where account_id = $1 and status <> 'draft' order by created_at desc limit 100`, [id])).rows.map(o => ({ ...o, total: Number(o.total) || 0 }));
+    const f = a.flags || {};
+    return { account: { ...a, flags: undefined, pro: f.pro === true, news: f.news === true, note: f.note || '', email: a.id.includes('@') ? a.id : '' },
+      orders, spent: orders.filter(o => SOLD_ST.includes(o.status)).reduce((t, o) => t + o.total, 0) };
+  },
+
+  // Sales from card orders. "Sold" means paid by card, or accepted on invoice, and not cancelled.
+  'GET /v1/admin/sales': async ({ query }) => {
+    const days = [7, 30, 90, 365].includes(Number(query.get('days'))) ? Number(query.get('days')) : 30;
+    const since = `now() - interval '${days} days'`;
+    const one = (sql, v = []) => pool.query(sql, v).then(r => r.rows[0]);
+    const t = await one(`select count(*)::int as orders, coalesce(sum((price->>'total')::int),0)::bigint as revenue, coalesce(sum(cards),0)::int as cards,
+        count(distinct account_id)::int as customers,
+        count(*) filter (where coalesce(spec->>'fulfil','print') = 'digital')::int as dig_orders,
+        coalesce(sum((price->>'total')::int) filter (where coalesce(spec->>'fulfil','print') = 'digital'),0)::bigint as dig_revenue,
+        coalesce(sum((price->>'shipping')::int),0)::bigint as shipping
+      from orders where ${SOLD} and created_at > ${since}`);
+    const prev = await one(`select coalesce(sum((price->>'total')::int),0)::bigint as revenue, count(*)::int as orders from orders
+      where ${SOLD} and created_at > now() - interval '${days * 2} days' and created_at <= ${since}`);
+    const all = await one(`select coalesce(sum((price->>'total')::int),0)::bigint as revenue, count(*)::int as orders from orders where ${SOLD}`);
+    const owed = await one(`select coalesce(sum((price->>'total')::int),0)::bigint as amount, count(*)::int as n from orders where ${SOLD} and pay = 'invoice' and paid_at is null`);
+    const unpaid = await one(`select count(*)::int as n, coalesce(sum((price->>'total')::int),0)::bigint as amount from orders where status = 'pay' and created_at > ${since}`);
+    const cancelled = await one(`select count(*)::int as n from orders where status = 'cancelled' and created_at > ${since}`);
+    const series = (await pool.query(`select to_char(d, 'YYYY-MM-DD') as day, coalesce(sum((o.price->>'total')::int),0)::int as revenue, count(o.id)::int as orders
+        from generate_series(current_date - ${days - 1}, current_date, interval '1 day') d
+        left join orders o on o.created_at::date = d::date and ${SOLD.replace(/status/g, 'o.status')}
+        group by d order by d`)).rows;
+    const top = (await pool.query(`select account_id as id, count(*)::int as orders, sum((price->>'total')::int)::int as spent, sum(cards)::int as cards, max(created_at) as last
+        from orders where ${SOLD} and account_id is not null group by account_id order by spent desc limit 10`)).rows;
+    const kinds = (await pool.query(`select coalesce(spec->>'kind','other') as kind, count(*)::int as orders, sum(cards)::int as cards, sum((price->>'total')::int)::int as revenue
+        from orders where ${SOLD} and created_at > ${since} group by 1 order by revenue desc`)).rows;
+    const accts = await one(`select count(*)::int as n, count(*) filter (where created_at > ${since})::int as new from accounts`);
+    const buyers = await one(`select count(distinct account_id)::int as n from orders where ${SOLD}`);
+    const N = x => Number(x) || 0;
+    return { days, revenue: N(t.revenue), orders: t.orders, cards: t.cards, customers: t.customers, shipping: N(t.shipping),
+      digital: { orders: t.dig_orders, revenue: N(t.dig_revenue) }, print: { orders: t.orders - t.dig_orders, revenue: N(t.revenue) - N(t.dig_revenue) },
+      aov: t.orders ? Math.round(N(t.revenue) / t.orders) : 0, prev: { revenue: N(prev.revenue), orders: prev.orders },
+      allTime: { revenue: N(all.revenue), orders: all.orders }, owed: { amount: N(owed.amount), orders: owed.n },
+      abandoned: { orders: unpaid.n, amount: N(unpaid.amount) }, cancelled: cancelled.n, series, top, kinds,
+      accounts: accts.n, newAccounts: accts.new, buyers: buyers.n, conversion: accts.n ? buyers.n / accts.n : 0,
+      payments: STRIPE_KEY ? 'card' : 'invoice' };
+  },
+
+  // Who an email can go to. Only accounts that sign in with an email address have one.
+  'GET /v1/admin/recipients': async ({ query }) => {
+    const g = String(query.get('group') || 'all');
+    const where = { all: '', news: `and flags->>'news' = 'true'`, pro: `and flags->>'pro' = 'true'`,
+      buyers: `and exists (select 1 from orders o where o.account_id = accounts.id and ${SOLD.replace(/status/g, 'o.status')})`,
+      inactive: `and greatest(last_login, updated_at) < now() - interval '30 days'` }[g];
+    if (where === undefined) throw bad('group');
+    const r = await pool.query(`select id as email, meta->'acct'->>'name' as name from accounts
+      where id like '%@%' and suspended_at is null ${where} order by created_at limit 5000`);
+    const noEmail = (await pool.query(`select count(*)::int as n from accounts where id not like '%@%' and suspended_at is null`)).rows[0].n;
+    return { group: g, recipients: r.rows, noEmail };
   },
 
   'PUT /v1/admin/settings': async ({ body }) => {
@@ -632,6 +724,8 @@ const routes = {
       next.notice = { on: n.on === true && !!text, text, level: ['info', 'warn'].includes(n.level) ? n.level : 'info' };
     }
     if (body.signupsOpen !== undefined) next.signupsOpen = body.signupsOpen !== false;
+    if (body.freeExports !== undefined) { const n = Number(body.freeExports); if (!Number.isInteger(n) || n < 0 || n > 100) throw bad('freeExports'); next.freeExports = n; }
+    if (body.presentWm !== undefined) next.presentWm = body.presentWm !== false;
     await pool.query(`insert into settings(key, value) values ('owner', $1) on conflict (key) do update set value = excluded.value`, [next]);
     settingsCache = null;
     return { settings: await settings() };
