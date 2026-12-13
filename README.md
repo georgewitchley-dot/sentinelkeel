@@ -3,8 +3,13 @@
 Professional badge creator for security officer credentials, ID cards, award badges, contractor and visitor passes.
 Live at **https://sentinelkeel.click**.
 
-The whole app is the single file `index.html`. Badges, photos and settings are encrypted
-(AES-256-GCM) and stored only in the user's browser. There is no server and no database.
+The app is the single file `index.html`. Badges, photos and settings are encrypted
+(AES-256-GCM) in the browser. With sign-in from any device, only the encrypted copy is stored
+by the account server (`api.sentinelkeel.click`, code on the `api` branch, hosted on Railway),
+which cannot read it.
+
+It installs as an app on phones, tablets and computers (Install app button, or Add to Home
+Screen on iPhone/iPad) and keeps working offline.
 
 ## Files
 
@@ -15,6 +20,9 @@ The whole app is the single file `index.html`. Badges, photos and settings are e
 | `.nojekyll` | Serves files as they are, without Jekyll processing |
 | `404.html` | Sends unknown addresses back to the app |
 | `robots.txt` | Lets search engines index the home page |
+| `manifest.webmanifest` | App name, colors and icons for installing |
+| `sw.js` | Offline support: loads live when online, from the cache when offline. Never caches sign-in or sync |
+| `icons/` | App icons (shield logo), including the iPhone home-screen icon |
 
 ## Publishing (GitHub Pages)
 

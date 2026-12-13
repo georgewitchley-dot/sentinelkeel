@@ -287,7 +287,7 @@ footer button:hover{color:var(--g);box-shadow:none}
     <label class="ck"><input type="checkbox" id="a4" class="acc"> <span>I am at least 16 years old, or the age of majority where I live if that is higher.</span></label>
    </div>
    <button id="onbNext1" class="pri" disabled>Continue</button>
-   <div class="links"><button type="button" class="link" id="obSignIn" hidden>Already have an account? Sign in</button><button type="button" class="link" id="obRestore">Have an account? Restore from a backup file</button></div>
+   <div class="links"><button type="button" class="link" id="obSignIn" hidden>Already have an account? Sign in</button><button type="button" class="link" id="obRestore">Have an account? Restore from a backup file</button><button type="button" class="link" id="obInstall" hidden>Install the app on this device</button></div>
    <input id="obIn" type="file" accept=".json,application/json" hidden aria-label="Backup file">
   </div>
   <div id="onb2" hidden>
@@ -351,7 +351,7 @@ footer button:hover{color:var(--g);box-shadow:none}
  <header>
   <div class="hl"><span id="saveInd">Saved · encrypted</span></div>
   <div class="brand"><svg width="44" height="44" aria-hidden="true"><use href="#sk-logo"/></svg><span class="wordmark">Sentinel <b>Keel</b></span></div>
-  <div class="hdr-r"><span id="timer"></span><button id="lockNow" title="Hide screen now (Ctrl+Shift+L)">Hide now</button></div>
+  <div class="hdr-r"><span id="timer"></span><button id="getApp" type="button" hidden title="Install Sentinel Keel on this device">Install app</button><button id="lockNow" title="Hide screen now (Ctrl+Shift+L)">Hide now</button></div>
   <nav role="tablist" aria-label="Sections">
    <button role="tab" data-tab="command" aria-selected="true">Dashboard</button>
    <button role="tab" data-tab="design">Design</button>
@@ -1363,6 +1363,25 @@ const saveMeta=()=>S.set('meta',meta);
 /* ---------- sign in from any device (encrypted sync) ---------- */
 // The server only ever receives encrypted data and a slow hash of a key derived from the password.
 const API=(()=>{if(/(^|\.)sentinelkeel\.click$/.test(location.hostname))return 'https://api.sentinelkeel.click';try{return localStorage.getItem('sk:api')||''}catch(e){return ''}})();
+
+/* ---------- installable web app (sentinelkeel.click only) ---------- */
+const WEBAPP=/(^|\.)sentinelkeel\.click$/.test(location.hostname)||(()=>{try{return localStorage.getItem('sk:pwa')==='1'}catch(e){return false}})();
+const PWA={evt:null,ios:/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+ standalone:matchMedia('(display-mode: standalone)').matches||navigator.standalone===true};
+if(WEBAPP){
+ for(const [r,h,x] of [['manifest','/manifest.webmanifest'],['apple-touch-icon','/icons/apple-touch-icon.png'],['icon','/icons/favicon-32.png','32x32']]){const l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.append(l)}
+ for(const [n,c] of [['theme-color','#07090d'],['apple-mobile-web-app-capable','yes'],['mobile-web-app-capable','yes'],['apple-mobile-web-app-status-bar-style','black-translucent'],['apple-mobile-web-app-title','Sentinel Keel']]){const m=document.createElement('meta');m.name=n;m.content=c;document.head.append(m)}
+ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA.evt=e;pwaUI()});
+ addEventListener('appinstalled',()=>{PWA.evt=null;pwaUI();try{toast('Sentinel Keel is installed. Open it from your home screen, Dock or Start menu.')}catch(e){}});
+ matchMedia('(display-mode: standalone)').addEventListener?.('change',e=>{PWA.standalone=e.matches;pwaUI()});
+}
+function pwaCan(){return WEBAPP&&!PWA.standalone&&!!(PWA.evt||PWA.ios)}
+function pwaUI(){const c=pwaCan();for(const id of ['#getApp','#obInstall']){const b=document.querySelector(id);if(b)b.hidden=!c}if(typeof renderDesk==='function')renderDesk().catch?.(()=>{})}
+async function installApp(){
+ if(PWA.evt){const e=PWA.evt;PWA.evt=null;e.prompt();try{await e.userChoice}catch(x){}pwaUI();return}
+ if(PWA.ios){await modal('Install on iPhone or iPad','<ol style="margin:0;padding-left:20px;line-height:1.7"><li>Open sentinelkeel.click in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol><p class="muted" style="margin-top:10px">Sentinel Keel then opens full screen from its own icon. Sign in with the same username and password.</p>');return}
+ await modal('Install Sentinel Keel','<p>Use your browser\'s install option: in Chrome or Edge, the install icon at the right of the address bar, or the menu → <b>Install Sentinel Keel</b> (on Android: menu → <b>Add to Home screen</b>).</p><p class="muted">On iPhone or iPad, open it in Safari and use Share → Add to Home Screen.</p>')}
 let sess=null,pushT=0,pushing=null,askedCloud=false;
 const hexb=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const cloudOn=()=>!!(API&&meta?.cloud?.on);
@@ -1942,6 +1961,7 @@ async function renderDesk(){const m=$('#ccDeskMsg'),bx=$('#ccDeskBtns');if(!m)re
  const s=d?await d.install.state().catch(()=>'unavailable'):'unavailable';
  if(s==='available'){m.textContent='Install Sentinel Keel as its own app, with a window, a Dock or taskbar icon, a menu bar shield, and a shortcut that hides it from anywhere. Your vault stays encrypted on this computer.';btn('Install as desktop app',async()=>{const r=await d.install.request().catch(()=>'failed');if(r==='failed')toast('The install did not work. Try again from the artifact menu.');renderDesk()},1)}
  else if(s==='installed'){m.textContent='Sentinel Keel is installed on this computer.';if(d.install.open)btn('Open the desktop app',()=>d.install.open().catch(()=>{}),1)}
+ else if(WEBAPP){if(PWA.standalone)m.textContent='Running as an installed app. Open it from its icon any time; sign in with the same username and password on every device.';else{m.textContent='Install Sentinel Keel on this phone, tablet or computer: its own icon, opens full screen and keeps working offline. Your vault stays encrypted on the device.';btn('Install the app',installApp,1)}}
  else m.textContent='To install it as an app, open this page in the Claude desktop app for Mac or Windows and choose Install as app. In a browser it keeps working as it does now.'}
 async function deskSetup(){const d=DESK.api;if(!DESK.app)return;let st={};try{st=await d.permissions.state()}catch(e){return}
  if(st.shortcuts==='granted'&&!DESK.on){try{const a=await d.globalShortcut.register('Alt+Shift+L',()=>{lock('Hidden by shortcut.');d.window.hide().catch(()=>{})});const b=await d.globalShortcut.register('Alt+Shift+K',()=>{d.window.show().catch(()=>{});if(state)showTab('command')});DESK.on=a||b}catch(e){}}
@@ -2242,6 +2262,7 @@ async function reaccept(){const v=await modal('Updated agreements',`<p>Our agree
 /* ---------- onboarding ---------- */
 function step(n){[1,2,3].forEach(i=>{$('#onb'+i).hidden=i!==n;$('#st'+i).classList.toggle('on',i<=n)})}
 $$('.acc').forEach(x=>x.addEventListener('change',()=>$('#onbNext1').disabled=!$$('.acc').every(y=>y.checked)));
+$('#getApp').onclick=installApp;$('#obInstall').onclick=installApp;pwaUI();
 $('#obRestore').onclick=()=>modal('Restore your account',`<p>Use this to bring an account you made somewhere else (another browser, device, or the claude.ai version) to this one.</p><ol class="small" style="text-align:left;line-height:1.7;padding-left:20px"><li>Where your account is now, sign in and go to <b>Security → Download backup</b>.</li><li>Here, choose that file.</li><li>Sign in with that account's username or email and password.</li></ol><p class="small mut">The file stays encrypted. Nothing is uploaded.</p>`,[{v:'',t:'Cancel'},{v:'go',t:'Choose backup file',p:1}]).then(v=>{if(v==='go')$('#obIn').click()});
 $('#obIn').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text());if(!['badgewright','sentinelkeel'].includes(d.app)||!(d.meta?.pw||d.meta?.pin)||!d.vault?.c||!Array.isArray(d.meta?.codes))throw 0}catch(err){return modal('Not a Sentinel Keel backup','<p>That file is not a Sentinel Keel backup. In the app where your account is, use <b>Security → Download backup</b> to make one.</p>')}
  if(meta)return modal('Account already here','<p>This browser already has an account. Sign in, then use <b>Security → Restore backup</b>.</p>');
