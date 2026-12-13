@@ -251,6 +251,72 @@ footer button:hover{color:var(--g);box-shadow:none}
 }
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--g)}.stack td:empty{display:none}.g2{grid-template-columns:minmax(0,1fr)}}
 #skNotice{position:sticky;top:0;z-index:60;display:flex;gap:12px;align-items:center;justify-content:center;padding:9px 44px 9px 16px;background:#16324a;color:#e8f3ff;font-size:14px;line-height:1.4;text-align:center;border-bottom:1px solid #2b5878}#skNotice.warn{background:#4a3a10;color:#fff3cf;border-color:#8a6d1a}#skNotice[hidden]{display:none!important}#skNoticeX{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:4px 8px}
+/* order wizard */
+#t-order{text-align:left}
+#t-order>h2,#t-order>.lead{text-align:center}
+.steps{list-style:none;display:flex;gap:6px;margin:0 auto 16px;padding:0;max-width:1180px;overflow-x:auto}
+.steps li{flex:1 1 0}
+.steps button{width:100%;display:flex;align-items:center;gap:10px;justify-content:flex-start;padding:8px 12px;background:var(--pan);font-weight:700;color:var(--mut);white-space:nowrap}
+.steps b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);font-size:14px;flex:none}
+.steps button[aria-current=step]{color:var(--ink);border-color:rgba(255,216,74,.7)}
+.steps button[aria-current=step] b,.steps button.done b{background:var(--g);color:#0b0d10;border-color:var(--g)}
+.steps button.done{color:var(--ink)}
+.ordWrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;max-width:1180px;margin:0 auto;align-items:start}
+.ordMain{border:1px solid var(--line);border-radius:16px;padding:20px;background:linear-gradient(180deg,var(--pan2),var(--pan));display:grid;gap:10px}
+.ordMain h3{margin:0}
+.ordSide{position:sticky;top:12px;display:grid;gap:12px}
+.ordPrev{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--stage);display:grid;gap:10px;justify-items:center}
+#ordCv{max-width:100%;max-height:330px;width:auto;height:auto;border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.ordSum{border:1px solid var(--line);border-radius:16px;padding:16px;background:linear-gradient(180deg,var(--pan2),var(--pan));display:grid;gap:6px;font-size:14.5px}
+.ordSum .ln{display:flex;justify-content:space-between;gap:10px}
+.ordSum .tot{font-size:20px;font-weight:800;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.ordSum .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
+.ordSum .tiers span{border:1px solid var(--line);border-radius:8px;padding:4px;text-align:center;font-size:12.5px;color:var(--mut)}
+.ordSum .tiers span.on{border-color:var(--g);color:var(--ink);background:rgba(255,216,74,.08)}
+.ordNav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;border-top:1px solid var(--line);padding-top:14px}
+.ordNav .err{flex:1;text-align:center;min-height:0}
+.kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.kinds button,.opts button{display:grid;gap:2px;text-align:left;justify-items:start;padding:12px 14px;min-height:72px;background:var(--pan)}
+.kinds button span,.opts button span{font-weight:500;color:var(--mut);font-size:13.5px}
+.kinds button[aria-pressed=true],.opts button[aria-pressed=true],.ordTpls button[aria-pressed=true]{border-color:var(--g);box-shadow:0 0 0 2px rgba(255,216,74,.35)}
+.ordTpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.ordTpls button{display:grid;gap:6px;justify-items:center;padding:10px;min-height:0;background:var(--stage);font-size:13.5px}
+.ordTpls canvas{max-width:100%;height:150px;width:auto;border-radius:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:none;box-shadow:none;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--g);color:#0b0d10}
+.seg.sm button{min-height:34px;padding:0 14px;font-size:14px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatches button{width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--line);overflow:hidden;display:grid;grid-template-columns:1fr 1fr}
+.swatches button i{display:block}
+.opts{display:grid;gap:14px}
+.opts .grp{display:grid;gap:6px}
+.opts .grp>b{font-size:14px}
+.opts .ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.opList{display:grid;gap:8px}
+.opRow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--pan)}
+.opRow canvas{width:64px;height:auto;border-radius:4px}
+.opRow .pwho{text-align:left}
+.opRow .pwho b{display:block}
+.opRow .pwho>span{color:var(--mut);font-size:13.5px;margin-right:4px}
+.chip{white-space:nowrap}
+.chip{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;vertical-align:1px}
+.chip.ok{background:rgba(110,231,168,.15);color:var(--ok)}.chip.warn{background:rgba(255,216,74,.15);color:var(--g)}.chip.bad{background:rgba(255,107,107,.15);color:var(--bad)}.chip.mut{background:rgba(143,156,171,.15);color:var(--mut)}
+.orGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.orGrid figure{margin:0;display:grid;gap:4px;justify-items:center;background:var(--stage);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:zoom-in}
+.orGrid canvas{max-width:100%;height:auto;max-height:180px;border-radius:5px}
+.orGrid figcaption{font-size:13px;color:var(--mut);text-align:center}
+.orGrid .pair{display:flex;gap:6px;align-items:center;justify-content:center}
+.orGrid .pair canvas{max-width:48%}
+.ordMine{max-width:1180px;margin:0 auto 18px;border:1px solid var(--line);border-radius:16px;padding:16px 20px;background:linear-gradient(180deg,var(--pan2),var(--pan))}
+.ordMineH{display:flex;justify-content:space-between;align-items:center}
+.ordMineH h3{margin:0}
+.oRow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.oRow .id{font-weight:800;font-family:ui-monospace,monospace}
+.oRow .sp{flex:1}
+.oRow button{min-height:36px;font-size:14px}
+.pbar{display:flex;gap:3px;width:180px}.pbar i{flex:1;height:6px;border-radius:3px;background:var(--line)}.pbar i.on{background:var(--g)}
+@media(max-width:900px){.ordWrap{grid-template-columns:1fr}.ordSide{position:static;order:-1}#ordCv{max-height:220px}.steps span{display:none}.steps button{justify-content:center}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -357,6 +423,7 @@ footer button:hover{color:var(--g);box-shadow:none}
   <nav role="tablist" aria-label="Sections">
    <button role="tab" data-tab="command" aria-selected="true">Dashboard</button>
    <button role="tab" data-tab="design">Design</button>
+   <button role="tab" data-tab="order">Order cards</button>
    <button role="tab" data-tab="library">Library</button>
    <button role="tab" data-tab="brands">Brands</button>
    <button role="tab" data-tab="expiry">Expiry<span id="expPill" class="pill" hidden></span></button>
@@ -580,6 +647,89 @@ footer button:hover{color:var(--g);box-shadow:none}
   </section>
 
   <!-- BATCH -->
+  <section class="tab" id="t-order" role="tabpanel" hidden>
+   <h2>Order printed cards</h2>
+   <p class="lead">Design your cards, add your people, and we print them on PVC cards and mail them to you. Five short steps, with a live preview and the price at every step.</p>
+   <div id="ordMine" class="ordMine" hidden><div class="ordMineH"><h3>Your orders</h3><button id="ordRefresh" class="link">Refresh</button></div><div id="ordList"></div></div>
+   <ol class="steps" id="ordSteps" aria-label="Order steps">
+    <li><button data-step="1"><b>1</b><span>Card type</span></button></li>
+    <li><button data-step="2"><b>2</b><span>Design</span></button></li>
+    <li><button data-step="3"><b>3</b><span>People</span></button></li>
+    <li><button data-step="4"><b>4</b><span>Options &amp; shipping</span></button></li>
+    <li><button data-step="5"><b>5</b><span>Review &amp; pay</span></button></li>
+   </ol>
+   <div class="ordWrap">
+    <div class="ordMain">
+     <div class="ordStep" data-s="1">
+      <h3>What kind of card?</h3>
+      <div class="kinds" id="ordKinds"></div>
+      <h3 style="margin-top:18px">Pick a design</h3>
+      <div class="ordTpls" id="ordTpls"></div>
+      <div id="ordOrientBox"><h3 style="margin-top:18px">Orientation</h3>
+      <div class="seg" id="ordOrient"><button data-v="vertical">Vertical</button><button data-v="horizontal">Horizontal</button></div></div>
+      <p class="small mut">All cards are standard CR80 size (3.375 × 2.125 in), the size of a credit card, and fit every badge holder and card reader.</p>
+     </div>
+     <div class="ordStep" data-s="2" hidden>
+      <h3>Your organization</h3>
+      <div class="g2">
+       <label for="odOrg">Organization name<input id="odOrg" maxlength="60" autocomplete="organization"></label>
+       <label for="odDept">Department or site (optional)<input id="odDept" maxlength="60"></label>
+      </div>
+      <div class="g2" style="margin-top:10px">
+       <label for="odLogo">Logo (PNG or JPG)<input id="odLogo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+       <div class="row" style="justify-content:flex-start;align-self:end"><button id="odLogoX" class="link" hidden>Remove logo</button><span id="odBrandBox" hidden><label for="odBrand">Or use a saved brand<select id="odBrand"></select></label></span></div>
+      </div>
+      <h3 style="margin-top:16px">Colors</h3>
+      <div class="swatches" id="odSw"></div>
+      <div class="row" style="justify-content:flex-start;margin-top:8px"><label class="ck" for="odC1"><input id="odC1" type="color"> Main color</label><label class="ck" for="odC2"><input id="odC2" type="color"> Accent color</label></div>
+      <h3 style="margin-top:16px">Card back</h3>
+      <div class="g2">
+       <label for="odRet">If found, return to<input id="odRet" maxlength="120" placeholder="Company name and address"></label>
+       <label for="odEm">Phone (optional)<input id="odEm" maxlength="40" placeholder="Front desk or security phone"></label>
+      </div>
+     </div>
+     <div class="ordStep" data-s="3" hidden>
+      <h3>Who gets a card?</h3>
+      <div class="row" style="justify-content:flex-start">
+       <button id="opAdd" class="pri">Add a person</button><button id="opCsv">Import a spreadsheet</button><button id="opLib">Add from my badges</button>
+      </div>
+      <p class="small mut" id="opCount"></p>
+      <div id="opList" class="opList"></div>
+     </div>
+     <div class="ordStep" data-s="4" hidden>
+      <h3>Card options</h3>
+      <div class="opts" id="ooOpts"></div>
+      <h3 style="margin-top:18px">Contact and shipping</h3>
+      <p class="small mut">We ship to US addresses. We email order updates and tracking to this address.</p>
+      <div class="g2">
+       <label for="osName">Ship to (name)<input id="osName" maxlength="80" autocomplete="name"></label>
+       <label for="osCo">Company (optional)<input id="osCo" maxlength="80" autocomplete="organization"></label>
+       <label for="osEmail">Email for updates<input id="osEmail" type="email" maxlength="120" autocomplete="email"></label>
+       <label for="osPhone">Phone (optional)<input id="osPhone" type="tel" maxlength="30" autocomplete="tel"></label>
+       <label for="osL1">Street address<input id="osL1" maxlength="120" autocomplete="address-line1"></label>
+       <label for="osL2">Apartment, suite, unit (optional)<input id="osL2" maxlength="120" autocomplete="address-line2"></label>
+       <label for="osCity">City<input id="osCity" maxlength="60" autocomplete="address-level2"></label>
+       <div class="g2"><label for="osState">State<input id="osState" maxlength="2" autocomplete="address-level1" placeholder="TX" style="text-transform:uppercase"></label><label for="osZip">ZIP code<input id="osZip" maxlength="10" inputmode="numeric" autocomplete="postal-code"></label></div>
+      </div>
+      <label for="osNotes" style="margin-top:10px">Notes for us (optional)<textarea id="osNotes" maxlength="500" style="min-height:60px"></textarea></label>
+     </div>
+     <div class="ordStep" data-s="5" hidden>
+      <h3>Check every card</h3>
+      <p class="small mut">This is exactly what we print. Zoom in on any card by clicking it.</p>
+      <div id="orWarn"></div>
+      <div id="orGrid" class="orGrid"></div>
+      <label class="ck" for="orOk" style="margin-top:12px"><input id="orOk" type="checkbox"> I have permission to make ID cards for these people, and the names, photos and details are correct.</label>
+      <p class="small mut">Cards are made to order. If we make a printing mistake, we reprint at no cost. See the Terms in Legal.</p>
+      <div class="err" id="orErr" role="alert"></div>
+     </div>
+     <div class="ordNav"><button id="ordBack">Back</button><span class="err" id="ordStepErr" role="alert"></span><button id="ordNext" class="pri">Next</button></div>
+    </div>
+    <aside class="ordSide">
+     <div class="ordPrev"><canvas id="ordCv" aria-label="Card preview"></canvas><div class="seg sm" id="ordSide"><button data-v="front" aria-pressed="true">Front</button><button data-v="back">Back</button></div></div>
+     <div class="ordSum" id="ordSum"></div>
+    </aside>
+   </div>
+  </section>
   <section class="tab" id="t-batch" role="tabpanel" hidden>
    <h2>Make many badges at once</h2>
    <p class="lead">Paste a list or load a CSV file, such as a staff roster exported from your scheduling or HR system. Each row becomes a badge using the design you have open now. Columns: <code>name, title, organization, department, id, access, issued, expires</code>, plus the security columns <code>role, team, sites, license, license class, license state, license expires</code>. A header row is required; extra columns are ignored.</p>
@@ -667,7 +817,7 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
   <section class="tab" id="t-help" role="tabpanel" hidden>
    <div class="keyfig"><div><h2>User manual</h2><p class="lead">Every feature and tool in Sentinel Keel, from first setup to card printing and the desktop app.</p></div></div>
    <div class="row" style="margin-bottom:16px"><label for="mQ" style="min-width:min(100%,360px)">Search the manual<input id="mQ" type="search" placeholder="For example: licence, printer, backup" autocomplete="off"></label><button type="button" id="mDl" class="pri">Download manual</button></div>
-   <div class="mtoc" role="navigation" aria-label="Manual sections" id="mToc"><button type="button" data-m="m1">Welcome to Sentinel Keel</button><button type="button" data-m="m2">First-time setup</button><button type="button" data-m="m3">Signing in, auto-hide and recovery</button><button type="button" data-m="m4">Dashboard</button><button type="button" data-m="m5">Designing a badge</button><button type="button" data-m="m6">Security officer badges</button><button type="button" data-m="m7">Award badges and certificates</button><button type="button" data-m="m8">Photo checks</button><button type="button" data-m="m9">Brand kits</button><button type="button" data-m="m10">Library</button><button type="button" data-m="m11">Expiry dashboard</button><button type="button" data-m="m12">Importing a roster</button><button type="button" data-m="m13">Exporting and printing</button><button type="button" data-m="m14">Install the app</button><button type="button" data-m="m15">Security settings</button><button type="button" data-m="m16">Privacy, cookies and legal</button><button type="button" data-m="m17">Keyboard shortcuts</button><button type="button" data-m="m18">Troubleshooting</button></div>
+   <div class="mtoc" role="navigation" aria-label="Manual sections" id="mToc"><button type="button" data-m="m1">Welcome to Sentinel Keel</button><button type="button" data-m="m2">First-time setup</button><button type="button" data-m="m3">Signing in, auto-hide and recovery</button><button type="button" data-m="m4">Dashboard</button><button type="button" data-m="m5">Designing a badge</button><button type="button" data-m="m6">Security officer badges</button><button type="button" data-m="m7">Award badges and certificates</button><button type="button" data-m="m8">Photo checks</button><button type="button" data-m="m9">Brand kits</button><button type="button" data-m="m10">Library</button><button type="button" data-m="m11">Expiry dashboard</button><button type="button" data-m="m12">Importing a roster</button><button type="button" data-m="m13">Exporting and printing</button><button type="button" data-m="m14">Order printed cards</button><button type="button" data-m="m15">Install the app</button><button type="button" data-m="m16">Security settings</button><button type="button" data-m="m17">Privacy, cookies and legal</button><button type="button" data-m="m18">Keyboard shortcuts</button><button type="button" data-m="m19">Troubleshooting</button></div>
    <p class="mut" id="mNone" hidden>No section mentions that. Try a shorter word.</p>
    <article class="manual" id="manual">
 <section class="msec" id="m1"><h3>1. Welcome to Sentinel Keel</h3><p>Sentinel Keel makes professional ID badges for security companies, facilities teams and events, and keeps every badge in an encrypted vault on your own device. You design a badge, check the photo, print it on a desktop or card printer, and track when badges and guard licences expire.</p>
@@ -679,6 +829,7 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 <li>Check every photo for size, lighting, contrast, focus and background.</li>
 <li>Print to PNG, US Letter sheets with cut guides, or card-size PDFs for Zebra, Evolis, HID Fargo and Magicard printers.</li>
 <li>Lock designs into brand kits, import rosters from CSV, and renew expiring badges in bulk.</li>
+<li>Order printed PVC cards, mailed to you: pick a design, add your people, choose options and pay online.</li>
 <li>Run everything from the Dashboard, in a browser or as a desktop app.</li>
 </ul>
 <p>What you need: a current version of Chrome, Edge, Safari or Firefox on a computer or tablet. An internet connection loads the app and its typefaces. Your badges are encrypted on your device. At sentinelkeel.click an encrypted copy is also kept online so you can sign in from any device; no one at Sentinel Keel can read it.</p></section>
@@ -1042,7 +1193,18 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 </ul>
 <p>Always print at 100% scale (actual size). Print one test card before a full batch to check orientation and the back-side flip.</p>
 <p><strong>Export checks.</strong> Before any export, Sentinel Keel stops badges that name a police, military or government body, as the Acceptable Use Policy requires. It also applies the owner rules: password before export, a stamp watermark on every export, and the expired-licence block.</p></section>
-<section class="msec" id="m14"><h3>14. Install the app</h3><p><strong>On any phone, tablet or computer.</strong> Go to sentinelkeel.click and press <strong>Install app</strong> at the top (or <strong>Install the app on this device</strong> on the Welcome screen, or <strong>Install the app</strong> on the Dashboard).</p>
+<section class="msec" id="m14"><h3>14. Order printed cards</h3><p>Open <strong>Order cards</strong> to have real PVC ID cards printed and mailed to you. The wizard has five steps, and the card preview and the price stay on the right the whole time.</p>
+<ol>
+<li><strong>Card type.</strong> Pick Employee ID, Security officer, Contractor ID or Visitor pass, then a design, and vertical or horizontal. Every card is standard CR80 size (3.375 × 2.125 in), like a credit card, so it fits badge holders and card readers.</li>
+<li><strong>Design.</strong> Enter your organization name, add your logo, and pick a color pair (or your own colors, or a saved brand kit). Add the "If found, return to" address and phone for the back.</li>
+<li><strong>People.</strong> Add people one at a time with <strong>Add a person</strong> (a phone camera works for the photo), import a spreadsheet with a <code>name</code> column (optional <code>title</code>, <code>id</code>, <code>expires</code>, <code>department</code>), or pick badges you already made with <strong>Add from my badges</strong>. Each photo is checked for light, focus and size: fix any marked <strong>Photo problem</strong> for the best result.</li>
+<li><strong>Options and shipping.</strong> Choose front only or front and back, 30 mil (standard) or 40 mil (extra sturdy), a slot punch for a clip or lanyard, and a clear or holographic overlay. The price of each option shows on its button. Enter the shipping address (US only) and the email for order updates.</li>
+<li><strong>Review and pay.</strong> Check every card: this is exactly what is printed. Click a card to see it large. Tick the box to confirm the details, then press <strong>Pay</strong>. You pay by card on Stripe's secure page and come back to Sentinel Keel.</li>
+</ol>
+<p><strong>Prices</strong> drop as you order more (1–9, 10–49, 50–99 and 100+ cards); the summary shows your price per card and when shipping becomes free.</p>
+<p><strong>Your orders</strong> appear at the top of Order cards, with their progress: Received, Approved for print, Printing, Shipped (with a tracking link). If you left the payment page, use <strong>Pay now</strong> or <strong>Cancel</strong>. <strong>Order again</strong> puts the same people back into the wizard.</p>
+<p>Ordering needs <strong>sign-in from any device</strong>; Sentinel Keel offers to turn it on. Your badge library stays encrypted. The cards in an order are not, because we have to see them to print them (see the Privacy Policy).</p></section>
+<section class="msec" id="m15"><h3>15. Install the app</h3><p><strong>On any phone, tablet or computer.</strong> Go to sentinelkeel.click and press <strong>Install app</strong> at the top (or <strong>Install the app on this device</strong> on the Welcome screen, or <strong>Install the app</strong> on the Dashboard).</p>
 <ul>
 <li><strong>Chrome, Edge, Android:</strong> press Install when the browser asks. You can also use the install icon in the address bar.</li>
 <li><strong>iPhone or iPad:</strong> open sentinelkeel.click in Safari, tap Share, then Add to Home Screen.</li>
@@ -1089,7 +1251,7 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 </tbody>
 </table></div>
 <p>The desktop app cannot read or change other files on your computer. Your vault stays encrypted as in the browser.</p></section>
-<section class="msec" id="m15"><h3>15. Security settings</h3><p>The Security tab controls how your vault is protected.</p>
+<section class="msec" id="m16"><h3>16. Security settings</h3><p>The Security tab controls how your vault is protected.</p>
 <ul>
 <li><strong>Storage encryption:</strong> every badge, photo, log entry and setting is sealed with AES-256-GCM. Keys come from your password with PBKDF2-SHA-256 at 600,000 rounds.</li>
 <li><strong>Automatic screen hiding:</strong> 1 to 5 minutes, and optionally on tab or app switch.</li>
@@ -1102,14 +1264,14 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 <li><strong>Erase everything on this device:</strong> removes the vault for good after you type a confirmation.</li>
 <li><strong>Sign-in history and activity log:</strong> every unlock, export, renewal and security change, with the time.</li>
 </ul></section>
-<section class="msec" id="m16"><h3>16. Privacy, cookies and legal</h3><ul>
+<section class="msec" id="m17"><h3>17. Privacy, cookies and legal</h3><ul>
 <li>Sentinel Keel encrypts everything on your device. With sign-in from any device, only an encrypted copy is stored online (on Railway, in the United States), and no one at Sentinel Keel can read it or see your password. There is no tracking and there are no advertising cookies.</li>
 <li>Cookie choices: necessary storage only, or preferences too (small conveniences, such as the last section you opened). Change them any time from Cookie settings in the footer. A Global Privacy Control signal from your browser is honoured.</li>
 <li>The Legal tab holds the End-User License Agreement, Terms of Service, Privacy Policy, Cookie Policy, Acceptable Use Policy and Open-source notices, with the date you accepted them.</li>
 <li>Owners enter the publisher's company name, contact email, address and governing law in Legal so the documents show the right details.</li>
 <li>Sentinel Keel does not make government, military or law-enforcement credentials.</li>
 </ul></section>
-<section class="msec" id="m17"><h3>17. Keyboard shortcuts</h3><div class="scroll"><table class="stack">
+<section class="msec" id="m18"><h3>18. Keyboard shortcuts</h3><div class="scroll"><table class="stack">
 <thead>
 <tr>
 <th>Keys</th>
@@ -1147,7 +1309,7 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 </tr>
 </tbody>
 </table></div></section>
-<section class="msec" id="m18"><h3>18. Troubleshooting</h3><div class="scroll"><table class="stack">
+<section class="msec" id="m19"><h3>19. Troubleshooting</h3><div class="scroll"><table class="stack">
 <thead>
 <tr>
 <th>Problem</th>
@@ -1220,6 +1382,14 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 <td>Each browser keeps its own vault. Move badges with Encrypted backup and Restore backup</td>
 </tr>
 <tr>
+<td>"Ordering is paused for a short while"</td>
+<td>New card orders are paused. You can still prepare your order; place it later</td>
+</tr>
+<tr>
+<td>Payment page closed before paying</td>
+<td>Open Order cards and press Pay now on the order, or Cancel it. Unpaid orders are removed after 7 days</td>
+</tr>
+<tr>
 <td>Desktop shortcuts do nothing</td>
 <td>Press Turn on desktop features in the Dashboard, or open Desktop permissions</td>
 </tr>
@@ -1289,7 +1459,7 @@ const plusYear=()=>{const d=new Date();return `${d.getFullYear()+1}-${pad(d.getM
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fmtD=s=>{if(!s)return '';const [y,m,d]=s.split('-');return `${+d} ${MON[m-1]} ${y}`};
 const when=t=>new Date(t).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
-const LEGAL_V='1.1', EFFECTIVE='13 December 2026', CONSENT_V='1.0';
+const LEGAL_V='1.2', EFFECTIVE='13 December 2026', CONSENT_V='1.0';
 const ITER={pin:600000,rec:200000,code:150000};
 const AAD=te.encode('badgewright/vault/v1');
 const MAX_LOCK=5;
@@ -2140,6 +2310,175 @@ $('#expRenew').onclick=async()=>{const list=state.badges.filter(b=>expSel.has(b.
  const p=await modal('Renewed',`<p>${list.length} badge${list.length>1?'s were':' was'} renewed. Print new copies now so the printed dates match?</p>`,[{v:'',t:'Later'},{v:'print',t:'Print renewed (PDF)',p:1}]);if(p==='print')printSheet(list)};
 $('#expPrint').onclick=()=>printSheet(state.badges.filter(b=>expSel.has(b.id)));
 
+/* ---------- order printed cards (wizard) ---------- */
+const ORDK=[{k:'staff',n:'Employee ID',d:'Staff and office teams',t:['corp','sentinel','health']},{k:'security',n:'Security officer',d:'Guards, patrol and site teams',t:['security','patrol','credential','credNavy']},{k:'contractor',n:'Contractor ID',d:'Vendors and temporary staff',t:['contractor','corp']},{k:'visitor',n:'Visitor pass',d:'Front desk and guests',t:['visitor']}];
+const ORD_SW=[['#101418','#ffd84a'],['#13294b','#c7d0da'],['#0b5cad','#ffd84a'],['#0f6e6e','#7fd1c7'],['#1d4f91','#ff7a1a'],['#b3261e','#f2b8b5'],['#0b6b3a','#c9a227'],['#161616','#c9a227'],['#4b2a83','#e0c3ff']];
+const PFIELDS=['name','title','idno','issued','expires','photo','pz','px','py','pchk','role','team','sites','lic','licClass','licState','licExp','badgeNo','created','updated'];
+const PRICE_DEF={open:true,currency:'usd',maxCards:100,tiers:[{min:1,each:900},{min:10,each:700},{min:50,each:575},{min:100,each:495}],addons:{back:100,thick:100,slot:40,overlay:100},shipping:{flat:700,freeOver:6000},payments:'card'};
+const ORD_ST={pay:'Waiting for payment',new:'Received',proofed:'Approved for print',printing:'Printing',shipped:'Shipped',cancelled:'Cancelled'};
+const TRACK={USPS:'https://tools.usps.com/go/TrackConfirmAction?tLabels=',UPS:'https://www.ups.com/track?tracknum=',FedEx:'https://www.fedex.com/fedextrack/?trknbr=',DHL:'https://www.dhl.com/us-en/home/tracking.html?tracking-id='};
+let PRICE=null,ordSideV='front',myOrders=null,ordBusy=false,ordT=0;
+const money=c=>'$'+(c/100).toFixed(2);
+function od(){if(!state.order||typeof state.order!=='object')state.order={step:1,kind:'staff',tpl:'corp',orient:'vertical',org:'',dept:'',logo:null,brand:null,c1:TPL.corp.c1,c2:TPL.corp.c2,ret:'',em:'',ids:[],sides:2,thick:30,slot:'none',overlay:'none',ship:{name:'',company:'',line1:'',line2:'',city:'',state:'',zip:''},email:'',phone:'',notes:''};
+ const d=state.order;if(!Array.isArray(d.ids))d.ids=[];if(!d.ship)d.ship={};if(!TPL[d.tpl])d.tpl='corp';if(!d.email&&meta?.acct?.kind==='email')d.email=meta.acct.shown;return d}
+const ordLayout=d=>TPL[d.tpl].layout==='credential'?'credential':d.orient==='horizontal'?'landscape':'portrait';
+function ordBuild(src,d){const n=blank(d.tpl);for(const k of PFIELDS)if(src[k]!=null&&src[k]!=='')n[k]=src[k];
+ n.id=src.id||uid();n.ord=true;if(src.ordered)n.ordered=src.ordered;n.layout=ordLayout(d);Object.assign(n,{c1:d.c1,c2:d.c2,org:d.org,dept:d.dept||src.dept||'',logo:d.logo||null,brand:d.brand||null});
+ n.back.on=true;n.back.ret=d.ret||'';n.back.emerg=d.em||'';if(TPL[d.tpl].sec&&!n.role)n.role='Officer';if(!d.org)n.wm.on=false;return n}
+function ordPeople(){const d=od();const out=[];for(const id of d.ids){const b=state.badges.find(x=>x.id===id);if(b)out.push(b)}if(out.length!==d.ids.length)d.ids=out.map(b=>b.id);return out}
+function ordApply(){const d=od();for(const id of d.ids){const i=state.badges.findIndex(x=>x.id===id);if(i<0||!state.badges[i].ord)continue;state.badges[i]=ordBuild(state.badges[i],d);thumbs.delete(id)}}
+function ordSample(){const d=od();const s=ordBuild({name:'Jordan Reyes',title:d.kind==='visitor'?'':'Field Operations Lead',idno:'NW-004512',expires:plusYear()},d);s.id='ordpreview';return s}
+function ordQuote(){const d=od(),P=PRICE||PRICE_DEF,n=d.ids.length;const tier=[...P.tiers].reverse().find(t=>n>=t.min)||P.tiers[0],a=P.addons;
+ const lines=[{label:'Printed cards',each:tier.each,qty:n}];
+ if(d.sides===2)lines.push({label:'Printed back',each:a.back,qty:n});if(d.thick===40)lines.push({label:'Thick 40 mil cards',each:a.thick,qty:n});
+ if(d.slot!=='none')lines.push({label:'Slot punch',each:a.slot,qty:n});if(d.overlay!=='none')lines.push({label:d.overlay==='holo'?'Holographic overlay':'Clear protective overlay',each:a.overlay,qty:n});
+ const subtotal=lines.reduce((t,l)=>t+l.each*l.qty,0),shipping=!n||subtotal>=P.shipping.freeOver?0:P.shipping.flat;return{lines,subtotal,shipping,total:subtotal+shipping,tier:tier.min}}
+async function ordPricing(){try{PRICE=await api('GET','/v1/pricing',null,false)}catch(e){PRICE=PRICE||null}if(!$('#t-order').hidden)ordSum()}
+function ordSum(){const d=od(),P=PRICE||PRICE_DEF,q=ordQuote(),n=d.ids.length,T=TPL[d.tpl];
+ const per=n?Math.round(q.subtotal/n):0;
+ $('#ordSum').innerHTML=`<div class="ln"><b>${esc(ORDK.find(k=>k.k===d.kind)?.n||'Cards')}</b><span class="mut">${esc(T.n)}</span></div>
+ <div class="ln mut small"><span>${d.sides===2?'Two sides':'One side'} · ${d.thick} mil${d.slot!=='none'?' · slot punch':''}${d.overlay!=='none'?' · '+(d.overlay==='holo'?'holographic':'clear')+' overlay':''}</span></div>
+ <div class="tiers" aria-label="Price per card">${P.tiers.map((t,i)=>{const nx=P.tiers[i+1];return `<span class="${q.tier===t.min&&n?'on':''}">${t.min}${nx?'–'+(nx.min-1):'+'}<br><b>${money(t.each)}</b></span>`}).join('')}</div>
+ ${n?q.lines.map(l=>`<div class="ln"><span>${esc(l.label)}${l.qty>1?` <span class="mut">× ${l.qty}</span>`:''}</span><span>${money(l.each*l.qty)}</span></div>`).join('')+
+ `<div class="ln"><span>Shipping</span><span>${q.shipping?money(q.shipping):'Free'}</span></div><div class="ln tot"><span>Total</span><span>${money(q.total)}</span></div><div class="small mut">${money(per)} per card${q.shipping&&P.shipping.freeOver?` · free shipping from ${money(P.shipping.freeOver)}`:''}</div>`
+ :'<p class="small mut" style="margin:6px 0 0">Add people in step 3 to see your price.</p>'}
+ ${PRICE&&!PRICE.open?'<p class="err" style="margin:6px 0 0">Ordering is paused for a short while. You can still prepare your order.</p>':''}`}
+async function ordPreview(){const d=od(),ppl=ordPeople();const b=ppl[0]||ordSample();await ready(b);const sd=d.sides===1&&ordSideV==='back'?'front':ordSideV;
+ const src=canvasFor(b,sd,{});const c=$('#ordCv');c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0);
+ $$('#ordSide button').forEach(x=>{x.setAttribute('aria-pressed',x.dataset.v===sd);x.disabled=x.dataset.v==='back'&&d.sides===1})}
+function ordQueue(apply){clearTimeout(ordT);ordT=setTimeout(()=>{if(apply)ordApply();save();ordPreview();ordSum()},apply?250:0)}
+function thumbOf(b,sd,max){const big=canvasFor(b,sd,{});const s=Math.min(1,max/Math.max(big.width,big.height));const t=document.createElement('canvas');t.width=Math.round(big.width*s);t.height=Math.round(big.height*s);t.getContext('2d').drawImage(big,0,0,t.width,t.height);return t}
+function renderOrder(){if(!state)return;const d=od();if(!PRICE)ordPricing();
+ $$('#ordSteps button').forEach(b=>{const n=+b.dataset.step;b.setAttribute('aria-current',n===d.step?'step':'false');b.classList.toggle('done',n<d.step)});
+ $$('.ordStep').forEach(s=>s.hidden=+s.dataset.s!==d.step);$('#ordStepErr').textContent='';
+ $('#ordBack').style.visibility=d.step===1?'hidden':'visible';
+ ({1:ordS1,2:ordS2,3:ordS3,4:ordS4,5:ordS5})[d.step]();ordNextLabel();ordSum();ordPreview();loadMyOrders()}
+function ordNextLabel(){const d=od(),q=ordQuote(),P=PRICE||PRICE_DEF;const b=$('#ordNext');
+ b.textContent=d.step<5?'Next':P.payments==='invoice'?`Place order · ${money(q.total)}`:`Pay ${money(q.total)}`;b.disabled=ordBusy}
+function ordS1(){const d=od();
+ $('#ordKinds').innerHTML=ORDK.map(k=>`<button data-kind="${k.k}" aria-pressed="${d.kind===k.k}"><b>${esc(k.n)}</b><span>${esc(k.d)}</span></button>`).join('');
+ const box=$('#ordTpls');box.replaceChildren();const K=ORDK.find(k=>k.k===d.kind)||ORDK[0];
+ for(const t of K.t){const btn=document.createElement('button');btn.dataset.tpl=t;btn.setAttribute('aria-pressed',d.tpl===t);
+  const s=ordBuild({name:'Jordan Reyes',title:'Field Operations Lead',idno:'NW-004512'},{...d,tpl:t,c1:TPL[t].c1,c2:TPL[t].c2});s.id='tplprev';
+  ready(s).then(()=>{btn.prepend(thumbOf(s,'front',300))});const l=document.createElement('span');l.textContent=TPL[t].n;btn.append(l);box.append(btn)}
+ const cred=TPL[d.tpl].layout==='credential';$('#ordOrientBox').hidden=cred;$$('#ordOrient button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===d.orient))}
+function ordS2(){const d=od();$('#odOrg').value=d.org||'';$('#odDept').value=d.dept||'';$('#odRet').value=d.ret||'';$('#odEm').value=d.em||'';$('#odC1').value=d.c1;$('#odC2').value=d.c2;$('#odLogoX').hidden=!d.logo;
+ $('#odSw').innerHTML=ORD_SW.map(([a,b],i)=>`<button data-sw="${i}" title="${a} and ${b}" aria-label="Color pair ${i+1}" aria-pressed="${d.c1===a&&d.c2===b}"><i style="background:${a}"></i><i style="background:${b}"></i></button>`).join('');
+ const bb=$('#odBrandBox');bb.hidden=!state.brands.length;if(state.brands.length)$('#odBrand').innerHTML='<option value="">No saved brand</option>'+state.brands.map(x=>`<option value="${esc(x.id)}" ${d.brand===x.id?'selected':''}>${esc(x.name||'Brand')}</option>`).join('')}
+function pchip(b){if(!b.photo)return '<span class="chip mut">No photo</span>';const g=gradeP(b.pchk);if(!g)return '<span class="chip mut">Photo not checked</span>';return g.worst==='fail'?'<span class="chip bad">Photo problem</span>':g.worst==='warn'?'<span class="chip warn">Photo OK, could be better</span>':'<span class="chip ok">Photo good</span>'}
+function ordS3(){const d=od(),ppl=ordPeople(),P=PRICE||PRICE_DEF;
+ $('#opCount').textContent=ppl.length?`${ppl.length} card${ppl.length===1?'':'s'} · up to ${P.maxCards} per order`:'No one yet. Add people one at a time, import a spreadsheet, or pick badges you already made.';
+ const L=$('#opList');L.replaceChildren();
+ for(const b of ppl){const r=document.createElement('div');r.className='opRow';r.dataset.id=b.id;
+  r.innerHTML=`<div class="th"></div><div class="pwho"><b></b><span></span> ${pchip(b)}${b.ord?'':' <span class="chip mut">Own design</span>'}</div><div class="row"><button data-op="photo">${b.photo?'Change photo':'Add photo'}</button><button data-op="edit">Edit</button><button data-op="rm" class="danger" aria-label="Remove">Remove</button></div>`;
+  r.querySelector('b').textContent=b.name||'Unnamed';r.querySelector('.pwho>span').textContent=[b.title,b.idno].filter(Boolean).join(' · ');
+  ready(b).then(()=>r.querySelector('.th').append(thumbOf(b,'front',160)));L.append(r)}}
+function ordS4(){const d=od(),a=(PRICE||PRICE_DEF).addons;const plus=c=>c?`+${money(c)} per card`:'Included';
+ const grp=(t,key,ch)=>`<div class="grp"><b>${t}</b><div class="ch">${ch.map(([v,n,s])=>`<button data-opt="${key}" data-v="${v}" aria-pressed="${String(d[key])===String(v)}"><b>${n}</b><span>${s}</span></button>`).join('')}</div></div>`;
+ $('#ooOpts').innerHTML=grp('Printing','sides',[[1,'Front only','Included'],[2,'Front and back',plus(a.back)]])+grp('Card thickness','thick',[[30,'30 mil standard','Included · like a credit card'],[40,'40 mil thick',plus(a.thick)+' · extra sturdy']])+
+  grp('Slot punch for a clip or lanyard','slot',[['none','No slot','Included'],['short','Slot on the short side',plus(a.slot)],['long','Slot on the long side',plus(a.slot)]])+grp('Protective overlay','overlay',[['none','None','Included'],['clear','Clear overlay',plus(a.overlay)+' · resists wear'],['holo','Holographic overlay',plus(a.overlay)+' · harder to copy']]);
+ const s=d.ship;$('#osName').value=s.name||meta?.acct?.name||'';$('#osCo').value=s.company||d.org||'';$('#osEmail').value=d.email||'';$('#osPhone').value=d.phone||'';$('#osL1').value=s.line1||'';$('#osL2').value=s.line2||'';$('#osCity').value=s.city||'';$('#osState').value=s.state||'';$('#osZip').value=s.zip||'';$('#osNotes').value=d.notes||''}
+function ordShipRead(){const d=od();d.ship={name:$('#osName').value.trim(),company:$('#osCo').value.trim(),line1:$('#osL1').value.trim(),line2:$('#osL2').value.trim(),city:$('#osCity').value.trim(),state:$('#osState').value.trim().toUpperCase(),zip:$('#osZip').value.trim()};d.email=$('#osEmail').value.trim();d.phone=$('#osPhone').value.trim();d.notes=$('#osNotes').value.trim()}
+async function ordS5(){const d=od(),ppl=ordPeople(),g=$('#orGrid');g.replaceChildren();$('#orErr').textContent='';$('#orOk').checked=false;
+ const w=[];const noPh=ppl.filter(b=>!b.photo).length,badPh=ppl.filter(b=>b.photo&&gradeP(b.pchk)?.worst==='fail').length,rs=ppl.find(b=>restricted(b));
+ if(rs)w.push(`<p class="err">The card for ${esc(rs.name||'an unnamed person')} contains “${esc(restricted(rs))}”. We cannot print government, military or law-enforcement credentials.</p>`);
+ if(badPh)w.push(`<p class="small"><span class="chip bad">${badPh}</span> photo${badPh>1?'s have':' has'} problems (too dark or blurry). Fix ${badPh>1?'them':'it'} in step 3 for the best result.</p>`);
+ if(noPh)w.push(`<p class="small"><span class="chip mut">${noPh}</span> card${noPh>1?'s have':' has'} no photo.</p>`);
+ $('#orWarn').innerHTML=w.join('');
+ for(const b of ppl){const f=document.createElement('figure');f.dataset.id=b.id;const pair=document.createElement('div');pair.className='pair';f.append(pair);const cap=document.createElement('figcaption');cap.textContent=[b.name||'Unnamed',b.idno].filter(Boolean).join(' · ');f.append(cap);g.append(f);
+  await ready(b);pair.append(thumbOf(b,'front',260));if(d.sides===2)pair.append(thumbOf(b,'back',260))}}
+function ordCheck(step){const d=od(),P=PRICE||PRICE_DEF,n=d.ids.length;
+ if(step===2&&!d.org.trim())return 'Enter your organization name. It prints on every card.';
+ if(step===3){if(!n)return 'Add at least one person.';if(n>P.maxCards)return `An order holds up to ${P.maxCards} cards. Remove ${n-P.maxCards}, or place two orders.`;if(ordPeople().some(b=>!b.name?.trim()))return 'Every card needs a name.'}
+ if(step===4){ordShipRead();const s=d.ship;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email))return 'Enter an email address for order updates.';if(!s.name||!s.line1||!s.city)return 'Enter the name, street address and city to ship to.';if(!/^[A-Z]{2}$/.test(s.state))return 'Enter the two-letter state, such as TX.';if(!/^\d{5}(-\d{4})?$/.test(s.zip))return 'Enter a 5-digit ZIP code.'}
+ return ''}
+function ordGo(step){const d=od();for(let s=1;s<Math.min(step,5);s++){if(s<d.step||s===d.step){const e=ordCheck(s);if(e){d.step=s;renderOrder();$('#ordStepErr').textContent=e;return}}}if(step>d.step+1)step=d.step+1;d.step=Math.max(1,Math.min(5,step));save();renderOrder();$('#t-order').scrollIntoView({block:'start',behavior:'smooth'})}
+$('#ordSteps').addEventListener('click',e=>{const s=+e.target.closest('[data-step]')?.dataset.step;if(s){if(od().step===4)ordShipRead();ordGo(s)}});
+$('#ordBack').onclick=()=>{const d=od();if(d.step===4)ordShipRead();d.step=Math.max(1,d.step-1);save();renderOrder()};
+$('#ordNext').onclick=()=>{const d=od();if(d.step<5){const e=ordCheck(d.step);if(e){$('#ordStepErr').textContent=e;return}ordGo(d.step+1)}else placeOrder()};
+$('#ordSide').addEventListener('click',e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v){ordSideV=v;ordPreview()}});
+$('#ordKinds').addEventListener('click',e=>{const k=e.target.closest('[data-kind]')?.dataset.kind;if(!k)return;const d=od();d.kind=k;const K=ORDK.find(x=>x.k===k);if(!K.t.includes(d.tpl)){d.tpl=K.t[0];d.c1=TPL[d.tpl].c1;d.c2=TPL[d.tpl].c2}ordApply();save();ordS1();ordQueue()});
+$('#ordTpls').addEventListener('click',e=>{const t=e.target.closest('[data-tpl]')?.dataset.tpl;if(!t)return;const d=od();d.tpl=t;d.c1=TPL[t].c1;d.c2=TPL[t].c2;ordApply();save();ordS1();ordQueue()});
+$('#ordOrient').addEventListener('click',e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(!v)return;od().orient=v;ordApply();ordS1();ordQueue()});
+for(const [id,k] of [['#odOrg','org'],['#odDept','dept'],['#odRet','ret'],['#odEm','em'],['#odC1','c1'],['#odC2','c2']])$(id).addEventListener('input',e=>{od()[k]=e.target.value;if(k==='c1'||k==='c2')$$('#odSw button').forEach(b=>b.setAttribute('aria-pressed','false'));ordQueue(true)});
+$('#odSw').addEventListener('click',e=>{const i=e.target.closest('[data-sw]')?.dataset.sw;if(i==null)return;const d=od();[d.c1,d.c2]=ORD_SW[i];ordS2();ordQueue(true)});
+$('#odLogo').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const r=await shrink(f,600,'image/png');od().logo=r.url;$('#odLogoX').hidden=false;ordQueue(true)}catch(x){toast('That image could not be read.')}e.target.value=''});
+$('#odLogoX').onclick=()=>{od().logo=null;$('#odLogoX').hidden=true;ordQueue(true)};
+$('#odBrand').addEventListener('change',e=>{od().brand=e.target.value||null;ordQueue(true)});
+$('#ooOpts').addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(!b)return;const d=od(),k=b.dataset.opt;ordShipRead();d[k]=k==='sides'||k==='thick'?+b.dataset.v:b.dataset.v;ordS4();ordQueue();ordNextLabel()});
+async function personPhoto(file){const r=await shrink(file,1200,'image/jpeg');let pchk=null;try{pchk=await analyzePhoto(r.url,r.w,r.h)}catch(x){}return{photo:r.url,pchk,pz:1,px:0,py:0}}
+async function personForm(b){const box=document.createElement('div');box.innerHTML=`<div class="g2"><label for="ppN">Full name<input id="ppN" maxlength="80" autocomplete="off"></label><label for="ppT">Job title<input id="ppT" maxlength="80"></label><label for="ppI">ID number (optional)<input id="ppI" maxlength="40"></label><label for="ppE">Expires (optional)<input id="ppE" type="date"></label></div><label for="ppP" style="margin-top:10px">Photo (head and shoulders, plain background)<input id="ppP" type="file" accept="image/*" capture="user"></label><div id="ppC" class="small"></div><div class="err" id="ppErr"></div>`;
+ const v={name:b?.name||'',title:b?.title||'',idno:b?.idno||'',expires:b?.expires||''};let ph=null;
+ box.querySelector('#ppN').value=v.name;box.querySelector('#ppT').value=v.title;box.querySelector('#ppI').value=v.idno;box.querySelector('#ppE').value=v.expires;
+ const showC=p=>{const g=gradeP(p.pchk);box.querySelector('#ppC').innerHTML=g?g.it.filter(x=>x.s!=='info').map(x=>`<div><span class="chip ${x.s==='pass'?'ok':x.s==='warn'?'warn':'bad'}">${x.s==='pass'?'OK':x.s==='warn'?'Check':'Problem'}</span> ${esc(x.t)}</div>`).join(''):'Photo added.'};
+ box.querySelector('#ppP').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;box.querySelector('#ppC').textContent='Checking the photo…';try{ph=await personPhoto(f);showC(ph)}catch(x){box.querySelector('#ppC').textContent='That photo could not be read.'}});
+ for(;;){const r=await modal(b?'Edit person':'Add a person',box,[{v:'',t:'Cancel'},...(b?[]:[{v:'more',t:'Save and add another'}]),{v:'ok',t:'Save',p:1}]);if(!r)return null;
+  const o={name:box.querySelector('#ppN').value.trim(),title:box.querySelector('#ppT').value.trim(),idno:box.querySelector('#ppI').value.trim(),expires:box.querySelector('#ppE').value,...(ph||{})};
+  if(!o.name){box.querySelector('#ppErr').textContent='Enter a name.';continue}return{o,more:r==='more'}}}
+$('#opAdd').onclick=async()=>{for(;;){const r=await personForm(null);if(!r)break;const d=od();const b=ordBuild(r.o,d);state.badges.unshift(b);d.ids.push(b.id);log('Card order: person added',b.name);save();ordS3();ordQueue();if(!r.more)break}};
+$('#opList').addEventListener('click',async e=>{const btn=e.target.closest('[data-op]');if(!btn)return;const id=btn.closest('[data-id]').dataset.id;const d=od();const i=state.badges.findIndex(x=>x.id===id);const b=state.badges[i];if(!b)return;
+ if(btn.dataset.op==='rm'){d.ids=d.ids.filter(x=>x!==id);if(b.ord&&!b.ordered)state.badges.splice(i,1);save();ordS3();ordQueue();return}
+ if(btn.dataset.op==='photo'){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=async()=>{const f=inp.files?.[0];if(!f)return;toast('Checking the photo…');try{Object.assign(b,await personPhoto(f));b.updated=Date.now();thumbs.delete(id);save();ordS3();ordQueue();const g=gradeP(b.pchk);toast(g?.worst==='fail'?'Photo added, but it has problems. Try a brighter, sharper photo.':'Photo added')}catch(x){toast('That photo could not be read.')}};inp.click();return}
+ if(!b.ord){if(await modal('Edit this badge',`<p>${esc(b.name||'This badge')} has its own design. Open it in Design to change it, then come back here.</p>`,[{v:'',t:'Cancel'},{v:'go',t:'Open in Design',p:1}])==='go'){openBadge(b.id);showTab('design')}return}
+ const r=await personForm(b);if(!r)return;Object.assign(b,r.o);b.updated=Date.now();thumbs.delete(id);save();ordS3();ordQueue()});
+$('#opCsv').onclick=async()=>{const box=document.createElement('div');box.innerHTML=`<p class="small">Use a header row with at least <code>name</code>. Optional columns: <code>title, id, expires, department</code>. Add photos afterwards with <b>Add photo</b>.</p><label for="pcF">Spreadsheet (.csv)<input id="pcF" type="file" accept=".csv,text/csv"></label><label for="pcT" style="margin-top:8px">Or paste it<textarea id="pcT" spellcheck="false" style="font-family:ui-monospace,monospace" placeholder="name,title,id&#10;Avery Chen,Supervisor,E-1001"></textarea></label><div class="err" id="pcE"></div>`;
+ box.querySelector('#pcF').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)f.text().then(t=>box.querySelector('#pcT').value=t)});
+ for(;;){const v=await modal('Import a spreadsheet',box,[{v:'',t:'Cancel'},{v:'ok',t:'Import',p:1}]);if(v!=='ok')return;const rows=parseCSV(box.querySelector('#pcT').value);const keys=(rows[0]||[]).map(h=>MAP[h.trim().toLowerCase()]||null);
+  if(!keys.includes('name')){box.querySelector('#pcE').textContent='The first row needs a "name" column.';continue}
+  const d=od(),P=PRICE||PRICE_DEF;const data=rows.slice(1).map(r=>{const o={};keys.forEach((k,i)=>{if(k)o[k]=(r[i]||'').trim()});return o}).filter(o=>o.name);const room=P.maxCards-d.ids.length;
+  if(!data.length){box.querySelector('#pcE').textContent='No rows with a name were found.';continue}if(data.length>room){box.querySelector('#pcE').textContent=`That is ${data.length} people, but this order has room for ${Math.max(0,room)} more.`;continue}
+  const ok=x=>/^\d{4}-\d\d-\d\d$/.test(x||'')?x:'';const made=data.map(o=>ordBuild({name:o.name,title:o.title,idno:o.idno,expires:ok(o.expires),dept:o.dept,role:o.role?normRole(o.role):'',team:o.team,sites:o.sites,lic:o.lic,licClass:o.licClass,licState:o.licState,licExp:ok(o.licExp),badgeNo:o.badgeNo},d));
+  state.badges.unshift(...made);d.ids.push(...made.map(b=>b.id));log('Card order: spreadsheet imported',`${made.length} people`);save();ordS3();ordQueue();toast(`${made.length} people added`);return}};
+$('#opLib').onclick=async()=>{const d=od();const avail=state.badges.filter(b=>['portrait','landscape','credential'].includes(b.layout)&&!d.ids.includes(b.id)&&!b.sample);
+ if(!avail.length)return modal('Add from my badges','<p>There are no other ID-card badges in your library yet. Event and award badges are not printed as PVC cards.</p>');
+ const box=document.createElement('div');box.innerHTML=`<p class="small mut">These keep their own design. Event and award badges are not shown.</p><div style="display:grid;gap:4px;max-height:50vh;overflow:auto;text-align:left">${avail.map(b=>`<label class="ck"><input type="checkbox" value="${esc(b.id)}"> ${esc(b.name||'Unnamed')} <span class="mut small">${esc([b.idno,TPL[b.tpl]?.n].filter(Boolean).join(' · '))}</span></label>`).join('')}</div>`;
+ if(await modal('Add from my badges',box,[{v:'',t:'Cancel'},{v:'ok',t:'Add selected',p:1}])!=='ok')return;const ids=[...box.querySelectorAll('input:checked')].map(i=>i.value);d.ids.push(...ids);save();ordS3();ordQueue()};
+$('#orGrid').addEventListener('click',async e=>{const id=e.target.closest('[data-id]')?.dataset.id;const b=id&&state.badges.find(x=>x.id===id);if(!b)return;await ready(b);const d=od();
+ const box=document.createElement('div');box.style.cssText='display:flex;gap:10px;flex-wrap:wrap;justify-content:center';for(const sd of d.sides===2?['front','back']:['front']){const c=canvasFor(b,sd,{});c.style.cssText='max-width:min(100%,320px);height:auto;border-radius:8px';box.append(c)}await modal(b.name||'Card',box)});
+async function orderSession(){if(!API){toast('Ordering needs the online version at sentinelkeel.click.');return false}if(sess&&cloudOn())return true;
+ if(!cloudOn()){const v=await modal('Sign in online to order',`<p>Orders belong to your online account, so you can track them and order again from any device. Turn on <b>sign-in from any device</b> to continue.</p><p class="small mut">Your badge library stays encrypted. Only the cards in an order are shared with us, to print them.</p>`,[{v:'',t:'Cancel'},{v:'on',t:'Turn on',p:1}]);if(v!=='on')return false;
+  const pw=await reauth('Enter your password to turn on sign-in from any device.');if(!pw||pw===true)return false;return !!(await turnOnCloud(pw))&&!!sess}
+ const pw=await reauth('Enter your password to connect to your online account.');if(!pw||pw===true)return false;try{const r=await cloudSignIn(meta.acct.id,pw);sess=r.token;return true}catch(e){toast(e.status===0?'You are offline. Connect and try again.':e.j?.error==='suspended'?'This account is paused. Contact Sentinel Keel support.':'Could not sign in online. Try again.');return false}}
+const ORD_ERR={orders_closed:'Ordering is paused for a short while. Please try again later.',address:'Check the shipping address in step 4.',email:'Check the email address in step 4.',too_many:'This order has too many cards.',too_large:'The print file is too large. Split the order into two.',slow_down:'Too many orders in a short time. Wait a while and try again.',payments:'The payment page could not be opened. Try again in a minute.',suspended:'This account is paused. Contact Sentinel Keel support.'};
+async function placeOrder(){if(ordBusy)return;const d=od(),ppl=ordPeople(),btn=$('#ordNext'),err=$('#orErr');err.textContent='';
+ if(!$('#orOk').checked){err.textContent='Tick the box to confirm the details are correct.';return}
+ if(PRICE&&!PRICE.open){err.textContent=ORD_ERR.orders_closed;return}
+ for(let s=2;s<=4;s++){const e=ordCheck(s);if(e){err.textContent=e;return}}
+ if(!(await canExport(ppl)))return;if(!(await orderSession()))return;
+ ordBusy=true;btn.disabled=true;const was=btn.textContent;
+ try{const pages=[],previews=[];let i=0;
+  for(const b0 of ppl){i++;btn.textContent=`Preparing cards ${i} of ${ppl.length}…`;const b=JSON.parse(JSON.stringify(b0));b.back.on=true;await ready(b0);
+   const f=canvasFor(b,'front',{print:true});const jp=async c=>{const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));return{jpg:new Uint8Array(await blob.arrayBuffer()),w:c.width,h:c.height,pw:c.width/300*72,ph:c.height/300*72}};
+   pages.push(await jp(f));if(d.sides===2)pages.push(await jp(canvasFor(b,'back',{print:true})));
+   const t=thumbOf(b0,'front',220);previews.push(t.toDataURL('image/jpeg',.72));await new Promise(r=>setTimeout(r))}
+  const spec={kind:ORDK.find(k=>k.k===d.kind)?.n||'',design:TPL[d.tpl].n,orient:d.orient,sides:d.sides,thick:d.thick,slot:d.slot,overlay:d.overlay,contact:{name:d.ship.name,email:d.email,phone:d.phone},ship:d.ship,notes:d.notes,people:ppl.map(b=>({name:b.name,idno:b.idno||''}))};
+  btn.textContent='Sending your order…';const o=await api('POST','/v1/orders',{spec,previews});
+  btn.textContent='Uploading the print file…';let r;try{r=await fetch(API+'/v1/orders/file?id='+encodeURIComponent(o.id),{method:'PUT',headers:{'Content-Type':'application/pdf',Authorization:'Bearer '+sess},body:pdf(pages)})}catch(x){const e=new Error('offline');e.status=0;throw e}
+  const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'http');e.status=r.status;e.j=j;throw e}
+  state.myOrd=state.myOrd||{};state.myOrd[o.id]={ids:ppl.map(b=>b.id),at:Date.now(),tpl:d.tpl};for(const b of state.badges)if(d.ids.includes(b.id)&&b.ord)b.ordered=o.id;
+  log('Card order placed',`${o.id} · ${ppl.length} card(s) · ${money(o.price.total)}`);d.ids=[];d.step=1;save();await flush();
+  if(j.url){sessionStorage.setItem('sk:ordRet',JSON.stringify({id:o.id,paid:'go'}));location.href=j.url;return}
+  await modal('Order placed',`<p>Thank you. Order <b>${esc(o.id)}</b> for ${ppl.length} card${ppl.length>1?'s':''} is in. We will email an invoice for <b>${money(o.price.total)}</b> to ${esc(spec.contact.email)}, then print and ship your cards.</p>`);renderOrder()}
+ catch(e){err.textContent=e.status===0?'You are offline. Connect and try again.':ORD_ERR[e.j?.error]||(e.j?.error==='pages'?'The print file did not match the order. Try again.':'The order could not be placed. Try again in a minute.');if(e.status===401)sess=null}
+ finally{ordBusy=false;btn.disabled=false;if(btn.textContent!==was&&!btn.textContent.startsWith('Pay')&&!btn.textContent.startsWith('Place'))ordNextLabel()}}
+async function loadMyOrders(){const box=$('#ordMine');if(!sess||!cloudOn()){box.hidden=true;return}try{myOrders=(await api('GET','/v1/orders')).orders}catch(e){box.hidden=true;return}renderMyOrders()}
+function renderMyOrders(){const box=$('#ordMine');if(!myOrders?.length){box.hidden=true;return}box.hidden=false;const step=s=>['new','proofed','printing','shipped'].indexOf(s);
+ $('#ordList').innerHTML=myOrders.slice(0,20).map(o=>{const k=step(o.status);const tr=o.tracking?(TRACK[o.carrier]?`<a href="${TRACK[o.carrier]+encodeURIComponent(o.tracking)}" target="_blank" rel="noopener">Track ${esc(o.carrier)} ${esc(o.tracking)}</a>`:`Tracking ${esc(o.carrier||'')} ${esc(o.tracking)}`):'';
+  return `<div class="oRow" data-oid="${esc(o.id)}"><span class="id">${esc(o.id)}</span><span>${o.cards} card${o.cards>1?'s':''} · ${money(o.price.total)}</span><span class="mut small">${esc(fmtD(String(o.created_at).slice(0,10)))}</span>
+  ${o.status==='cancelled'||o.status==='pay'?`<span class="chip ${o.status==='pay'?'warn':'mut'}">${ORD_ST[o.status]}</span>`:`<span class="pbar" title="${ORD_ST[o.status]}">${[0,1,2,3].map(i=>`<i class="${i<=k?'on':''}"></i>`).join('')}</span><b class="small">${ORD_ST[o.status]||esc(o.status)}</b>`}
+  <span class="small">${tr}${o.pay==='invoice'&&o.status!=='cancelled'?' <span class="mut">· invoice</span>':''}</span><span class="sp"></span>
+  ${o.status==='pay'?'<button data-oa="pay" class="pri">Pay now</button><button data-oa="cancel">Cancel</button>':''}${state.myOrd?.[o.id]?'<button data-oa="again">Order again</button>':''}</div>`}).join('')}
+$('#ordRefresh').onclick=()=>loadMyOrders();
+$('#ordList').addEventListener('click',async e=>{const b=e.target.closest('[data-oa]');if(!b)return;const id=b.closest('[data-oid]').dataset.oid,a=b.dataset.oa;
+ try{if(a==='pay'){const r=await api('POST','/v1/orders/confirm',{id,retry:true});if(r.url){sessionStorage.setItem('sk:ordRet',JSON.stringify({id,paid:'go'}));location.href=r.url}else{toast(r.order.status==='new'?'Paid. Thank you.':'This payment link has expired. Place the order again.');loadMyOrders()}}
+  if(a==='cancel'){if(await modal('Cancel order',`<p>Cancel order ${esc(id)}? Nothing has been charged.</p>`,[{v:'',t:'Keep it'},{v:'ok',t:'Cancel order',p:1}])!=='ok')return;await api('POST','/v1/orders/cancel',{id});toast('Order cancelled');loadMyOrders()}
+  if(a==='again'){const m=state.myOrd[id],d=od();const ids=m.ids.filter(x=>state.badges.some(b=>b.id===x));if(!ids.length)return toast('Those badges are no longer in your library.');d.ids=[...new Set([...d.ids,...ids])];if(m.tpl&&TPL[m.tpl])d.tpl=m.tpl;d.step=3;save();renderOrder();toast(`${ids.length} card${ids.length>1?'s':''} added. Check the details, then continue.`)}}
+ catch(x){toast(x.status===0?'You are offline.':'That did not work. Try again.')}});
+(()=>{const q=new URLSearchParams(location.search);const id=q.get('order');if(id&&/^SK-[0-9A-F]{8}$/.test(id)){sessionStorage.setItem('sk:ordRet',JSON.stringify({id,paid:q.get('paid')}));q.delete('order');q.delete('paid');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}})();
+setInterval(async()=>{const raw=sessionStorage.getItem('sk:ordRet');if(!raw||!state||!DEK||!sess)return;sessionStorage.removeItem('sk:ordRet');let x;try{x=JSON.parse(raw)}catch(e){return}if(x.paid==='go')return;
+ try{const r=await api('POST','/v1/orders/confirm',{id:x.id});showTab('order');const o=r.order;
+  if(o.status==='pay')await modal('Payment not finished',`<p>Order <b>${esc(o.id)}</b> is saved but not paid. Use <b>Pay now</b> under Your orders when you are ready, or cancel it.</p>`);
+  else if(o.status!=='cancelled')await modal('Order placed',`<p>Payment received. Thank you! Order <b>${esc(o.id)}</b> for ${o.cards} card${o.cards>1?'s':''} is in. We email you when your cards are approved, printed and shipped.</p>`);loadMyOrders()}catch(e){}},1500);
 /* ---------- batch ---------- */
 function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(y=>y.trim()))}
 const MAP={name:'name','full name':'name','officer name':'name','employee name':'name',title:'title','job title':'title',position:'title',role:'role','user role':'role',team:'team','team name':'team',site:'sites',sites:'sites','assigned sites':'sites','site name':'sites',licence:'lic',license:'lic','licence number':'lic','license number':'lic','guard licence':'lic','guard license':'lic','guard card':'lic','guard card number':'lic','licence class':'licClass','license class':'licClass',class:'licClass','licence state':'licState','license state':'licState','issuing state':'licState',state:'licState','licence expires':'licExp','license expires':'licExp','licence expiry':'licExp','license expiry':'licExp','license expiration':'licExp','licence expiration':'licExp','guard card expires':'licExp','employee number':'idno','badge number':'badgeNo','badge no':'badgeNo','badge':'badgeNo',designation:'desig',qualifications:'quals',qualified:'quals','second licence':'lic2','second license':'lic2','agency licence':'agencyLic','agency license':'agencyLic',organization:'org',organisation:'org',org:'org',company:'org',department:'dept',dept:'dept',id:'idno','id number':'idno',idno:'idno','employee id':'idno',access:'access','access level':'access',issued:'issued','issue date':'issued',expires:'expires',expiry:'expires','expiry date':'expires','expiration':'expires',award:'achLabel','award title':'achLabel','badge earned':'achLabel',achievement:'achLabel','awarded for':'achDetail','award detail':'achDetail','award date':'achDate','date awarded':'achDate','signed by':'signer',supervisor:'signer'};
@@ -2326,7 +2665,7 @@ $('#onbDone').onclick=async()=>{newKeys=null;$('#recOut').textContent='';$('#cod
 
 /* ---------- tabs ---------- */
 function showTab(t){if(!state)return;$$('nav [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$$('main .tab').forEach(s=>s.hidden=s.id!=='t-'+t);
- if(t==='command')renderCC();if(t==='library')renderLib();if(t==='brands')renderBrands();if(t==='expiry')renderExp();if(t==='batch')renderBatch();if(t==='security')renderSec();if(t==='legal')renderLegal();if(t==='design')queueDraw();
+ if(t==='command')renderCC();if(t==='library')renderLib();if(t==='brands')renderBrands();if(t==='expiry')renderExp();if(t==='batch')renderBatch();if(t==='security')renderSec();if(t==='legal')renderLegal();if(t==='design')queueDraw();if(t==='order')renderOrder();
  if(consent?.prefs){prefs.tab=t;S.set('prefs',prefs)}}
 $('nav').addEventListener('click',e=>{const t=e.target.dataset.tab;if(t)showTab(t)});
 
@@ -2425,6 +2764,7 @@ const DOCS={
 <h3>4. Badges are not official identification</h3><p>Badges made with Sentinel Keel are visual credentials for your own organization or event. They are not government-issued identification. Barcodes and watermarks deter casual copying but are not a substitute for an access-control system.</p>
 <h3>5. Acceptable use</h3><p>You must follow the Acceptable Use Policy. We may block exports that appear to break it, as the Software does for badges naming government, military or law-enforcement bodies.</p>
 <h3>6. Fees</h3><p>If you bought a paid licence, the price, billing period and refund rules shown at purchase apply. Unless the law requires otherwise, fees are non-refundable once the licence key is delivered.</p>
+<h3>6a. Printed card orders</h3><p>You can order printed PVC cards from the Order cards section. The price shown before you pay, including shipping, is the price you pay; any sales tax shown at checkout is added. Cards are printed to order from the files you approve in the review step, so check every card: names, spelling, photos and dates. We ship to addresses in the United States. If a card arrives damaged or does not match the approved file because of our mistake, tell us within 30 days and we will reprint it at no cost. Because cards are made to order, we cannot refund orders for mistakes in the details you approved, or for change of mind once printing has started. You may cancel an order before it is paid, or ask us to cancel it before printing starts for a full refund. We may refuse or cancel an order that breaks the Acceptable Use Policy, with a full refund. Delivery dates are estimates.</p>
 <h3>7. Availability and changes</h3><p>We may change, suspend or discontinue features. We may update these Terms; we will show the new version and its effective date in the Software and ask you to accept material changes before you continue.</p>
 <h3>8. Termination</h3><p>You may stop using Sentinel Keel at any time and erase your data under Security → Erase everything. We may end your licence if you breach these Terms. If you use sign-in from any device, we may also pause your online account (which signs it out everywhere) or remove its encrypted online copy; badges already on your devices stay there.</p>
 <h3>9. Disclaimers and liability</h3><p>The disclaimers and limitation of liability in the EULA apply to these Terms as well.</p>
@@ -2432,13 +2772,14 @@ const DOCS={
 <h3>11. Disputes</h3><p>These Terms are governed by the laws of ${p.law}. Courts located there have exclusive jurisdiction, except that consumers keep any right to bring claims in the courts where they live.</p>
 <h3>12. Contact</h3><p>${p.co}, ${p.addr}. Email: ${p.email}. Website: ${SITE}.</p>`},
  privacy:{t:'Privacy Policy',s:'What data exists and who sees it',h:p=>`${hdr()}
-<p>${p.co} built Sentinel Keel so that we can never read your badge data. This policy explains what is processed, where, and your rights. It is written to meet the EU and UK GDPR, the California CCPA/CPRA and similar laws.</p>
-<h3>1. Your badge data is always encrypted</h3><p>Names, job titles, ID numbers, dates, photos, logos, activity logs, unlock history and settings are encrypted with AES-256-GCM in your browser and stored on your device (IndexedDB or local storage). The key that unlocks them is protected by your password, which never leaves your device.</p><p><b>Sign in from any device (optional, on by default at sentinelkeel.click).</b> So you can use your account on other devices, we store on our servers: your username or email and account name; a one-way hash of a key derived from your password (not the password itself); your encrypted vault key, locked by your password, recovery password and backup codes; your encrypted badge data; and, for each signed-in device, a session record with its browser and system name and sign-in time. We cannot decrypt your badge data or work out your password. To run the service, our staff can see your username or email, account name, when the account was made and last used, how much encrypted data it holds and how many devices are signed in. We use this to support you, to count customers, to sign an account out of every device, and to pause or remove an account that breaks our Terms or Acceptable Use Policy. Our servers are run for us by Railway Corp. in the United States. You can turn this off and delete the online copy at any time under Security → Account &amp; sign-in.</p>
+<p>${p.co} built Sentinel Keel so that we can never read your badge data, except the cards you send us to print. This policy explains what is processed, where, and your rights. It is written to meet the EU and UK GDPR, the California CCPA/CPRA and similar laws.</p>
+<h3>1. Your badge data is encrypted</h3><p>Names, job titles, ID numbers, dates, photos, logos, activity logs, unlock history and settings are encrypted with AES-256-GCM in your browser and stored on your device (IndexedDB or local storage). The key that unlocks them is protected by your password, which never leaves your device.</p><p><b>Sign in from any device (optional, on by default at sentinelkeel.click).</b> So you can use your account on other devices, we store on our servers: your username or email and account name; a one-way hash of a key derived from your password (not the password itself); your encrypted vault key, locked by your password, recovery password and backup codes; your encrypted badge data; and, for each signed-in device, a session record with its browser and system name and sign-in time. We cannot decrypt your badge data or work out your password. To run the service, our staff can see your username or email, account name, when the account was made and last used, how much encrypted data it holds and how many devices are signed in. We use this to support you, to count customers, to sign an account out of every device, and to pause or remove an account that breaks our Terms or Acceptable Use Policy. Our servers are run for us by Railway Corp. in the United States. You can turn this off and delete the online copy at any time under Security → Account &amp; sign-in.</p>
 <h3>2. Your role and ours</h3><p>When you make badges for other people (staff, visitors, attendees), you or your organization decide what data is used and why, so you are the data controller for that data. Because we cannot read it (we only hold it encrypted if you use sign-in from any device), we act at most as your processor for encrypted storage. You are responsible for giving badge holders notice, having a lawful basis (for example, consent or legitimate interests), keeping the data accurate and deleting it when no longer needed.</p>
 <h3>3. Data that leaves your device</h3><ul><li><b>Fonts.</b> Typefaces load from Google Fonts. Google receives your IP address and browser details when the page loads, under Google's own privacy policy.</li><li><b>Hosting.</b> GitHub Pages hosts the app, and Railway hosts our account servers. Both may log technical access data (such as IP address and time) to deliver and secure the service.</li><li><b>Account servers.</b> The encrypted data listed in section 1, if you use sign-in from any device. Wrong sign-in attempts are counted to stop password guessing.</li><li><b>Files you export.</b> PNG, PDF, CSV and backup files go wherever you save or send them. Backup files stay encrypted.</li></ul>
+<h3>3a. Printed card orders</h3><p>When you order printed cards, the cards in that order are <b>not end-to-end encrypted</b>, because we have to see them to print and ship them. For each order we keep: a print file of the cards (with the names, photos, job titles, ID numbers and other details on them), small previews of the fronts, the name and ID number of each card holder, the card options, your contact name, email and phone, the shipping address, any notes, the price, and the order's status and tracking number. The order is linked to your online account. Our staff use this only to make, ship and support your order, and to email you about it. We send order emails through our email provider (Resend, United States). <b>Payments</b> are handled by Stripe, Inc.: you enter card details on Stripe's page, and we never see or store your card number. Stripe tells us whether the payment went through. For card holders' data in an order, we act as your processor: we use it only to fulfil the order.</p>
 <h3>4. What we do not do</h3><p>No analytics, advertising, tracking pixels, profiling, sale or sharing of personal information. We honor Global Privacy Control signals.</p>
 <h3>5. Security</h3><p>Keys are derived from your password with PBKDF2-SHA-256 (600,000 rounds), the screen hides after at most 5 minutes without activity and clears the key from memory, repeated wrong passwords trigger growing pauses, and sensitive actions can require your password again. Online sign-in is limited to 10 wrong passwords per account every 15 minutes, and changing your password signs out every other device. No system is perfectly secure; choose a strong password and protect your device.</p>
-<h3>6. Retention and deletion</h3><p>Data stays on your device until you delete badges or erase the vault under Security → Erase everything. Clearing your browser's site data also deletes it. The encrypted online copy stays until you choose Security → Turn off and delete the online copy, which deletes it from our servers at once. Sessions expire after 30 days. Server backups made by our host may keep encrypted copies for a short time after deletion.</p>
+<h3>6. Retention and deletion</h3><p>Data stays on your device until you delete badges or erase the vault under Security → Erase everything. Clearing your browser's site data also deletes it. The encrypted online copy stays until you choose Security → Turn off and delete the online copy, which deletes it from our servers at once. Sessions expire after 30 days. Server backups made by our host may keep encrypted copies for a short time after deletion. <b>Orders:</b> an order you start but do not pay for is deleted after 7 days. The print file of an order is deleted 90 days after it ships or is cancelled; the order record (contact, address, card holders' names, price and status) is kept for up to 7 years for tax and accounting, even if you delete your account.</p>
 <h3>7. Your rights</h3><p>Depending on where you live, you may have rights to access, correct, delete, restrict or port personal data, to object to processing, to withdraw consent, and to complain to a supervisory authority. You can exercise most of these yourself in the app, including deleting the online copy. Badge holders should contact the organization that issued their badge. For questions about this policy, contact ${p.email}.</p>
 <h3>8. Children</h3><p>Sentinel Keel is not intended for children under 16. Organizations making badges for minors (for example, at schools or camps) must obtain parental consent where the law requires it.</p>
 <h3>9. Changes</h3><p>We will post updates here with a new effective date and ask you to review material changes.</p>
@@ -2449,6 +2790,7 @@ const DOCS={
 <tr><td>vault</td><td>Strictly necessary</td><td>Your encrypted badges, logs and settings</td><td>Until you erase it</td></tr>
 <tr><td>meta</td><td>Strictly necessary</td><td>Your username or email and name, encrypted key wraps, agreement version, wrong-password counter, sync status</td><td>Until you erase it</td></tr>
 <tr><td>consent</td><td>Strictly necessary</td><td>Remembers your choice on this banner</td><td>Until you change it or erase</td></tr>
+<tr><td>sk:ordRet (session storage)</td><td>Strictly necessary</td><td>Remembers which order to check after you return from the payment page</td><td>Until it is checked or the tab closes</td></tr>
 <tr><td>prefs</td><td>Preferences (optional)</td><td>Remembers the last section you opened</td><td>Only if you allow it</td></tr>
 </tbody></table></div>
 <h3>Consent</h3><p>Strictly necessary storage is needed for the app to work and does not require consent. Preferences are stored only if you allow them. There are no analytics, advertising or third-party cookies. Change your choice at any time under Cookie settings in the footer.</p>
