@@ -287,6 +287,8 @@ footer button:hover{color:var(--g);box-shadow:none}
     <label class="ck"><input type="checkbox" id="a4" class="acc"> <span>I am at least 16 years old, or the age of majority where I live if that is higher.</span></label>
    </div>
    <button id="onbNext1" class="pri" disabled>Continue</button>
+   <div class="links"><button type="button" class="link" id="obSignIn" hidden>Already have an account? Sign in</button><button type="button" class="link" id="obRestore">Have an account? Restore from a backup file</button></div>
+   <input id="obIn" type="file" accept=".json,application/json" hidden aria-label="Backup file">
   </div>
   <div id="onb2" hidden>
    <h1>Create your account</h1>
@@ -333,7 +335,7 @@ footer button:hover{color:var(--g);box-shadow:none}
    <div class="err" id="lpErr" role="alert"></div>
    <button class="pri" id="lpBtn">Sign in</button>
   </form>
-  <div class="links" id="lockLinks"><button class="link" id="usePw" hidden>Use password instead</button><button class="link" id="forgot">Forgot password?</button><button class="link" id="forgotId">Forgot username?</button><button class="link" id="signOut" hidden>Sign out</button></div>
+  <div class="links" id="lockLinks"><button class="link" id="usePw" hidden>Use password instead</button><button class="link" id="forgot">Forgot password?</button><button class="link" id="forgotId">Forgot username?</button><button class="link" id="signOut" hidden>Sign out</button><button class="link" id="toWelcome" hidden>New here? Create an account</button></div>
   <form id="recForm" hidden style="display:grid;gap:12px">
    <p class="small mut" style="text-align:center;margin:0">Enter your username or email, then your recovery password or one unused backup code. You will then choose a new password.</p>
    <label for="rid">Username or email<input id="rid" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
@@ -639,10 +641,12 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
      <div class="stat"><span>Username or email</span><span id="acIdS"></span></div>
      <div class="stat"><span>Password changed</span><span id="acPwS"></span></div>
      <div class="stat"><span>Quick-unlock PIN</span><span id="acQS"></span></div>
+     <div class="stat cloudOnly"><span>Sign in from any device</span><span id="acCloud"></span></div>
      <div class="stat"><span>Backup codes left</span><span id="codesLeft"></span></div>
      <div class="row"><button id="chPin">Change password</button><button id="chId">Change username or email</button><button id="chName">Change name</button></div>
      <div class="row"><button id="qPin">Set quick-unlock PIN</button><button id="newCodes">Make new backup codes</button><button id="newRec">New recovery password</button></div>
-     <button id="signOut2">Sign out</button>
+     <div class="row cloudOnly"><button id="cloudBtn">Turn on sign-in from any device</button><button id="outAll">Sign out other devices</button></div>
+     <div class="row"><button id="signOut2">Sign out</button><button id="forget" class="cloudOnly">Sign out and remove from this browser</button></div>
     </div>
     <div class="panel">
      <h3>Encrypted backup</h3>
@@ -675,15 +679,18 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 <li>Lock designs into brand kits, import rosters from CSV, and renew expiring badges in bulk.</li>
 <li>Run everything from the Dashboard, in a browser or as a desktop app.</li>
 </ul>
-<p>What you need: a current version of Chrome, Edge, Safari or Firefox on a computer or tablet. An internet connection loads the app and its typefaces. Your badges never leave your device unless you export them.</p></section>
+<p>What you need: a current version of Chrome, Edge, Safari or Firefox on a computer or tablet. An internet connection loads the app and its typefaces. Your badges are encrypted on your device. At sentinelkeel.click an encrypted copy is also kept online so you can sign in from any device; no one at Sentinel Keel can read it.</p></section>
 <section class="msec" id="m2"><h3>2. First-time setup</h3><p>Setup takes about two minutes and has three steps.</p>
 <ol>
 <li><strong>Cookies and agreements.</strong> Choose Necessary only, Choose, or Allow preferences in the cookie banner. Then tick the four agreements: End-User License Agreement, Terms of Service, Privacy Policy and Acceptable Use Policy. Each opens in full before you agree.</li>
 <li><strong>Create your account.</strong> Enter your name (optional), a username or email, and a password of at least 10 characters. Mix letters with numbers or symbols, or use 16 or more characters. A meter shows how strong it is, and common or easy passwords are refused. Your password also encrypts your vault. You can also set a quick-unlock PIN of 4 to 12 digits for the hidden screen. Press Create account.</li>
 <li><strong>Save your recovery keys.</strong> You get one recovery password and ten single-use backup codes. Copy them, download them as text, or write them down. Tick "I have written down or saved these keys" and press Open Sentinel Keel.</li>
 </ol>
-<p>Keep the recovery keys away from the device. They are the only way back in if you forget your password. Your account lives only on your device, so no one, including Sentinel Keel, can reset it or email you a reset link. The keys file also shows the username or email you sign in with.</p></section>
+<p>Keep the recovery keys away from the device. They are the only way back in if you forget your password. Sentinel Keel never receives your password, so no one, including Sentinel Keel, can reset it or email you a reset link. The keys file also shows the username or email you sign in with.</p></section>
 <section class="msec" id="m3"><h3>3. Signing in, auto-hide and recovery</h3><p><strong>Signing in.</strong> When you open Sentinel Keel, enter your username or email and your password, then press Sign in. Usernames and emails are not case-sensitive. Tick "Remember my username on this device" to have it filled in next time. Press Show to see what you typed.</p>
+<p><strong>Signing in from any device.</strong> At sentinelkeel.click, every new account can be used on any computer, phone or tablet. On a new device, press "Already have an account? Sign in" on the Welcome screen and enter your username or email and password. Your badges, brand kits and settings appear, and changes you make on one device show up on the others (the top-left corner reads "Saved · encrypted · synced"). Everything is encrypted on your device before it is uploaded, so Sentinel Keel cannot read it.</p>
+<p><strong>Accounts made before sign-in from any device.</strong> The first time you sign in at sentinelkeel.click, Sentinel Keel asks "Sign in from any device?". Press Turn on. You can also turn it on later in Security → Account &amp; sign-in. An account made in the claude.ai version is stored only in that browser: there, press Security → Download backup; at sentinelkeel.click, press "Have an account? Restore from a backup file", sign in, then turn on sign-in from any device.</p>
+<p><strong>Shared or borrowed computers.</strong> When you finish, press Security → Sign out and remove from this browser. Your account stays online and the browser forgets it.</p>
 <p><strong>Signing out.</strong> Press Sign out in Security, or on the hidden screen. You then need your username or email and password to get back in.</p>
 <p>Sentinel Keel hides itself when you step away. Your name shows on the hidden screen. Unlock with your password, or with your quick-unlock PIN if you set one.</p>
 <div class="scroll"><table class="stack">
@@ -1082,12 +1089,13 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 <li><strong>Your name:</strong> used in the watermark and the activity log.</li>
 <li><strong>Owner rules:</strong> ask for the password before exporting or printing; ask for the password before deleting; stamp a watermark (such as SPECIMEN) on every export; block exports when a guard licence has expired. Changing any owner rule asks for your password.</li>
 <li><strong>Account and sign-in:</strong> see your name, username or email, when your password last changed and whether a quick-unlock PIN is on. Change your password, username or email, or name; set or remove the quick-unlock PIN; make new backup codes; make a new recovery password; sign out. Each change asks for your password first.</li>
+<li><strong>Sign in from any device:</strong> shows whether it is on and when it last synced. Turn it on, or turn it off and delete the online copy; sign out every other device (for example, after losing a phone); sign out and remove the account from this browser. Changing your password signs out every other device.</li>
 <li><strong>Encrypted backup:</strong> download a backup file that stays encrypted, and restore it on any device and sign in with the username and password, recovery password or a backup code current when it was made.</li>
 <li><strong>Erase everything on this device:</strong> removes the vault for good after you type a confirmation.</li>
 <li><strong>Sign-in history and activity log:</strong> every unlock, export, renewal and security change, with the time.</li>
 </ul></section>
 <section class="msec" id="m16"><h3>16. Privacy, cookies and legal</h3><ul>
-<li>Sentinel Keel stores data only on your device. There are no accounts, no tracking and no advertising cookies.</li>
+<li>Sentinel Keel encrypts everything on your device. With sign-in from any device, only an encrypted copy is stored online (on Railway, in the United States), and no one at Sentinel Keel can read it or see your password. There is no tracking and there are no advertising cookies.</li>
 <li>Cookie choices: necessary storage only, or preferences too (small conveniences, such as the last section you opened). Change them any time from Cookie settings in the footer. A Global Privacy Control signal from your browser is honoured.</li>
 <li>The Legal tab holds the End-User License Agreement, Terms of Service, Privacy Policy, Cookie Policy, Acceptable Use Policy and Open-source notices, with the date you accepted them.</li>
 <li>Owners enter the publisher's company name, contact email, address and governing law in Legal so the documents show the right details.</li>
@@ -1172,6 +1180,18 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 <td>Press "Forgot username?" for a hint, or check your recovery keys file</td>
 </tr>
 <tr>
+<td>It asks me to create an account again</td>
+<td>Press "Already have an account? Sign in" on the Welcome screen. If your account was made before sign-in from any device, or in the claude.ai version, download a backup where it is, then use "Have an account? Restore from a backup file"</td>
+</tr>
+<tr>
+<td>"Saved on this device · will sync when online"</td>
+<td>You are offline or Sentinel Keel online cannot be reached. Keep working: changes upload when you are back online</td>
+</tr>
+<tr>
+<td>"Sign in again to sync"</td>
+<td>Your password was changed on another device, or you signed out other devices. Sign out and sign in again</td>
+</tr>
+<tr>
 <td>Updated from an older version that used a PIN</td>
 <td>Unlock once with your old PIN, then create your username or email and password when asked</td>
 </tr>
@@ -1249,7 +1269,7 @@ const plusYear=()=>{const d=new Date();return `${d.getFullYear()+1}-${pad(d.getM
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fmtD=s=>{if(!s)return '';const [y,m,d]=s.split('-');return `${+d} ${MON[m-1]} ${y}`};
 const when=t=>new Date(t).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
-const LEGAL_V='1.0', EFFECTIVE='12 December 2026', CONSENT_V='1.0';
+const LEGAL_V='1.1', EFFECTIVE='13 December 2026', CONSENT_V='1.0';
 const ITER={pin:600000,rec:200000,code:150000};
 const AAD=te.encode('badgewright/vault/v1');
 const MAX_LOCK=5;
@@ -1337,8 +1357,52 @@ let saveT=0, chain=Promise.resolve();
 function setInd(t,bad){const i=$('#saveInd');i.textContent=t;i.style.color=bad?'var(--bad)':'var(--ok)'}
 function save(){clearTimeout(saveT);setInd('Saving…');expPill();saveT=setTimeout(flush,400)}
 function flush(){clearTimeout(saveT);if(!DEK||!state)return chain;const key=DEK,snap=JSON.parse(JSON.stringify(state));
- chain=chain.then(async()=>{const v=await enc(snap,key);await S.set('vault',v);setInd('Saved · encrypted')}).catch(e=>{console.error(e);setInd('Could not save',1);toast('Saving failed. Storage may be full: try removing large photos.')});return chain}
+ chain=chain.then(async()=>{const v=await enc(snap,key);await S.set('vault',v);setInd(cloudOn()&&sess?'Saved · encrypted · syncing…':'Saved · encrypted');if(cloudOn()){if(!meta.cloud.dirty){meta.cloud.dirty=true;await saveMeta()}schedulePush()}}).catch(e=>{console.error(e);setInd('Could not save',1);toast('Saving failed. Storage may be full: try removing large photos.')});return chain}
 const saveMeta=()=>S.set('meta',meta);
+
+/* ---------- sign in from any device (encrypted sync) ---------- */
+// The server only ever receives encrypted data and a slow hash of a key derived from the password.
+const API=(()=>{if(/(^|\.)sentinelkeel\.click$/.test(location.hostname))return 'https://api.sentinelkeel.click';try{return localStorage.getItem('sk:api')||''}catch(e){return ''}})();
+let sess=null,pushT=0,pushing=null,askedCloud=false;
+const hexb=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const cloudOn=()=>!!(API&&meta?.cloud?.on);
+async function api(m,p,body,useTok=true){let r;try{r=await fetch(API+p,{method:m,headers:{'Content-Type':'application/json','X-Device':uaShort(),...(useTok&&sess?{Authorization:'Bearer '+sess}:{})},body:body?JSON.stringify(body):undefined})}catch(e){const x=new Error('offline');x.status=0;throw x}
+ let j=null;try{j=await r.json()}catch(e){}if(!r.ok){const x=new Error(j?.error||('http '+r.status));x.status=r.status;x.j=j;throw x}return j}
+async function authKey(pw,salt){const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);return hexb(await crypto.subtle.deriveBits({name:'PBKDF2',salt:te.encode('sentinelkeel/auth/v1|'+salt),iterations:ITER.pin,hash:'SHA-256'},base,256))}
+async function dekProof(key){const raw=await crypto.subtle.exportKey('raw',key);const k=await crypto.subtle.importKey('raw',raw,{name:'HMAC',hash:'SHA-256'},false,['sign']);return hexb(await crypto.subtle.sign('HMAC',k,te.encode('sentinelkeel/dek-proof/v1')))}
+function cloudMeta(){const m=JSON.parse(JSON.stringify(meta));delete m.fail;delete m.rem;delete m.qpin;delete m.cloud;return m}
+function localFrom(m,rev){const n={...m,fail:{n:0,until:0},cloud:{on:true,rev,dirty:false,at:Date.now()}};if(meta?.rem)n.rem=meta.rem;if(meta?.qpin&&meta?.acct?.id===m.acct?.id)n.qpin=meta.qpin;return n}
+function mergeState(a,b){const o=JSON.parse(JSON.stringify(a));for(const k of ['badges','brands']){o[k]=o[k]||[];const ids=new Set(o[k].map(x=>x.id));for(const x of b?.[k]||[])if(!ids.has(x.id))o[k].push(x)}
+ o.log=o.log||[];const seen=new Set(o.log.map(l=>l.t+'|'+l.e));for(const l of b?.log||[])if(!seen.has(l.t+'|'+l.e))o.log.push(l);o.log.sort((x,y)=>y.t-x.t);o.log.length=Math.min(o.log.length,400);return o}
+function schedulePush(){if(!sess||!cloudOn())return;clearTimeout(pushT);pushT=setTimeout(push,1200)}
+function push(){if(!sess||!cloudOn())return Promise.resolve();if(pushing)return pushing.then(()=>{if(meta?.cloud?.dirty)schedulePush()});clearTimeout(pushT);
+ pushing=(async()=>{try{await chain;const v=await S.get('vault');if(!v)return;const r=await api('PUT','/v1/vault',{vault:v,meta:cloudMeta(),base:meta.cloud.rev});meta.cloud.rev=r.rev;meta.cloud.dirty=false;meta.cloud.at=Date.now();await saveMeta();if(DEK)setInd('Saved · encrypted · synced')}
+  catch(e){if(e.status===409){if(DEK)await pullMerge(true)}else if(e.status===401){sess=null;if(DEK)setInd('Saved on this device · sign in again to sync',1)}else if(DEK)setInd('Saved on this device · will sync when online',1)}finally{pushing=null}})();return pushing}
+async function applyRemote(r,preferLocal){
+ let srv;try{srv=await dec(r.vault,DEK)}catch(e){toast('The online copy could not be read.');return false}
+ const merged=preferLocal?mergeState(state,srv):srv,qp=meta.qpin,rem=meta.rem;
+ meta={...r.meta,fail:meta.fail||{n:0,until:0},cloud:{on:true,rev:r.rev,dirty:!!preferLocal,at:Date.now()}};if(qp)meta.qpin=qp;if(rem)meta.rem=rem;await saveMeta();
+ const tab=$('nav [aria-selected=true]')?.dataset.tab||'command';state=migrate(merged);if(!state.badges.length)state.badges.push(blank());
+ cur=state.badges.find(b=>b.id===state.cur)||state.badges[0];state.cur=cur.id;hist=[];fut=[];
+ renderBrandSelect();fillForm();fillSettings();screenWM();showTab(tab);queueDraw();await flush();if(preferLocal)schedulePush();return true}
+async function pullMerge(preferLocal){try{const r=await api('GET','/v1/vault');if(await applyRemote(r,preferLocal)&&!preferLocal)toast('Updated with changes from your other device.')}catch(e){if(e.status===401)sess=null}}
+async function pullIfNewer(){if(!sess||!cloudOn()||!DEK||pushing||$('#dlg').open)return;const a=document.activeElement;if(a&&a.matches('#app input,#app textarea,#app select'))return;
+ try{const r=await api('GET','/v1/rev');if(r.rev>meta.cloud.rev)await pullMerge(!!meta.cloud.dirty)}catch(e){if(e.status===401)sess=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullIfNewer()});
+setInterval(pullIfNewer,120000);
+async function cloudSignIn(id,pw){const {salt}=await api('POST','/v1/prelogin',{id},false);return api('POST','/v1/login',{id,auth:await authKey(pw,salt)},false)}
+async function cloudRegister(pw,key){const salt=b64(rand(16));const [auth,dek]=await Promise.all([authKey(pw,salt),dekProof(key)]);await chain;const v=await S.get('vault');
+ const r=await api('POST','/v1/register',{id:meta.acct.id,salt,auth,dek,meta:cloudMeta(),vault:v},false);sess=r.token;meta.cloud={on:true,rev:r.rev,dirty:false,at:Date.now()};await saveMeta();return r}
+async function cloudSetPassword(pw){const salt=b64(rand(16));return api('PUT','/v1/account',{salt,auth:await authKey(pw,salt),meta:cloudMeta()})}
+async function cloudAfterLocal(pw){
+ if(cloudOn()){try{const r=await cloudSignIn(meta.acct.id,pw);sess=r.token;if(r.rev>meta.cloud.rev)await applyRemote(r,!!meta.cloud.dirty);else if(meta.cloud.dirty)schedulePush();setInd('Saved · encrypted · synced')}
+  catch(e){if(e.status===401)toast('Your password was changed on another device. Sign out and sign in with the new password to sync.');else setInd('Saved on this device · will sync when online',1)}return}
+ if(!API||askedCloud||!meta.acct)return;askedCloud=true;
+ const v=await modal('Sign in from any device?',`<p>Turn this on to sign in as <b>${esc(meta.acct.shown)}</b> on any computer, phone or tablet and see the same badges.</p><p class="small mut">Your badges are encrypted on this device before they are uploaded. Sentinel Keel cannot read them or see your password.</p>`,[{v:'',t:'Not now'},{v:'on',t:'Turn on',p:1}]);
+ if(v==='on')await turnOnCloud(pw)}
+async function turnOnCloud(pw){try{await flush();await cloudRegister(pw,DEK);log('Sign-in from any device turned on');save();toast('On. Sign in with '+meta.acct.shown+' on any device.');if(!$('#t-security').hidden)renderSec();return true}
+ catch(e){if(e.status===409)await modal('Name already used','<p>Another account already uses <b>'+esc(meta.acct.shown)+'</b> online. Change your username or email in Security → Account &amp; sign-in, then turn this on again.</p>');else toast(e.status===0?'You are offline. Try again when you are connected.':'Could not turn it on. Try again later.');return false}}
+
 
 /* ---------- templates & badges ---------- */
 const TPL={
@@ -2054,7 +2118,7 @@ async function reauth(reason){
   const inp=box.querySelector('input');
   const v=await modal('Confirm it is you',box,[{v:'',t:'Cancel'},{v:'ok',t:'Confirm',p:1}]);if(v!=='ok')return false;
   const r=await verifyPin(inp.value);
-  if(r==='ok')return true;if(r==='wait'){err=`Too many wrong tries. Wait ${Math.ceil((meta.fail.until-Date.now())/1000)} seconds.`;continue}
+  if(r==='ok')return inp.value||true;if(r==='wait'){err=`Too many wrong tries. Wait ${Math.ceil((meta.fail.until-Date.now())/1000)} seconds.`;continue}
   log('Wrong password at confirmation',reason);save();err='That password is not right.'}}
 async function askNewPin(force,intro){
  for(let err='';;){const box=document.createElement('div');box.innerHTML=`<p>${esc(intro||(force?'You are signed in with a recovery key. Choose a new password now.':'Choose a new password. Longer is stronger.'))}</p><label for="nq1">New password<span class="pwf"><input id="nq1" type="password" autocomplete="new-password" maxlength="128"><button type="button" class="eye" data-eye="nq1">Show</button></span></label><div class="meter" aria-hidden="true"><i></i></div><div class="mhint"></div><label for="nq2">Type it again<input id="nq2" type="password" autocomplete="new-password" maxlength="128"></label><div class="err">${esc(err)}</div>`;
@@ -2062,7 +2126,10 @@ async function askNewPin(force,intro){
   const v=await modal('New password',box,force?[{v:'ok',t:'Save password',p:1}]:[{v:'',t:'Cancel'},{v:'ok',t:'Save password',p:1}],{force});if(v!=='ok'){if(force)continue;return false}
   const a=i1.value,b=box.querySelector('#nq2').value;
   const pr=pwProblem(a,meta.acct?.id);if(pr){err=pr;continue}if(a!==b){err='The two entries do not match.';continue}
-  meta.pw=await wrap(DEK,a,ITER.pin);meta.acct.pwAt=Date.now();meta.fail={n:0,until:0};await saveMeta();log('Password changed');save();toast('New password saved');if(state&&!$('#t-security').hidden)renderSec();return true}}
+  const oldPw=meta.pw,oldAt=meta.acct.pwAt;meta.pw=await wrap(DEK,a,ITER.pin);meta.acct.pwAt=Date.now();
+  if(cloudOn()){if(!sess){meta.pw=oldPw;meta.acct.pwAt=oldAt;err='Sign out and sign in again online, then change your password.';continue}
+   try{const r=await cloudSetPassword(a);meta.cloud.rev=r.rev}catch(x){meta.pw=oldPw;meta.acct.pwAt=oldAt;err=x.status===0?'You are offline. Connect to the internet to change your password.':'The password could not be saved online. Try again.';continue}}
+  meta.fail={n:0,until:0};await saveMeta();log('Password changed',cloudOn()?'Other devices were signed out':'');save();toast('New password saved');if(state&&!$('#t-security').hidden)renderSec();return true}}
 async function askAccount(force){
  for(let err='';;){const box=document.createElement('div');box.innerHTML=`<p>Sentinel Keel now uses a username or email and a password to sign in. Set yours up to keep using this vault.</p><label for="maName">Your name (optional)<input id="maName" autocomplete="name" maxlength="60"></label><label for="maId">Username or email<input id="maId" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120"></label><div class="err">${esc(err)}</div>`;
   const v=await modal('Create your sign-in',box,[{v:'ok',t:'Continue',p:1}],{force});if(v!=='ok')continue;
@@ -2091,51 +2158,72 @@ addEventListener('keydown',e=>{if(!DEK)return;const k=e.key.toLowerCase();if((e.
 $('#lockNow').onclick=()=>lock('Hidden by you.');
 let lockMode='full',qTries=0;
 async function lock(why,signout){
- if(!DEK)return;log(signout?'Signed out':'Screen hidden',why);await flush();
+ if(!DEK)return;log(signout?'Signed out':'Screen hidden',why);await flush();if(signout)await endSession();
  presClose();DEK=null;state=null;cur=null;hist=[];fut=[];sel.clear();thumbs.clear();imgC.clear();closeDlg();
  const c=$('#cv');c.getContext('2d').clearRect(0,0,c.width,c.height);
  $$('#app input:not([type=checkbox]):not([type=range]):not([type=color]),#app textarea').forEach(x=>{if(x.id!=='csvIn')x.value=''});
  ['#libGrid','#logT','#sessT','#csvPrev','#brandGrid','#expT','#expBars','#f-brand','#pchk','#ccTiles','#ccAlerts','#ccRoles','#ccSec','#ccLog'].forEach(s=>$(s).replaceChildren());expSel.clear();$('#expPill').hidden=true;
  $('#app').hidden=true;$('#wm').hidden=true;$('#idle').hidden=true;warned=false;qTries=0;showLock(why,signout?'full':'hidden');deskLocked()}
+async function endSession(){if(!sess)return;try{await push()}catch(e){}api('POST','/v1/logout').catch(()=>{});sess=null}
 function quickOn(){return lockMode==='hidden'&&!!meta?.qpin&&qTries<3}
-function showLock(why,mode){lockMode=mode||'full';if(!meta.acct)lockMode='legacy';
+function showLock(why,mode){lockMode=mode||'full';if(meta&&!meta.acct)lockMode='legacy';
  $('#boot').hidden=true;$('#onb').hidden=true;$('#lock').hidden=false;$('#lockWhy').textContent=why||'';
  const full=lockMode==='full',hid=lockMode==='hidden',leg=lockMode==='legacy',q=quickOn();
  $('#lockH').textContent=hid?'Screen hidden':leg?'Welcome back':'Sign in';
  $('#lockWho').hidden=!hid;if(hid){const a=meta.acct;$('#whoAv').textContent=(a.name||a.shown||'?').trim()[0].toUpperCase();$('#whoName').textContent=a.name||a.shown;$('#whoId').textContent=a.name?a.shown:'Signed in'}
- $('#lidWrap').hidden=!full;$('#remWrap').hidden=!full;$('#lrem').checked=!!prefs.rem||!!meta.rem;
- if(full)$('#lid').value=meta.rem||'';
+ $('#lidWrap').hidden=!full;$('#remWrap').hidden=!full;$('#lrem').checked=!meta||!!prefs.rem||!!meta.rem;
+ if(full)$('#lid').value=meta?.rem||'';$('#toWelcome').hidden=!!meta;
  $('#lpLbl').textContent=leg?'PIN':q?'Quick-unlock PIN':'Password';const lp=$('#lp');lp.type='password';lp.inputMode=(leg||q)?'numeric':'text';lp.classList.toggle('pin',leg||q);lp.autocomplete=(leg||q)?'off':'current-password';lp.value='';
  $('[data-eye=lp]').hidden=leg||q;$('[data-eye=lp]').textContent='Show';
  $('#lpBtn').textContent=hid?'Unlock':'Sign in';$('#usePw').hidden=!q;$('#signOut').hidden=!hid;$('#forgotId').hidden=leg;$('#forgot').textContent=leg?'Forgot PIN?':'Forgot password?';
  $('#lockForm').hidden=false;$('#recForm').hidden=true;$('#lockLinks').hidden=false;$('#lpErr').textContent='';$('#rpErr').textContent='';lockTick();
  setTimeout(()=>(full&&!$('#lid').value?$('#lid'):lp).focus(),50)}
-function lockTick(){const w=meta?.fail.until-Date.now();const b=$('#lpBtn');if(w>0){b.disabled=true;$('#lpErr').textContent=`Too many wrong tries. Try again in ${mmss(w)}.`;setTimeout(lockTick,1000)}else{b.disabled=false;if(/Too many/.test($('#lpErr').textContent))$('#lpErr').textContent=''}}
+function lockTick(){const w=(meta?.fail?.until||0)-Date.now();const b=$('#lpBtn');if(w>0){b.disabled=true;$('#lpErr').textContent=`Too many wrong tries. Try again in ${mmss(w)}.`;setTimeout(lockTick,1000)}else{b.disabled=false;if(/Too many/.test($('#lpErr').textContent))$('#lpErr').textContent=''}}
 $('#lockForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('#lp').value,full=lockMode==='full',q=quickOn(),leg=lockMode==='legacy';
  if(full&&!$('#lid').value.trim()){$('#lpErr').textContent='Enter your username or email.';$('#lid').focus();return}if(!p)return;
  const b=$('#lpBtn'),bt=b.textContent;b.disabled=true;b.innerHTML='<span class="spin"></span> Checking';
- try{if(meta.fail.until>Date.now())return;let key=null;
-  const idOk=!full||normId($('#lid').value)===meta.acct.id;
-  if(idOk){try{key=await unwrap(leg?meta.pin:q?meta.qpin:meta.pw,(leg||q)?normPin(p):p)}catch(err){}}
-  if(!key){await failCount();$('#lp').value='';
+ try{if(meta&&meta.fail.until>Date.now())return;let key=null,remote=null,method=leg?'PIN':q?'Quick-unlock PIN':'Password';const id=normId($('#lid').value);
+  const local=!!meta&&(!full||id===meta.acct?.id);
+  if(local){try{key=await unwrap(leg?meta.pin:q?meta.qpin:meta.pw,(leg||q)?normPin(p):p)}catch(err){}}
+  if(full&&API&&(!local||!key)){
+   try{const r=await cloudSignIn(id,p);try{key=await unwrap(r.meta.pw,p);remote=r}catch(err){key=null}}
+   catch(err){if(err.status===429){$('#lpErr').textContent='Too many tries for this account. Wait 15 minutes, or use Forgot password.';return}
+    if(err.status===0&&!local){$('#lpErr').textContent='Cannot reach Sentinel Keel online. Check your connection and try again.';return}}}
+  if(!key){if(meta)await failCount();$('#lp').value='';
    if(q){qTries++;if(qTries>=3){showLock($('#lockWhy').textContent,'hidden');$('#lpErr').textContent='Three wrong PINs. Enter your password to unlock.';return}}
-   $('#lpErr').textContent=meta.fail.n>=5?'':`${full?'That username or email and password do not match.':leg?'That PIN is not right.':q?'That PIN is not right.':'That password is not right.'} ${Math.max(0,5-meta.fail.n)} tries before a pause.`;$('#lp').focus();return}
-  if(full){const r=$('#lrem').checked;meta.rem=r?$('#lid').value.trim():'';await saveMeta()}
-  await openVault(key,leg?'PIN':q?'Quick-unlock PIN':'Password');if(leg&&DEK)await askAccount(true)}
+   if(!meta&&!API){$('#lpErr').textContent='There is no account in this browser yet. Create one, or restore a backup file.';return}
+   $('#lpErr').textContent=(meta?.fail.n||0)>=5?'':`${full?'That username or email and password do not match.':leg||q?'That PIN is not right.':'That password is not right.'}${meta?` ${Math.max(0,5-meta.fail.n)} tries before a pause.`:''}`;$('#lp').focus();return}
+  if(remote){
+   if(meta&&meta.acct?.id!==remote.meta.acct?.id&&!meta.cloud?.on){const v=await modal('Replace the account in this browser?',`<p>This browser holds another account (<b>${esc(maskId(meta.acct?.shown||''))}</b>) that is saved only here. Signing in replaces it. If you still need it, cancel, sign in to it and download a backup first.</p>`,[{v:'',t:'Cancel'},{v:'go',t:'Replace and sign in',d:1}]);if(v!=='go')return}
+   sess=remote.token;meta=localFrom(remote.meta,remote.rev);await saveMeta();await S.set('vault',remote.vault);method='Password · online'}
+  if(full){meta.rem=$('#lrem').checked?$('#lid').value.trim():'';await saveMeta()}
+  await openVault(key,method);
+  if(leg&&DEK)await askAccount(true);
+  else if(DEK&&full&&!remote&&API)cloudAfterLocal(p);
+  else if(DEK&&sess&&!remote)pullIfNewer()}
  finally{b.textContent=bt;b.disabled=false;lockTick()}});
 $('#usePw').onclick=()=>{qTries=3;showLock($('#lockWhy').textContent,'hidden')};
-$('#signOut').onclick=()=>{showLock('You are signed out.','full')};
+$('#signOut').onclick=async()=>{await endSession();showLock('You are signed out.','full')};
+$('#toWelcome').onclick=()=>{$('#lock').hidden=true;$('#onb').hidden=false;step(1)};
 $('#forgot').onclick=()=>{$('#lockForm').hidden=true;$('#lockLinks').hidden=true;$('#recForm').hidden=false;const leg=lockMode==='legacy';$('#rid').closest('label').hidden=leg;$('#rid').value=lockMode==='full'?$('#lid').value:'';(leg||$('#rid').value?$('#rp'):$('#rid')).focus()};
-$('#forgotId').onclick=()=>modal('Forgot your username?',`<p>The account on this device signs in as:</p><div class="rec" style="background:var(--pan);border-color:var(--line)">${esc(maskId(meta.acct?.shown||''))}</div><p class="small mut">It is also printed at the top of your recovery keys file. Usernames and emails are not case-sensitive.</p>`);
+$('#forgotId').onclick=()=>modal('Forgot your username?',meta?.acct?`<p>The account in this browser signs in as:</p><div class="rec" style="background:var(--pan);border-color:var(--line)">${esc(maskId(meta.acct.shown||''))}</div><p class="small mut">It is also printed at the top of your recovery keys file. Usernames and emails are not case-sensitive.</p>`:'<p>Your username or email is printed at the top of your recovery keys file ("Sign in as"). On a device where you are still signed in, it is shown in Security → Account &amp; sign-in.</p>');
 $('#rpBack').onclick=()=>showLock($('#lockWhy').textContent,lockMode);
 $('#recForm').addEventListener('submit',async e=>{e.preventDefault();const leg=lockMode==='legacy';const raw=normCode($('#rp').value);
  if(!leg&&!$('#rid').value.trim())return($('#rpErr').textContent='Enter your username or email.');
  if(raw.length<8)return($('#rpErr').textContent='Type the whole recovery password or backup code.');const b=$('#rpBtn');b.disabled=true;b.innerHTML='<span class="spin"></span> Checking';
- try{if(meta.fail.until>Date.now()){$('#rpErr').textContent='Too many wrong tries. Please wait.';return}
-  let key=null,method='';const idOk=leg||normId($('#rid').value)===meta.acct.id;
-  if(idOk&&raw.length===20){try{key=await unwrap(meta.rec,raw);method='Recovery password'}catch(err){}}
-  if(idOk&&!key&&raw.length===8){for(const c of meta.codes){if(c.used||!c.c)continue;try{key=await unwrap(c,raw);for(const k of ['s','i','c','n'])delete c[k];c.used=Date.now();method='Backup code';break}catch(err){}}}
-  if(!key){await failCount();$('#rpErr').textContent=leg?'That did not match an unused recovery password or backup code.':'That username or email and recovery key do not match.';return}
+ try{if(meta&&meta.fail.until>Date.now()){$('#rpErr').textContent='Too many wrong tries. Please wait.';return}
+  const id=normId($('#rid').value),local=!!meta&&(leg||id===meta.acct?.id);let key=null,method='',used=-1;
+  const tryWraps=async m=>{if(raw.length===20){try{return [await unwrap(m.rec,raw),'Recovery password',-1]}catch(x){}}
+   if(raw.length===8){for(let i=0;i<m.codes.length;i++){const c=m.codes[i];if(c.used||!c.c)continue;try{return [await unwrap(c,raw),'Backup code',i]}catch(x){}}}return [null,'',-1]};
+  const markUsed=(m,i)=>{if(i<0||!m.codes[i])return;for(const k of ['s','i','c','n'])delete m.codes[i][k];m.codes[i].used=Date.now()};
+  if(API&&!leg&&(!local||meta.cloud?.on)){
+   try{const w=await api('POST','/v1/recover/start',{id},false);[key,method,used]=await tryWraps(w);
+    if(key){const r=await api('POST','/v1/recover',{id,dek:await dekProof(key)},false);sess=r.token;markUsed(r.meta,used);
+     if(meta&&meta.acct?.id!==r.meta.acct?.id&&!meta.cloud?.on){const v=await modal('Replace the account in this browser?','<p>This browser holds another account that is saved only here. Recovering replaces it.</p>',[{v:'',t:'Cancel'},{v:'go',t:'Replace',d:1}]);if(v!=='go'){sess=null;return}}
+     meta=localFrom(r.meta,r.rev);meta.cloud.dirty=true;await saveMeta();await S.set('vault',r.vault)}}
+   catch(err){key=null;if(!local){$('#rpErr').textContent=err.status===0?'Cannot reach Sentinel Keel online. Check your connection and try again.':err.status===429?'Too many tries. Wait 15 minutes and try again.':'That username or email and recovery key do not match.';return}}}
+  if(!key&&local){[key,method,used]=await tryWraps(meta);markUsed(meta,used)}
+  if(!key){if(meta)await failCount();$('#rpErr').textContent=leg?'That did not match an unused recovery password or backup code.':'That username or email and recovery key do not match.';return}
   await saveMeta();await openVault(key,method);log(method==='Backup code'?'Backup code used':'Recovery password used',`${meta.codes.filter(c=>!c.used).length} backup codes left`);save();
   if(leg)await askAccount(true);else await askNewPin(true)}
  finally{b.textContent='Recover account';b.disabled=false}});
@@ -2154,7 +2242,15 @@ async function reaccept(){const v=await modal('Updated agreements',`<p>Our agree
 /* ---------- onboarding ---------- */
 function step(n){[1,2,3].forEach(i=>{$('#onb'+i).hidden=i!==n;$('#st'+i).classList.toggle('on',i<=n)})}
 $$('.acc').forEach(x=>x.addEventListener('change',()=>$('#onbNext1').disabled=!$$('.acc').every(y=>y.checked)));
+$('#obRestore').onclick=()=>modal('Restore your account',`<p>Use this to bring an account you made somewhere else (another browser, device, or the claude.ai version) to this one.</p><ol class="small" style="text-align:left;line-height:1.7;padding-left:20px"><li>Where your account is now, sign in and go to <b>Security → Download backup</b>.</li><li>Here, choose that file.</li><li>Sign in with that account's username or email and password.</li></ol><p class="small mut">The file stays encrypted. Nothing is uploaded.</p>`,[{v:'',t:'Cancel'},{v:'go',t:'Choose backup file',p:1}]).then(v=>{if(v==='go')$('#obIn').click()});
+$('#obIn').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text());if(!['badgewright','sentinelkeel'].includes(d.app)||!(d.meta?.pw||d.meta?.pin)||!d.vault?.c||!Array.isArray(d.meta?.codes))throw 0}catch(err){return modal('Not a Sentinel Keel backup','<p>That file is not a Sentinel Keel backup. In the app where your account is, use <b>Security → Download backup</b> to make one.</p>')}
+ if(meta)return modal('Account already here','<p>This browser already has an account. Sign in, then use <b>Security → Restore backup</b>.</p>');
+ const who=d.meta.acct?.shown?esc(maskId(d.meta.acct.shown)):'an account from an older version (it uses a PIN)';
+ const v=await modal('Restore this account?',`<p>Backup made <b>${esc(when(d.made))}</b> for <b>${who}</b>.</p><p>You will sign in with the username or email and password that were current when it was made.</p>`,[{v:'',t:'Cancel'},{v:'go',t:'Restore',p:1}]);if(v!=='go')return;
+ meta=d.meta;meta.fail={n:0,until:0};delete meta.rem;await saveMeta();await S.set('vault',d.vault);showLock('Account restored. Sign in to open it.','full')});
 $('#onbNext1').onclick=()=>{step(2);$('#acId').focus()};
+if(API)$('#obSignIn').hidden=false;
+$('#obSignIn').onclick=()=>{$('#onb').hidden=true;showLock('Sign in with your Sentinel Keel account.','full')};
 const pwMeter=()=>meterTo($('#pwBar'),$('#pwHint'),$('#np1').value,$('#acId').value);
 $('#np1').addEventListener('input',pwMeter);$('#acId').addEventListener('input',pwMeter);
 $('#npQuick').addEventListener('change',e=>{$('#qpBox').hidden=!e.target.checked;if(e.target.checked)$('#qp1').focus()});
@@ -2168,6 +2264,9 @@ $('#onbNext2').onclick=async()=>{const nm=$('#acName').value.trim().slice(0,60),
   const [pw,rw,qw,...cw]=await Promise.all([wrap(key,a,ITER.pin),wrap(key,normCode(rec),ITER.rec),qq?wrap(key,normPin(qp),ITER.pin):null,...codes.map(c=>wrap(key,normCode(c),ITER.code))]);
   meta={v:2,created:Date.now(),legal:{v:LEGAL_V,at:Date.now()},acct:{id:normId(id),shown:id,name:nm,kind:id.includes('@')?'email':'username',created:Date.now(),pwAt:Date.now()},rem:id,pw,rec:rw,codes:cw.map(x=>({...x,used:0})),fail:{n:0,until:0}};if(qw)meta.qpin=qw;await saveMeta();
   DEK=key;state=defaultState();if(nm)state.settings.operator=nm;const s=sample();state.badges=[s];state.cur=s.id;log('Account created',meta.acct.kind+(qw?' · quick-unlock PIN on':''));log('Vault created','AES-256-GCM · PBKDF2-SHA-256 600,000 rounds');log('Agreements accepted','version '+LEGAL_V);await flush();
+  if(API){try{await cloudRegister(a,key)}catch(x){
+    if(x.status===409){DEK=null;state=null;meta=null;await S.del('meta');await S.del('vault');err.textContent='That username or email is already used. Choose another, or use "Already have an account? Sign in" on the first screen.';$('#acId').focus();return}
+    meta.cloud={on:false};await saveMeta();toast('Account created in this browser. Turn on sign-in from any device in Security when you are online.')}}
   newKeys={rec,codes,id};$('#recOut').textContent=rec;$('#codesOut').innerHTML=codes.map(c=>`<span>${c}</span>`).join('');['#np1','#np2','#qp1'].forEach(x=>$(x).value='');pwMeter();step(3)}
  catch(e){console.error(e);err.textContent='Encryption is not available in this browser.'}finally{btn.disabled=false;btn.textContent='Create account'}};
 const keysText=k=>`Sentinel Keel recovery keys\nMade ${new Date().toLocaleString()}\nKeep this somewhere safe and private.\n${k.id?`\nSign in as: ${k.id}\n`:''}\nRecovery password:\n${k.rec}\n\nBackup codes (each works once):\n${k.codes.join('\n')}\n`;
@@ -2190,6 +2289,7 @@ async function renderSec(){fillSettings();
  const v=await S.get('vault');$('#secSize').textContent=v?Math.round(v.c.length*0.75/1024)+' KB':'—';
  $('#codesLeft').textContent=`${meta.codes.filter(c=>!c.used).length} of 10`;
  {const a=meta.acct||{};$('#acNameS').textContent=a.name||'—';$('#acIdS').textContent=a.shown||'—';$('#acPwS').textContent=a.pwAt?when(a.pwAt):'—';$('#acQS').textContent=meta.qpin?'On':'Off';$('#qPin').textContent=meta.qpin?'Remove quick-unlock PIN':'Set quick-unlock PIN';$('#secMethods').textContent='Password'+(meta.qpin?', quick-unlock PIN (hidden screen only)':'')+', recovery password, backup codes'}
+ $$('.cloudOnly').forEach(x=>x.hidden=!API);{const c=meta.cloud||{};$('#acCloud').textContent=!c.on?'Off':sess?`On · ${c.dirty?'syncing':'synced '+when(c.at||Date.now())}`:'On · offline or signed out online';$('#cloudBtn').textContent=c.on?'Turn off and delete the online copy':'Turn on sign-in from any device';$('#outAll').hidden=!c.on;$('#forget').hidden=!c.on}
  $('#sessT').innerHTML=`<thead><tr><th>When</th><th>How</th><th>Device</th></tr></thead><tbody>${state.sessions.slice(0,20).map(s=>`<tr><td>${esc(when(s.t))}</td><td>${esc(s.m)}</td><td>${esc(s.ua)}</td></tr>`).join('')}</tbody>`;
  $('#logT').innerHTML=`<thead><tr><th>When</th><th>What changed</th><th>Details</th><th>By</th></tr></thead><tbody>${state.log.slice(0,100).map(l=>`<tr><td>${esc(when(l.t))}</td><td>${esc(l.e)}</td><td>${esc(l.d)}</td><td>${esc(l.by||'Owner')}</td></tr>`).join('')}</tbody>`}
 function setS(fn,msg){fn(state.settings);if(msg)log('Setting changed',msg);fillSettings();screenWM();queueDraw();save()}
@@ -2206,19 +2306,31 @@ $('#chPin').onclick=async()=>{if(await reauth('Enter your current password.'))aw
 $('#chId').onclick=async()=>{if(!(await reauth('Enter your password to change your username or email.')))return;
  for(let err='';;){const box=document.createElement('div');box.innerHTML=`<p>You will sign in with the new one from now on.</p><label for="ciId">New username or email<input id="ciId" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120"></label><div class="err">${esc(err)}</div>`;box.querySelector('input').value=meta.acct.shown;
   const v=await modal('Change username or email',box,[{v:'',t:'Cancel'},{v:'ok',t:'Save',p:1}]);if(v!=='ok')return;const id=box.querySelector('input').value.trim();const pr=idProblem(id);if(pr){err=pr;continue}
+  if(cloudOn()&&normId(id)!==meta.acct.id){if(!sess){err='Sign out and sign in again online, then try again.';continue}try{const r=await api('PUT','/v1/account',{newId:id});meta.cloud.rev=r.rev}catch(x){err=x.status===409?'That username or email is already used.':x.status===0?'You are offline. Connect to the internet to change it.':'It could not be changed online. Try again.';continue}}
   const old=meta.acct.shown;meta.acct.id=normId(id);meta.acct.shown=id;meta.acct.kind=id.includes('@')?'email':'username';if(meta.rem)meta.rem=id;await saveMeta();log('Sign-in changed',`${maskId(old)} → ${maskId(id)}`);save();renderSec();toast('Saved. Sign in with '+id+' from now on.');return}};
 $('#chName').onclick=async()=>{const box=document.createElement('div');box.innerHTML='<label for="cnN">Your name<input id="cnN" autocomplete="name" maxlength="60"></label>';box.querySelector('input').value=meta.acct.name||'';if((await modal('Change name',box,[{v:'',t:'Cancel'},{v:'ok',t:'Save',p:1}]))!=='ok')return;const nm=box.querySelector('input').value.trim();meta.acct.name=nm.slice(0,60);await saveMeta();log('Account name changed');save();renderSec()};
 $('#qPin').onclick=async()=>{if(meta.qpin){if(!(await reauth('Enter your password to remove the quick-unlock PIN.')))return;delete meta.qpin;await saveMeta();log('Quick-unlock PIN removed');save();renderSec();toast('Quick-unlock PIN removed');return}
  if(!(await reauth('Enter your password to set a quick-unlock PIN.')))return;await askQuick();renderSec()};
 $('#signOut2').onclick=()=>lock('You are signed out.',true);
+$('#cloudBtn').onclick=async()=>{
+ if(!cloudOn()){const pw=await reauth('Enter your password to turn on sign-in from any device.');if(typeof pw==='string')await turnOnCloud(pw);renderSec();return}
+ const v=await modal('Turn off sign-in from any device?','<p>This deletes the encrypted online copy of your account. Your badges stay in this browser only, and other devices can no longer sign in.</p>',[{v:'',t:'Cancel'},{v:'go',t:'Turn off and delete',d:1}]);if(v!=='go')return;
+ const pw=await reauth('Enter your password to delete the online copy.');if(typeof pw!=='string')return;
+ try{if(!sess){const r=await cloudSignIn(meta.acct.id,pw);sess=r.token}const {salt}=await api('POST','/v1/prelogin',{id:meta.acct.id},false);await api('POST','/v1/delete',{auth:await authKey(pw,salt)});sess=null;meta.cloud={on:false};await saveMeta();log('Online copy deleted');save();toast('Online copy deleted. Your account is now only in this browser.')}
+ catch(e){toast(e.status===0?'You are offline. Try again when connected.':'It could not be deleted. Try again.')}renderSec()};
+$('#outAll').onclick=async()=>{const pw=await reauth('Enter your password to sign out every other device.');if(typeof pw!=='string')return;
+ try{if(sess)await api('POST','/v1/logout-all');const r=await cloudSignIn(meta.acct.id,pw);sess=r.token;log('Signed out other devices');save();toast('Every other device is signed out.')}catch(e){toast(e.status===0?'You are offline. Try again when connected.':'That did not work. Try again.')}renderSec()};
+$('#forget').onclick=async()=>{const v=await modal('Remove from this browser?','<p>You will be signed out, and this browser will forget your account and badges. They stay online, so you can sign in again here or anywhere.</p>',[{v:'',t:'Cancel'},{v:'go',t:'Sign out and remove',d:1}]);if(v!=='go')return;
+ await flush();if(sess)await push();if(meta.cloud?.dirty){await modal('Not synced yet','<p>Some changes have not been uploaded. Connect to the internet and try again, or download a backup first.</p>');return}
+ await endSession();DEK=null;state=null;await S.del('vault');await S.del('meta');location.reload()};
 $('#newCodes').onclick=async()=>{if(!(await reauth('Enter your password to make new backup codes. Your old codes will stop working.')))return;toast('Making codes…');const codes=genCodes();const w=await Promise.all(codes.map(c=>wrap(DEK,normCode(c),ITER.code)));meta.codes=w.map(x=>({...x,used:0}));await saveMeta();log('Backup codes replaced','10 new codes');save();renderSec();
  await modal('Your new backup codes',`<p>Each works once. Save them somewhere safe now: they will not be shown again.</p><div class="codes" style="background:var(--pan);border-color:var(--line)">${codes.map(c=>`<span>${c}</span>`).join('')}</div>`,[{v:'ok',t:'I saved them',p:1}],{force:true})};
 $('#newRec').onclick=async()=>{if(!(await reauth('Enter your password to make a new recovery password. The old one will stop working.')))return;const rec=genRec();meta.rec=await wrap(DEK,normCode(rec),ITER.rec);await saveMeta();log('Recovery password replaced');save();
  await modal('Your new recovery password',`<p>Write it down now: it will not be shown again.</p><div class="rec" style="background:var(--pan);border-color:var(--line)">${rec}</div>`,[{v:'ok',t:'I saved it',p:1}],{force:true})};
-$('#bkOut').onclick=async()=>{if(!(await reauth('Enter your password to download an encrypted backup.')))return;log('Backup downloaded');await flush();const v=await S.get('vault');const m=JSON.parse(JSON.stringify(meta));m.fail={n:0,until:0};saveFile(`sentinel-keel-backup-${today()}.json`,JSON.stringify({app:'sentinelkeel',format:1,made:Date.now(),meta:m,vault:v}),'file')};
+$('#bkOut').onclick=async()=>{if(!(await reauth('Enter your password to download an encrypted backup.')))return;log('Backup downloaded');await flush();const v=await S.get('vault');const m=JSON.parse(JSON.stringify(meta));m.fail={n:0,until:0};if(m.cloud)m.cloud=m.cloud.on?{on:true,rev:0,dirty:true}:{on:false};delete m.rem;saveFile(`sentinel-keel-backup-${today()}.json`,JSON.stringify({app:'sentinelkeel',format:1,made:Date.now(),meta:m,vault:v}),'file')};
 $('#bkInBtn').onclick=()=>$('#bkIn').click();
 $('#bkIn').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text());if(!['badgewright','sentinelkeel'].includes(d.app)||!(d.meta?.pw||d.meta?.pin)||!d.vault?.c)throw 0}catch(err){return modal('Not a Sentinel Keel backup','<p>That file is not a Sentinel Keel backup.</p>')}
- const v=await modal('Restore backup?',`<p>This replaces everything on this device with the backup from <b>${esc(when(d.made))}</b>. You will then sign in with the username and password that were current when the backup was made.</p>`,[{v:'',t:'Cancel'},{v:'go',t:'Replace and restore',d:1}]);if(v!=='go')return;if(!(await reauth('Enter your current PIN to restore a backup.')))return;
+ const v=await modal('Restore backup?',`<p>This replaces everything on this device with the backup from <b>${esc(when(d.made))}</b>. You will then sign in with the username and password that were current when the backup was made.</p>`,[{v:'',t:'Cancel'},{v:'go',t:'Replace and restore',d:1}]);if(v!=='go')return;if(!(await reauth('Enter your current password to restore a backup.')))return;await endSession();
  log('Backup restored over this vault',when(d.made));await flush();meta=d.meta;meta.fail={n:0,until:0};await saveMeta();await S.set('vault',d.vault);DEK=null;state=null;cur=null;closeDlg();$('#app').hidden=true;$('#wm').hidden=true;showLock('Backup restored. Sign in with the account from that backup.','full')});
 $('#wipe').onclick=async()=>{const box=document.createElement('div');box.innerHTML='<p>This erases the encrypted vault, keys, settings and consent choices on this device. It cannot be undone. Type <b>ERASE</b> to confirm.</p><label for="wipeIn">Confirmation<input id="wipeIn" autocomplete="off"></label>';const v=await modal('Erase everything?',box,[{v:'',t:'Cancel'},{v:'go',t:'Erase',d:1}]);if(v!=='go')return;if(box.querySelector('input').value.trim()!=='ERASE')return toast('Not erased: confirmation did not match');if(!(await reauth('Enter your password to erase this device.')))return;
  DEK=null;state=null;await S.clear();location.reload()};
@@ -2249,7 +2361,7 @@ const DOCS={
 <h3>1. Licence</h3><p>We grant you a personal or internal-business, non-exclusive, non-transferable, revocable licence to use the Software to design and print identification badges, passes and name tags for lawful purposes, subject to this EULA, the Terms of Service and the Acceptable Use Policy.</p>
 <h3>2. Restrictions</h3><ul><li>Do not copy, modify, distribute, sell, rent, lease or sublicense the Software, except as the law expressly allows.</li><li>Do not reverse engineer, decompile or disassemble the Software, except to the extent applicable law permits despite this restriction.</li><li>Do not remove or alter any notices, watermarks applied under an owner rule, or security features.</li><li>Do not use the Software to make government, military, law-enforcement or other official credentials, or any document meant to deceive.</li></ul>
 <h3>3. Your content</h3><p>You own the badges, photos, logos and data you create or add (“Your Content”). You are responsible for having all rights and consents needed for Your Content, including consent from every person whose photo or details appear on a badge and permission to use any logo or trademark.</p>
-<h3>4. Security and your keys</h3><p>Your Content is encrypted on your device with keys derived from your password, recovery password and backup codes. We never receive those keys. If you lose all of them, Your Content cannot be recovered by anyone, including us.</p>
+<h3>4. Security and your keys</h3><p>Your Content is encrypted on your device with keys derived from your password, recovery password and backup codes. We never receive those keys or your password. If you turn on sign-in from any device, we store an encrypted copy of Your Content that we cannot read. If you lose your password and all recovery keys, Your Content cannot be recovered by anyone, including us.</p>
 <h3>5. Ownership</h3><p>The Software, including its code, design and templates, is licensed, not sold. We and our licensors keep all rights not expressly granted.</p>
 <h3>6. Updates</h3><p>We may provide updates that add, change or remove features. This EULA applies to updates unless they come with a separate licence.</p>
 <h3>7. Termination</h3><p>This licence ends automatically if you breach this EULA. When it ends, stop using the Software. Sections 3, 5, 8, 9 and 10 survive termination.</p>
@@ -2259,7 +2371,7 @@ const DOCS={
  terms:{t:'Terms of Service',s:'Rules for using Sentinel Keel',h:p=>`${hdr()}
 <p>These Terms of Service (“Terms”) govern your use of Sentinel Keel, provided by ${p.co}. They work together with the EULA, Privacy Policy, Cookie &amp; Storage Policy and Acceptable Use Policy.</p>
 <h3>1. Eligibility</h3><p>You must be at least 16 years old, or the age of majority where you live if higher. If you use Sentinel Keel for an organization, you confirm you are authorised to accept these Terms for it, and “you” includes that organization.</p>
-<h3>2. Your vault and account security</h3><ul><li>You create an account on your device with a username or email and a password, and receive a recovery password and ten single-use backup codes. Keep them private and safe. Because your account is stored only on your device, we cannot reset your password or send you a reset link.</li><li>The screen hides itself after no more than 5 minutes without activity and asks for your password (or your optional quick-unlock PIN) again.</li><li>You are responsible for everything done with your vault and for anyone you let use your device.</li><li>Tell us promptly at ${p.email} if you believe the Software has a security weakness.</li></ul>
+<h3>2. Your vault and account security</h3><ul><li>You create an account on your device with a username or email and a password, and receive a recovery password and ten single-use backup codes. Keep them private and safe. With sign-in from any device on (sentinelkeel.click only), you can sign in to the same account on other devices. Because we never receive your password or keys, we cannot reset your password or send you a reset link: use your recovery password or a backup code.</li><li>The screen hides itself after no more than 5 minutes without activity and asks for your password (or your optional quick-unlock PIN) again.</li><li>You are responsible for everything done with your vault and for anyone you let use your device.</li><li>Tell us promptly at ${p.email} if you believe the Software has a security weakness.</li></ul>
 <h3>3. Your content and responsibilities</h3><p>You keep ownership of Your Content. You confirm that you have the right to use every name, photo, logo and detail you place on a badge, that people pictured have consented, and that your use complies with privacy, employment and identification laws that apply to you.</p>
 <h3>4. Badges are not official identification</h3><p>Badges made with Sentinel Keel are visual credentials for your own organization or event. They are not government-issued identification. Barcodes and watermarks deter casual copying but are not a substitute for an access-control system.</p>
 <h3>5. Acceptable use</h3><p>You must follow the Acceptable Use Policy. We may block exports that appear to break it, as the Software does for badges naming government, military or law-enforcement bodies.</p>
@@ -2271,22 +2383,22 @@ const DOCS={
 <h3>11. Disputes</h3><p>These Terms are governed by the laws of ${p.law}. Courts located there have exclusive jurisdiction, except that consumers keep any right to bring claims in the courts where they live.</p>
 <h3>12. Contact</h3><p>${p.co}, ${p.addr}. Email: ${p.email}. Website: ${SITE}.</p>`},
  privacy:{t:'Privacy Policy',s:'What data exists and who sees it',h:p=>`${hdr()}
-<p>${p.co} built Sentinel Keel so that we never see your badge data. This policy explains what is processed, where, and your rights. It is written to meet the EU and UK GDPR, the California CCPA/CPRA and similar laws.</p>
-<h3>1. Data that stays on your device</h3><p>Names, job titles, ID numbers, dates, photos, logos, activity logs, unlock history and settings are encrypted with AES-256-GCM in your browser and stored only on your device (IndexedDB or local storage). They are not sent to us or to any server operated for us.</p>
-<h3>2. Your role and ours</h3><p>When you make badges for other people (staff, visitors, attendees), you or your organization decide what data is used and why, so you are the data controller for that data. Because we never receive it, we are not its controller or processor. You are responsible for giving badge holders notice, having a lawful basis (for example, consent or legitimate interests), keeping the data accurate and deleting it when no longer needed.</p>
-<h3>3. Data that leaves your device</h3><ul><li><b>Fonts.</b> Typefaces load from Google Fonts. Google receives your IP address and browser details when the page loads, under Google's own privacy policy.</li><li><b>Hosting.</b> The service hosting the app may log technical access data (such as IP address and time) to deliver and secure it.</li><li><b>Files you export.</b> PNG, PDF, CSV and backup files go wherever you save or send them. Backup files stay encrypted.</li></ul>
+<p>${p.co} built Sentinel Keel so that we can never read your badge data. This policy explains what is processed, where, and your rights. It is written to meet the EU and UK GDPR, the California CCPA/CPRA and similar laws.</p>
+<h3>1. Your badge data is always encrypted</h3><p>Names, job titles, ID numbers, dates, photos, logos, activity logs, unlock history and settings are encrypted with AES-256-GCM in your browser and stored on your device (IndexedDB or local storage). The key that unlocks them is protected by your password, which never leaves your device.</p><p><b>Sign in from any device (optional, on by default at sentinelkeel.click).</b> So you can use your account on other devices, we store on our servers: your username or email; a one-way hash of a key derived from your password (not the password itself); your encrypted vault key, locked by your password, recovery password and backup codes; your encrypted badge data; and, for each signed-in device, a session record with its browser and system name and sign-in time. We cannot decrypt your badge data or work out your password. Our servers are run for us by Railway Corp. in the United States. You can turn this off and delete the online copy at any time under Security → Account &amp; sign-in.</p>
+<h3>2. Your role and ours</h3><p>When you make badges for other people (staff, visitors, attendees), you or your organization decide what data is used and why, so you are the data controller for that data. Because we cannot read it (we only hold it encrypted if you use sign-in from any device), we act at most as your processor for encrypted storage. You are responsible for giving badge holders notice, having a lawful basis (for example, consent or legitimate interests), keeping the data accurate and deleting it when no longer needed.</p>
+<h3>3. Data that leaves your device</h3><ul><li><b>Fonts.</b> Typefaces load from Google Fonts. Google receives your IP address and browser details when the page loads, under Google's own privacy policy.</li><li><b>Hosting.</b> GitHub Pages hosts the app, and Railway hosts our account servers. Both may log technical access data (such as IP address and time) to deliver and secure the service.</li><li><b>Account servers.</b> The encrypted data listed in section 1, if you use sign-in from any device. Wrong sign-in attempts are counted to stop password guessing.</li><li><b>Files you export.</b> PNG, PDF, CSV and backup files go wherever you save or send them. Backup files stay encrypted.</li></ul>
 <h3>4. What we do not do</h3><p>No analytics, advertising, tracking pixels, profiling, sale or sharing of personal information. We honor Global Privacy Control signals.</p>
-<h3>5. Security</h3><p>Keys are derived from your password with PBKDF2-SHA-256 (600,000 rounds), the screen hides after at most 5 minutes without activity and clears the key from memory, repeated wrong passwords trigger growing pauses, and sensitive actions can require your PIN again. No system is perfectly secure; choose a strong password and protect your device.</p>
-<h3>6. Retention and deletion</h3><p>Data stays on your device until you delete badges or erase the vault under Security → Erase everything. Clearing your browser's site data also deletes it.</p>
-<h3>7. Your rights</h3><p>Depending on where you live, you may have rights to access, correct, delete, restrict or port personal data, to object to processing, to withdraw consent, and to complain to a supervisory authority. Since your data is on your device, you can exercise most of these yourself in the app. Badge holders should contact the organization that issued their badge. For questions about this policy, contact ${p.email}.</p>
+<h3>5. Security</h3><p>Keys are derived from your password with PBKDF2-SHA-256 (600,000 rounds), the screen hides after at most 5 minutes without activity and clears the key from memory, repeated wrong passwords trigger growing pauses, and sensitive actions can require your password again. Online sign-in is limited to 10 wrong passwords per account every 15 minutes, and changing your password signs out every other device. No system is perfectly secure; choose a strong password and protect your device.</p>
+<h3>6. Retention and deletion</h3><p>Data stays on your device until you delete badges or erase the vault under Security → Erase everything. Clearing your browser's site data also deletes it. The encrypted online copy stays until you choose Security → Turn off and delete the online copy, which deletes it from our servers at once. Sessions expire after 30 days. Server backups made by our host may keep encrypted copies for a short time after deletion.</p>
+<h3>7. Your rights</h3><p>Depending on where you live, you may have rights to access, correct, delete, restrict or port personal data, to object to processing, to withdraw consent, and to complain to a supervisory authority. You can exercise most of these yourself in the app, including deleting the online copy. Badge holders should contact the organization that issued their badge. For questions about this policy, contact ${p.email}.</p>
 <h3>8. Children</h3><p>Sentinel Keel is not intended for children under 16. Organizations making badges for minors (for example, at schools or camps) must obtain parental consent where the law requires it.</p>
 <h3>9. Changes</h3><p>We will post updates here with a new effective date and ask you to review material changes.</p>
 <h3>10. Contact</h3><p>${p.co}, ${p.addr}. Email: ${p.email}. Website: ${SITE}.</p>`},
  cookies:{t:'Cookie & Storage Policy',s:'No cookies; what is kept in your browser',h:p=>`${hdr()}
-<p>Sentinel Keel sets <b>no cookies</b>. It uses your browser's storage (IndexedDB, or local storage as a fallback), which privacy laws such as the EU ePrivacy Directive treat like cookies. This policy lists every item.</p>
+<p>Sentinel Keel sets <b>no cookies</b>. While you are signed in, a session token is kept in the page's memory only and is discarded when you close or reload the page. It uses your browser's storage (IndexedDB, or local storage as a fallback), which privacy laws such as the EU ePrivacy Directive treat like cookies. This policy lists every item.</p>
 <div class="scroll"><table><thead><tr><th>Item</th><th>Category</th><th>Purpose</th><th>Kept</th></tr></thead><tbody>
 <tr><td>vault</td><td>Strictly necessary</td><td>Your encrypted badges, logs and settings</td><td>Until you erase it</td></tr>
-<tr><td>meta</td><td>Strictly necessary</td><td>Your username or email and name, encrypted key wraps, agreement version, wrong-password counter</td><td>Until you erase it</td></tr>
+<tr><td>meta</td><td>Strictly necessary</td><td>Your username or email and name, encrypted key wraps, agreement version, wrong-password counter, sync status</td><td>Until you erase it</td></tr>
 <tr><td>consent</td><td>Strictly necessary</td><td>Remembers your choice on this banner</td><td>Until you change it or erase</td></tr>
 <tr><td>prefs</td><td>Preferences (optional)</td><td>Remembers the last section you opened</td><td>Only if you allow it</td></tr>
 </tbody></table></div>
