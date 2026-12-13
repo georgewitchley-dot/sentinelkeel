@@ -40,6 +40,7 @@ No one with access to the server or database can read badge data or passwords.
 | PUT | /v1/orders/file?id= | Bearer | Body: the print-ready PDF (one page per card side). Returns a Stripe Checkout `url`, or `invoice` |
 | POST | /v1/orders/confirm | Bearer | `{id, retry?}`: check payment after Checkout; `retry` returns a fresh payment link |
 | GET | /v1/orders | Bearer | The customer's orders and their status and tracking |
+| GET | /v1/orders/file?id= | Bearer | Design-only orders: the print-ready PDF, once paid (`delivered`) |
 | POST | /v1/orders/cancel | Bearer | Cancel an order that is not paid yet |
 | GET | /v1/admin/orders?status=&q= | Owner | Orders, counts by status, 30-day revenue |
 | GET | /v1/admin/order?id= | Owner | One order: people, address, previews, history |
@@ -53,6 +54,7 @@ email and the shipping address. Unfinished orders are deleted after 7 days; prin
 90 days after an order ships or is cancelled. Card numbers go to Stripe only.
 
 Order status: `draft` → `pay` (waiting for Stripe) → `new` → `proofed` → `printing` → `shipped` (or `cancelled`).
+Design-only orders (`spec.fulfil = 'digital'`, flat `digital.each` price, no address or shipping) go straight to `delivered` when paid; the customer then downloads the file.
 Without `STRIPE_SECRET_KEY`, uploaded orders go straight to `new` marked `invoice`, and the owner bills the customer.
 
 **Owner routes** are for the Watchkeel Command Center's server (Sentinel Keel tab). They need

@@ -175,12 +175,13 @@ const STRIPE_KEY = process.env.STRIPE_SECRET_KEY || '';
 const APP_URL = process.env.APP_URL || 'https://sentinelkeel.click';
 const STRIPE_API = process.env.STRIPE_API_BASE || 'https://api.stripe.com'; // override only for tests
 const MAX_PDF = 80 * 1024 * 1024;
-const STATUSES = ['draft', 'pay', 'new', 'proofed', 'printing', 'shipped', 'cancelled'];
+const STATUSES = ['draft', 'pay', 'new', 'proofed', 'printing', 'shipped', 'delivered', 'cancelled'];
 const PRICING_DEFAULT = {
   open: true, currency: 'usd', maxCards: 100,
   tiers: [{ min: 1, each: 900 }, { min: 10, each: 700 }, { min: 50, each: 575 }, { min: 100, each: 495 }],
   addons: { back: 100, thick: 100, slot: 40, overlay: 100 },
   shipping: { flat: 700, freeOver: 6000 },
+  digital: { each: 300 }, // design only: print-ready files, no printing or shipping
 };
 let pricingCache = null;
 async function pricing() {
@@ -203,6 +204,7 @@ function cleanPricing(b, cur) {
   }
   if (b.addons !== undefined) { const a = isObj(b.addons) ? b.addons : {}; p.addons = { back: cents(a.back), thick: cents(a.thick), slot: cents(a.slot), overlay: cents(a.overlay) }; }
   if (b.shipping !== undefined) { const h = isObj(b.shipping) ? b.shipping : {}; p.shipping = { flat: cents(h.flat), freeOver: cents(h.freeOver, 10000000) }; }
+  if (b.digital !== undefined) { const g = isObj(b.digital) ? b.digital : {}; p.digital = { each: cents(g.each) }; }
   return p;
 }
 const str = (v, max) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
@@ -213,21 +215,28 @@ function cleanSpec(s, maxCards) {
   if (!people.length) throw bad('no_cards');
   if (people.length > maxCards) throw new HttpError(400, 'too_many', { max: maxCards });
   const c = isObj(s.contact) ? s.contact : {}, h = isObj(s.ship) ? s.ship : {};
+  const digital = s.fulfil === 'digital';
   const out = {
+    fulfil: digital ? 'digital' : 'print',
     kind: str(s.kind, 40), design: str(s.design, 60),
     orient: one(s.orient, ['vertical', 'horizontal'], 'vertical'),
-    sides: s.sides === 2 ? 2 : 1, thick: s.thick === 40 ? 40 : 30,
-    slot: one(s.slot, ['none', 'short', 'long'], 'none'), overlay: one(s.overlay, ['none', 'clear', 'holo'], 'none'),
+    sides: s.sides === 2 ? 2 : 1, thick: !digital && s.thick === 40 ? 40 : 30,
+    slot: digital ? 'none' : one(s.slot, ['none', 'short', 'long'], 'none'), overlay: digital ? 'none' : one(s.overlay, ['none', 'clear', 'holo'], 'none'),
     contact: { name: str(c.name, 80), email: str(c.email, 120).toLowerCase(), phone: str(c.phone, 30) },
     ship: { name: str(h.name, 80), company: str(h.company, 80), line1: str(h.line1, 120), line2: str(h.line2, 120), city: str(h.city, 60), state: str(h.state, 30), zip: str(h.zip, 12), country: 'US' },
     notes: str(s.notes, 500), people,
   };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(out.contact.email)) throw bad('email');
+  if (digital) { out.ship = {}; return out; }
   if (!out.ship.name || !out.ship.line1 || !out.ship.city || !/^[A-Za-z]{2}$/.test(out.ship.state) || !/^\d{5}(-\d{4})?$/.test(out.ship.zip)) throw bad('address');
   out.ship.state = out.ship.state.toUpperCase();
   return out;
 }
 function quote(spec, n, P) {
+  if (spec.fulfil === 'digital') {
+    const each = (P.digital || PRICING_DEFAULT.digital).each;
+    return { currency: P.currency, lines: [{ label: 'Card design files (print-ready)', each, qty: n }], subtotal: each * n, shipping: 0, total: each * n, tier: 1 };
+  }
   const tier = [...P.tiers].reverse().find(t => n >= t.min) || P.tiers[0];
   const a = P.addons, lines = [{ label: 'Printed cards', each: tier.each, qty: n }];
   if (spec.sides === 2) lines.push({ label: 'Printed back', each: a.back, qty: n });
@@ -267,15 +276,17 @@ async function refreshPaid(o) {
   if (o.status !== 'pay' || !o.stripe_session || !STRIPE_KEY) return o;
   const cs = await stripe('GET', '/checkout/sessions/' + encodeURIComponent(o.stripe_session));
   if (cs.payment_status === 'paid' && cs.amount_total === o.price.total && cs.client_reference_id === o.id) {
-    const r = await pool.query(`update orders set status = 'new', paid_at = now(), updated_at = now(),
+    const st = o.spec.fulfil === 'digital' ? 'delivered' : 'new';
+    const r = await pool.query(`update orders set status = $3, paid_at = now(), updated_at = now(),
         history = history || $2::jsonb where id = $1 and status = 'pay' returning *`,
-      [o.id, JSON.stringify([{ at: new Date().toISOString(), status: 'new', by: 'payment' }])]);
+      [o.id, JSON.stringify([{ at: new Date().toISOString(), status: st, by: 'payment' }]), st]);
     return r.rows[0] || o;
   }
   return o;
 }
 const pubOrder = o => ({ id: o.id, status: o.status, cards: o.cards, price: o.price, pay: o.pay, paid_at: o.paid_at, tracking: o.tracking, carrier: o.carrier,
-  created_at: o.created_at, updated_at: o.updated_at, design: o.spec.design, kind: o.spec.kind, sides: o.spec.sides, ship: o.spec.ship });
+  created_at: o.created_at, updated_at: o.updated_at, design: o.spec.design, kind: o.spec.kind, sides: o.spec.sides, ship: o.spec.ship,
+  fulfil: o.spec.fulfil || 'print', files: o.status === 'delivered' && !!(o.file_pages) });
 function countPages(buf) { const m = buf.toString('latin1').match(/\/Type\s*\/Page(?![s\w])/g); return m ? m.length : 0; }
 function readRaw(req, max) {
   return new Promise((resolve, reject) => {
@@ -530,8 +541,19 @@ const routes = {
   },
 
   'GET /v1/orders': async ({ user }) => {
-    const r = await pool.query(`select * from orders where account_id = $1 and status <> 'draft' order by created_at desc limit 100`, [user.id]);
+    const r = await pool.query(`select id, status, cards, price, pay, paid_at, tracking, carrier, created_at, updated_at, spec, file_pages
+      from orders where account_id = $1 and status <> 'draft' order by created_at desc limit 100`, [user.id]);
     return { orders: r.rows.map(pubOrder) };
+  },
+
+  // Design-only orders: the customer downloads the print-ready PDF once it is paid.
+  'GET /v1/orders/file': async ({ user, query }) => {
+    const r = await pool.query(`select file, status, spec->>'fulfil' as fulfil from orders where id = $1 and account_id = $2`, [String(query.get('id') || ''), user.id]);
+    const o = r.rows[0];
+    if (!o) throw new HttpError(404, 'no_order');
+    if (o.fulfil !== 'digital' || o.status !== 'delivered') throw new HttpError(409, 'not_ready');
+    if (!o.file) throw new HttpError(404, 'no_file');
+    return { pdf: o.file };
   },
 
   'POST /v1/orders/cancel': async ({ user, body }) => {
@@ -624,7 +646,7 @@ const routes = {
       for (const o of waiting) await refreshPaid(o).catch(() => {});
     }
     const r = await pool.query(`select id, account_id, status, cards, price, pay, paid_at, tracking, carrier, created_at, updated_at,
-        spec->'contact' as contact, spec->'ship' as ship, spec->>'design' as design, spec->>'kind' as kind, spec->'sides' as sides,
+        spec->'contact' as contact, spec->'ship' as ship, spec->>'design' as design, spec->>'kind' as kind, spec->'sides' as sides, coalesce(spec->>'fulfil', 'print') as fulfil,
         file is not null as has_file
       from orders
       where status <> 'draft' and ($1 = '' or status = $1)
@@ -657,7 +679,9 @@ const routes = {
     if (!o) throw new HttpError(404, 'no_order');
     const sets = [], vals = [o.id], ev = { at: new Date().toISOString(), by: 'owner' };
     if (body.status !== undefined) {
-      if (!['new', 'proofed', 'printing', 'shipped', 'cancelled'].includes(body.status)) throw bad('status');
+      if (!['new', 'proofed', 'printing', 'shipped', 'delivered', 'cancelled'].includes(body.status)) throw bad('status');
+      const digital = o.spec.fulfil === 'digital';
+      if (digital ? ['proofed', 'printing', 'shipped'].includes(body.status) : body.status === 'delivered') throw bad('status');
       if (o.status === 'draft' || o.status === 'pay') { if (body.status !== 'cancelled' && !body.markPaid) throw new HttpError(409, 'unpaid'); }
       vals.push(body.status); sets.push(`status = $${vals.length}`); ev.status = body.status;
       if (body.markPaid && o.status === 'pay') { sets.push('paid_at = now()'); ev.paid = 'marked by owner'; }
@@ -729,7 +753,7 @@ setInterval(() => {
   pool.query('delete from sessions where expires_at < now()').catch(() => {});
   // Unfinished orders go after 7 days; print files 90 days after an order ships or is cancelled.
   pool.query(`delete from orders where status in ('draft','pay') and updated_at < now() - interval '7 days'`).catch(() => {});
-  pool.query(`update orders set file = null where file is not null and status in ('shipped','cancelled') and updated_at < now() - interval '90 days'`).catch(() => {});
+  pool.query(`update orders set file = null where file is not null and status in ('shipped','delivered','cancelled') and updated_at < now() - interval '90 days'`).catch(() => {});
 }, 3600e3).unref();
 
 migrate().then(() => server.listen(PORT, () => console.log(`Sentinel Keel API on :${PORT}`)))

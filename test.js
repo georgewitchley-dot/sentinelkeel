@@ -108,6 +108,17 @@ const wrap = () => ({ s: 'AAAA', i: 'BBBB', c: 'CCCC', n: 600000 });
     r = await own('PUT', '/v1/admin/pricing', { tiers: [{ min: 1, each: 900 }, { min: 10, each: 700 }, { min: 50, each: 575 }, { min: 100, each: 495 }], open: true });
     r = await call('POST', '/v1/orders', { spec: { ...spec, sides: 1, people: [{ name: 'Solo' }] } }, to); assert.equal(r.j.price.total, 900 + 40 + 700, 'one card + slot + shipping');
     r = await call('POST', '/v1/orders/cancel', { id: r.j.id }, to); assert.equal(r.s, 200, 'unfinished order cancelled');
+    // design only: no address, flat price per card, files after payment
+    const dspec = { fulfil: 'digital', sides: 2, thick: 40, slot: 'short', contact: { email: 'd@example.com' }, people: [{ name: 'A' }, { name: 'B' }, { name: 'C' }] };
+    r = await call('POST', '/v1/orders', { spec: dspec }, to); assert.equal(r.s, 201, 'digital needs no address');
+    assert.equal(r.j.price.total, 900, '3 designs at $3, no add-ons or shipping'); const dord = r.j.id;
+    r = await put(dord, fakePdf(6)); assert.equal(r.j.status, 'new');
+    let g = await fetch(API + '/v1/orders/file?id=' + dord, { headers: { Authorization: 'Bearer ' + to } }); assert.equal(g.status, 409, 'files wait for payment');
+    r = await own('POST', '/v1/admin/order', { id: dord, status: 'shipped' }); assert.equal(r.s, 400, 'design-only orders are not shipped');
+    r = await own('POST', '/v1/admin/order', { id: dord, status: 'delivered' }); assert.equal(r.s, 200);
+    g = await fetch(API + '/v1/orders/file?id=' + dord, { headers: { Authorization: 'Bearer ' + to } }); assert.equal(g.headers.get('content-type'), 'application/pdf');
+    r = await call('GET', '/v1/orders', null, to); const dd = r.j.orders.find(o => o.id === dord); assert.ok(dd.files && dd.fulfil === 'digital');
+    r = await own('POST', '/v1/admin/order', { id: ord, status: 'delivered' }); assert.equal(r.s, 400, 'printed orders are not "delivered"');
     console.log('order routes passed');
     console.log('owner routes passed');
   } else console.log('(owner routes skipped: set ADMIN_TOKEN)');
