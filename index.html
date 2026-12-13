@@ -557,7 +557,7 @@ footer button:hover{color:var(--g);box-shadow:none}
      <button id="exPdf">Print sheet (PDF)</button>
      <button id="exCard">Card printer (PDF)</button>
     </div>
-    <p class="small mut" id="freeNote" style="text-align:center;margin:4px 0 0">Free exports carry a SAMPLE watermark (5 a day). For clean, print-ready files, <a href="#" id="buyClean">buy them in Order cards</a>.</p>
+    <p class="small mut" id="freeNote" style="text-align:center;margin:4px 0 0"></p>
     <p class="small mut" id="specLine"></p>
     <div id="todo" class="todo" aria-live="polite"></div>
     </div>
@@ -802,6 +802,7 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
      <div class="stat"><span>Backup codes left</span><span id="codesLeft"></span></div>
      <div class="row"><button id="chPin">Change password</button><button id="chId">Change username or email</button><button id="chName">Change name</button></div>
      <div class="row"><button id="qPin">Set quick-unlock PIN</button><button id="newCodes">Make new backup codes</button><button id="newRec">New recovery password</button></div>
+     <div class="stat cloudOnly" id="newsRow" hidden><span>Product news by email</span><span><label class="ck" style="margin:0"><input type="checkbox" id="s-news"> Email me news and offers</label></span></div>
      <div class="row cloudOnly"><button id="cloudBtn">Turn on sign-in from any device</button><button id="outAll">Sign out other devices</button></div>
      <div class="row"><button id="signOut2">Sign out</button><button id="forget" class="cloudOnly">Sign out and remove from this browser</button></div>
     </div>
@@ -1157,7 +1158,7 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 </tbody>
 </table></div>
 <p>Dates use the YYYY-MM-DD format, for example 2027-12-31. Extra columns are ignored. Rename any column to one of these names before you import.</p></section>
-<section class="msec" id="m13"><h3>13. Exporting and printing</h3><p><strong>Free exports are samples.</strong> Everything you export yourself carries a large red <strong>SAMPLE</strong> watermark, so you can proof a design, share it for approval or test your printer. You get <strong>5 free sample exports a day</strong>; each PNG, print sheet, card-printer PDF or certificate counts as one, and the count resets at midnight. To get clean, watermark-free files, buy them in <strong>Order cards</strong> (design only, or printed cards): use the <strong>buy them in Order cards</strong> link under the export buttons, or <strong>Buy clean files</strong> when the day's limit is reached. Present mode still shows the badge without the watermark on your screen. Removing or covering the watermark is not allowed (see Terms 6b).</p>
+<section class="msec" id="m13"><h3>13. Exporting and printing</h3><p><strong>Free exports are samples.</strong> Everything you export yourself carries a large red <strong>SAMPLE</strong> watermark, so you can proof a design, share it for approval or test your printer. You get <strong>5 free sample exports a day</strong> (the note under the export buttons always shows the current number); each PNG, print sheet, card-printer PDF or certificate counts as one, and the count resets at midnight. To get clean, watermark-free files, buy them in <strong>Order cards</strong> (design only, or printed cards): use the <strong>buy them in Order cards</strong> link under the export buttons, or <strong>Buy clean files</strong> when the day's limit is reached. Present mode shows the watermark too. If your business has a clean-exports plan with us, your exports and Present mode carry no watermark and no limit while you are signed in to your online account. Removing or covering the watermark is not allowed (see Terms 6b).</p>
 <div class="scroll"><table class="stack">
 <thead>
 <tr>
@@ -1271,6 +1272,7 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 <li><strong>Owner rules:</strong> ask for the password before exporting or printing; ask for the password before deleting; stamp a watermark (such as SPECIMEN) on every export; block exports when a guard licence has expired. Changing any owner rule asks for your password.</li>
 <li><strong>Account and sign-in:</strong> see your name, username or email, when your password last changed and whether a quick-unlock PIN is on. Change your password, username or email, or name; set or remove the quick-unlock PIN; make new backup codes; make a new recovery password; sign out. Each change asks for your password first.</li>
 <li><strong>Sign in from any device:</strong> shows whether it is on and when it last synced. Turn it on, or turn it off and delete the online copy; sign out every other device (for example, after losing a phone); sign out and remove the account from this browser. Changing your password signs out every other device.</li>
+<li><strong>Product news by email:</strong> shown when you sign in with an email address and sign-in from any device is on. Tick “Email me news and offers” to get product news; untick it to stop. Service emails (agreement changes, security notices) are sent either way.</li>
 <li><strong>Encrypted backup:</strong> download a backup file that stays encrypted, and restore it on any device and sign in with the username and password, recovery password or a backup code current when it was made.</li>
 <li><strong>Erase everything on this device:</strong> removes the vault for good after you type a confirmation.</li>
 <li><strong>Sign-in history and activity log:</strong> every unlock, export, renewal and security change, with the time.</li>
@@ -1478,7 +1480,7 @@ const plusYear=()=>{const d=new Date();return `${d.getFullYear()+1}-${pad(d.getM
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fmtD=s=>{if(!s)return '';const [y,m,d]=s.split('-');return `${+d} ${MON[m-1]} ${y}`};
 const when=t=>new Date(t).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
-const LEGAL_V='1.3', EFFECTIVE='13 December 2026', CONSENT_V='1.0';
+const LEGAL_V='1.4', EFFECTIVE='13 December 2026', CONSENT_V='1.0';
 const ITER={pin:600000,rec:200000,code:150000};
 const AAD=te.encode('badgewright/vault/v1');
 const MAX_LOCK=5;
@@ -1574,7 +1576,8 @@ const saveMeta=()=>S.set('meta',meta);
 const API=(()=>{if(/(^|\.)sentinelkeel\.click$/.test(location.hostname))return 'https://api.sentinelkeel.click';try{return localStorage.getItem('sk:api')||''}catch(e){return ''}})();
 
 /* ---------- owner notice (set in the Command Center) ---------- */
-async function loadNotice(){if(!API)return;try{const r=await fetch(API+'/v1/notice').then(x=>x.json());const n=r.notice,b=document.getElementById('skNotice');if(!b)return;
+let CTRL={freeExports:5,presentWm:true},ME=null;
+async function loadNotice(){if(!API)return;try{const r=await fetch(API+'/v1/notice').then(x=>x.json());if(Number.isInteger(r.freeExports))CTRL.freeExports=r.freeExports;if(typeof r.presentWm==='boolean')CTRL.presentWm=r.presentWm;if(typeof freeNoteFill==='function')freeNoteFill();const n=r.notice,b=document.getElementById('skNotice');if(!b)return;
  if(!n||!n.text){b.hidden=true;return}const k='sk:notice:'+n.text;let seen=false;try{seen=sessionStorage.getItem(k)==='x'}catch(e){}
  document.getElementById('skNoticeT').textContent=n.text;b.className=n.level==='warn'?'warn':'';b.hidden=seen;
  document.getElementById('skNoticeX').onclick=()=>{b.hidden=true;try{sessionStorage.setItem(k,'x')}catch(e){}}}catch(e){}}
@@ -1721,7 +1724,7 @@ function drawWM(ctx,W,H,o,text,f,color){
  else if(im){const w=o.size*3,h=w*im.height/im.width;let r=0;for(let y=-D/2;y<D/2;y+=h*1.7,r++)for(let x=-D/2-(r%2)*w*.85;x<D/2;x+=w*1.7)ctx.drawImage(im,x,y,w,h)}
  else{ctx.textAlign='left';ctx.font=F(800,o.size,f);const tw=ctx.measureText(text).width+o.size*1.6;let r=0;for(let y=-D/2;y<D/2;y+=o.size*2.4,r++)for(let x=-D/2-(r%2)*tw/2;x<D/2;x+=tw)ctx.fillText(text,x,y)}
  ctx.restore()}
-const FREE_X=5,SAMPLE_TXT='SAMPLE · sentinelkeel.click';
+const SAMPLE_TXT='SAMPLE · sentinelkeel.click';
 function sampleMark(ctx,W,H,k){k=k||1;drawWM(ctx,W,H,{opacity:.2,angle:-30,mode:'tile',size:30*k,img:null},SAMPLE_TXT,'Inter','#c62828');
  ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-.55);ctx.globalAlpha=.32;ctx.fillStyle='#c62828';ctx.textAlign='center';ctx.textBaseline='middle';fit(ctx,'SAMPLE',Math.hypot(W,H)*.62,260*k,800,'Inter');ctx.fillText('SAMPLE',0,0);ctx.restore()}
 function micro(ctx,t,y,W,color){ctx.save();ctx.font='600 9px Inter, sans-serif';ctx.fillStyle=color;ctx.globalAlpha=.75;ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText((t+' • ').repeat(Math.ceil(W/Math.max(20,ctx.measureText(t+' • ').width))+1),0,y);ctx.restore()}
@@ -1882,7 +1885,7 @@ async function certificate(b){
  x.fillStyle='#555555';x.font=F(500,11,'Inter');x.fillText('Date',220,496);x.fillText('Supervisor',572,496);
  medal(x,b,396,452,44,{ribbon:true,photo:false});
  x.fillStyle='#777777';x.font=F(500,9,'Inter');x.fillText([b.org,b.idno&&'Certificate no. '+b.idno].filter(Boolean).join(' · '),396,556);
- const st=stamp();x.setTransform(1,0,0,1,0,0);if(st)drawWM(x,3300,2550,{opacity:.16,angle:-30,mode:'tile',size:120,img:null},st,'Inter','#c62828');sampleMark(x,3300,2550,4);freeCount();
+ const st=stamp();x.setTransform(1,0,0,1,0,0);if(st)drawWM(x,3300,2550,{opacity:.16,angle:-30,mode:'tile',size:120,img:null},st,'Inter','#c62828');if(!isPro())sampleMark(x,3300,2550,4);freeCount();
  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));const p=pdf([{jpg:new Uint8Array(await blob.arrayBuffer()),w:3300,h:2550,pw:792,ph:612}]);
  log('Certificate exported',`${b.name||'Unnamed'} · ${b.achLabel||'Award'}`);save();await saveFile(`certificate-${slug(b.name)}.pdf`,p,'file')}
 /* ---------- officer credential ---------- */
@@ -2021,32 +2024,44 @@ async function canExport(list){
  if(bad.length){const v=await modal('Photo problems',`<p>${bad.length===1?`The photo of <b>${esc(bad[0].name||'an unnamed holder')}</b> fails`:`${bad.length} photos fail`} the photo checks (for example, too dark or blurry). Badges may be hard to verify.</p>`,[{v:'',t:'Fix first'},{v:'go',t:'Export anyway'}]);if(v!=='go')return false}
  if(state.settings.policy.pinExport&&!(await reauth('Enter your password to export.')))return false;return true}
 const stamp=()=>state.settings.policy.forceWm?state.settings.policy.forceText||'SPECIMEN':'';
+const meOk=()=>!!(ME&&sess&&ME.id===meta?.acct?.id);
+const isPro=()=>meOk()&&!!ME.pro;
+async function loadMe(){if(!sess||!API)return ME;try{ME=await api('GET','/v1/me');ME.at=Date.now()}catch(e){}freeNoteFill();newsFill();return ME}
+setInterval(()=>{if(sess&&(!meOk()||Date.now()-ME.at>300000))loadMe()},20000);
+function newsFill(){const r=document.getElementById('newsRow');if(!r)return;r.hidden=!(meOk()&&ME.email);if(!r.hidden)document.getElementById('s-news').checked=!!ME.news}
+document.addEventListener('change',async e=>{if(e.target.id!=='s-news')return;const on=e.target.checked;try{await api('PUT','/v1/me',{news:on});ME.news=on;toast(on?'You will get product news by email. Turn it off here any time.':'No more product news emails.')}catch(x){e.target.checked=!on;toast('Could not save. Try again.')}});
+function freeNoteFill(){const n=document.getElementById('freeNote');if(!n)return;
+ if(isPro()){n.innerHTML='<b>Clean exports</b> are on for your account: no SAMPLE watermark and no daily limit.';return}
+ n.innerHTML=CTRL.freeExports?`Free exports carry a SAMPLE watermark (${CTRL.freeExports} a day). For clean, print-ready files, <a href="#" id="buyClean">buy them in Order cards</a>.`:'Free exports are turned off right now. For print-ready files, <a href="#" id="buyClean">buy them in Order cards</a>.';
+ document.getElementById('buyClean').onclick=buyCleanClick}
 const cardLike=b=>b&&!b.sample&&['portrait','landscape','credential'].includes(b.layout);
+function freeLimit(){return CTRL.freeExports}
 function freeUsed(){const t=today();let ls=0;try{const x=JSON.parse(localStorage.getItem('sk:fx')||'{}');if(x.d===t)ls=+x.n||0}catch(e){}const u=state.usage&&state.usage.d===t?+state.usage.n||0:0;return Math.max(ls,u)}
-function freeCount(){const t=today(),n=freeUsed()+1;state.usage={d:t,n};try{localStorage.setItem('sk:fx',JSON.stringify({d:t,n}))}catch(e){}
- const left=Math.max(0,FREE_X-n);toast(`Free sample export: SAMPLE watermark added. ${left} left today. Clean files: Order cards.`)}
+function freeCount(){if(isPro())return;const t=today(),n=freeUsed()+1;state.usage={d:t,n};try{localStorage.setItem('sk:fx',JSON.stringify({d:t,n}))}catch(e){}
+ if(isPro())return;const left=Math.max(0,freeLimit()-n);toast(`Free sample export: SAMPLE watermark added. ${left} left today. Clean files: Order cards.`)}
 function buyFiles(list){const d=od();const ids=list.filter(cardLike).map(b=>b.id);if(!ids.length){showTab('order');return}
  if(d.ids.length&&!d.ids.every(i=>ids.includes(i))&&!confirm('Replace the people in your current card order with this design?'))return;
  d.ids=ids;d.fulfil='digital';d.step=3;save();showTab('order');if(typeof renderOrder==='function')renderOrder();toast('Added to your order. Review and pay to get clean, print-ready files.')}
-async function freeGate(list){const used=freeUsed(),cards=list.filter(cardLike);
- if(used<FREE_X)return true;
+async function freeGate(list){if(sess&&!meOk())await loadMe();if(isPro())return true;const used=freeUsed(),cards=list.filter(cardLike),X=freeLimit();
+ if(used<X)return true;
  const btns=[{v:'',t:'Not now'}];if(cards.length)btns.push({v:'buy',t:'Buy clean files',p:1});
- const v=await modal('Daily free exports used',`<p>You have used your ${FREE_X} free sample exports for today. Free exports always carry a <b>SAMPLE</b> watermark and are for proofing only.</p><p>${cards.length?`Buy clean, print-ready files of ${cards.length===1?'this design':`these ${cards.length} designs`} (design only, no printing) or order printed PVC cards in <b>Order cards</b>.`:'Event and award badges cannot be ordered yet.'} Free exports reset at midnight.</p>`,btns);
+ const v=await modal(X?'Daily free exports used':'Free exports are off',`<p>${X?`You have used your ${X} free sample exports for today.`:'Free sample exports are turned off right now.'} Free exports always carry a <b>SAMPLE</b> watermark and are for proofing only.</p><p>${cards.length?`Buy clean, print-ready files of ${cards.length===1?'this design':`these ${cards.length} designs`} (design only, no printing) or order printed PVC cards in <b>Order cards</b>.`:'Event and award badges cannot be ordered yet.'} ${X?'Free exports reset at midnight.':''}</p>`,btns);
  if(v==='buy')buyFiles(cards);return false}
 const slug=s=>(s||'badge').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'badge';
-async function exportPng(sd){if(!cur||!(await canExport([cur]))||!(await freeGate([cur])))return;await ready(cur);const c=canvasFor(cur,sd,{stamp:stamp(),sample:true});freeCount();const blob=await new Promise(r=>c.toBlob(r,'image/png'));log('Badge exported',`${cur.name||'Unnamed'} · ${sd} · PNG`);save();await saveFile(`${slug(cur.name)}-${sd}.png`,blob,'image')}
+async function exportPng(sd){if(!cur||!(await canExport([cur]))||!(await freeGate([cur])))return;await ready(cur);const c=canvasFor(cur,sd,{stamp:stamp(),sample:!isPro()});freeCount();const blob=await new Promise(r=>c.toBlob(r,'image/png'));log('Badge exported',`${cur.name||'Unnamed'} · ${sd} · PNG`);save();await saveFile(`${slug(cur.name)}-${sd}.png`,blob,'image')}
 $('#exFront').onclick=()=>exportPng('front');$('#exBack').onclick=()=>exportPng('back');
 $('#exPdf').onclick=()=>cur&&printSheet([cur]);
 $('#exCard').onclick=()=>cur&&cardPDF([cur]);
 $('#exCert').onclick=()=>certificate(cur);
-$('#buyClean').onclick=e=>{e.preventDefault();if(cur&&cardLike(cur)&&!cur.sample)buyFiles([cur]);else{showTab('order');toast(cur&&!cardLike(cur)?'Event and award badges cannot be ordered yet.':'Start your order here.')}};
+function buyCleanClick(e){e.preventDefault();if(cur&&cardLike(cur)&&!cur.sample)buyFiles([cur]);else{showTab('order');toast(cur&&!cardLike(cur)?'Event and award badges cannot be ordered yet.':'Start your order here.')}}
+freeNoteFill();
 function todo(){const b=cur,c=b.layout==='credential',need=[['f-name','name',b.name],['f-org','organization',b.org],['f-photo','photo',b.photo],['f-logo','logo',b.logo],['f-idno','ID number',b.idno],['f-expires','expiry date',b.expires]];
  if(c)need.push(['f-badgeNo','badge number',b.badgeNo],['f-lic','guard licence',b.lic],['f-licExp','licence expiry',b.licExp],['f-phone','verification phone',b.phone]);
  if(b.layout==='award')need.splice(4,2,['f-achLabel','award',b.achLabel],['f-signer','signed by',b.signer]);
  const m=need.filter(x=>!x[2]);$('#todo').innerHTML=m.length?`<span>To finish:</span>${m.map(x=>`<button type="button" data-goto="${x[0]}">${esc(x[1])}</button>`).join('')}`:'<span class="done">✓ Ready to print</span>'}
 $('#todo').addEventListener('click',e=>{const id=e.target.closest('[data-goto]')?.dataset.goto;if(!id)return;const el=document.getElementById(id);const d=el.closest('details');if(d)d.open=true;el.scrollIntoView({block:'center',behavior:'smooth'});el.focus({preventScroll:true})});
 let presSide='front',presT=0;
-function presDraw(){if(!cur)return;const c=$('#presCv'),cv=canvasFor(cur,presSide,{stamp:stamp()});c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);c.setAttribute('aria-label',`${presSide==='front'?'Front':'Back'} of the badge for ${cur.name||'unnamed holder'}. Tap to flip.`);$('#presFlip').textContent=presSide==='front'?'Show back':'Show front';$('#presFlip').disabled=!cur.back.on}
+function presDraw(){if(!cur)return;const c=$('#presCv'),cv=canvasFor(cur,presSide,{stamp:stamp(),sample:CTRL.presentWm&&!isPro()});c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);c.setAttribute('aria-label',`${presSide==='front'?'Front':'Back'} of the badge for ${cur.name||'unnamed holder'}. Tap to flip.`);$('#presFlip').textContent=presSide==='front'?'Show back':'Show front';$('#presFlip').disabled=!cur.back.on}
 function presTick(){if(!cur)return presClose();const bad=cur.expires&&cur.expires<today()?'EXPIRED':cur.licExp&&cur.licExp<today()?'LICENCE EXPIRED':'';const d=new Date(),bar=$('#presBar');bar.classList.toggle('bad',!!bad);bar.innerHTML=`<i></i><span>${bad||'LIVE · VALID'} · ${esc(d.toLocaleTimeString())} · ${esc(d.toLocaleDateString(undefined,{month:'short',day:'numeric'}).toUpperCase())}</span>`}
 async function present(){if(!cur)return;const r=restricted(cur);if(r){toast(`Blocked: "${r}" is not allowed on badges.`);return}await ready(cur);presSide='front';presDraw();presTick();$('#pres').hidden=false;clearInterval(presT);presT=setInterval(presTick,1000);$('#presClose').focus();log('Badge presented on screen',cur.name||'Unnamed');save()}
 function presClose(){$('#pres').hidden=true;clearInterval(presT);const c=$('#presCv');c.getContext('2d').clearRect(0,0,c.width,c.height)}
@@ -2071,8 +2086,8 @@ async function cardPDF(list,checked){
  if(!list.length)return toast('Pick at least one badge');if(!checked&&!(await canExport(list)))return;if(!(await freeGate(list)))return;
  const pr=state.settings.printer,stp=stamp(),pages=[];toast('Building card PDF…');
  const page=async c=>{const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));pages.push({jpg:new Uint8Array(await blob.arrayBuffer()),w:c.width,h:c.height,pw:c.width/300*72,ph:c.height/300*72})};
- for(const b of list){await ready(b);let f=canvasFor(b,'front',{stamp:stp,print:true,sample:true});if(pr.bleed)f=withBleed(f,pr.bleed);await page(f);
-  if(pr.duplex){let k;if(b.back.on){k=canvasFor(b,'back',{stamp:stp,print:true,sample:true});if(pr.rot)k=rot180(k)}else{k=document.createElement('canvas');k.width=f.width-2*pr.bleed;k.height=f.height-2*pr.bleed;const x=k.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,k.width,k.height)}if(pr.bleed)k=withBleed(k,pr.bleed);await page(k)}}
+ for(const b of list){await ready(b);let f=canvasFor(b,'front',{stamp:stp,print:true,sample:!isPro()});if(pr.bleed)f=withBleed(f,pr.bleed);await page(f);
+  if(pr.duplex){let k;if(b.back.on){k=canvasFor(b,'back',{stamp:stp,print:true,sample:!isPro()});if(pr.rot)k=rot180(k)}else{k=document.createElement('canvas');k.width=f.width-2*pr.bleed;k.height=f.height-2*pr.bleed;const x=k.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,k.width,k.height)}if(pr.bleed)k=withBleed(k,pr.bleed);await page(k)}}
  log('Card printer PDF exported',`${list.length} card(s) · ${PRINTERS[pr.model].n}${pr.duplex?' · duplex':''}${pr.bleed?' · bleed':''}`);save();
  freeCount();await saveFile(`cards-${today()}.pdf`,pdf(pages),'file')}
 async function printSheet(list){
@@ -2085,7 +2100,7 @@ async function printSheet(list){
  const groups={};list.forEach(b=>(groups[b.layout]=groups[b.layout]||[]).push(b));
  for(const [lay,arr] of Object.entries(groups)){const [w,h]=SZ[lay];const cols=Math.floor((PW-2*M)/w),rows=Math.floor((PH-2*M)/h),per=cols*rows;const ox=Math.round((PW-cols*w)/2),oy=Math.round((PH-rows*h)/2);
   for(let i=0;i<arr.length;i+=per){const chunk=arr.slice(i,i+per);for(const sd of withBacks?['front','back']:['front']){const c=document.createElement('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);
-   chunk.forEach((b,j)=>{const col=j%cols,row=Math.floor(j/cols);const cc=sd==='back'?cols-1-col:col;if(sd==='back'&&!b.back.on)return;x.drawImage(canvasFor(b,sd,{stamp:stp,sample:true}),ox+cc*w,oy+row*h)});
+   chunk.forEach((b,j)=>{const col=j%cols,row=Math.floor(j/cols);const cc=sd==='back'?cols-1-col:col;if(sd==='back'&&!b.back.on)return;x.drawImage(canvasFor(b,sd,{stamp:stp,sample:!isPro()}),ox+cc*w,oy+row*h)});
    x.strokeStyle='#9aa3ad';x.lineWidth=2;for(let cI=0;cI<=cols;cI++){const X=ox+cI*w;x.beginPath();x.moveTo(X,oy-50);x.lineTo(X,oy-8);x.moveTo(X,oy+rows*h+8);x.lineTo(X,oy+rows*h+50);x.stroke()}for(let r=0;r<=rows;r++){const Y=oy+r*h;x.beginPath();x.moveTo(ox-50,Y);x.lineTo(ox-8,Y);x.moveTo(ox+cols*w+8,Y);x.lineTo(ox+cols*w+50,Y);x.stroke()}
    x.fillStyle='#6b7480';x.font='600 26px Inter, sans-serif';x.fillText(`Sentinel Keel · ${SPEC[lay]} · ${sd} · print at 100%`,M,PH-30);
    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.93));pages.push({jpg:new Uint8Array(await blob.arrayBuffer()),w:PW,h:PH,pw:612,ph:792})}}}
@@ -2717,7 +2732,7 @@ function showTab(t){if(!state)return;$$('nav [data-tab]').forEach(b=>b.setAttrib
 $('nav').addEventListener('click',e=>{const t=e.target.dataset.tab;if(t)showTab(t)});
 
 /* ---------- security tab ---------- */
-function fillSettings(){const s=state.settings;$('#timer').hidden=!s.lockMins;$('#s-lock').value=String(s.lockMins);$('#s-blur').checked=s.hideOnBlur;$('#s-wm').checked=s.screenWm.on;$('#s-wmtext').value=s.screenWm.text;$('#s-op').value=s.screenWm.opacity;$('#s-name').value=s.operator;
+function fillSettings(){newsFill();const s=state.settings;$('#timer').hidden=!s.lockMins;$('#s-lock').value=String(s.lockMins);$('#s-blur').checked=s.hideOnBlur;$('#s-wm').checked=s.screenWm.on;$('#s-wmtext').value=s.screenWm.text;$('#s-op').value=s.screenWm.opacity;$('#s-name').value=s.operator;
  $('#p-export').checked=s.policy.pinExport;$('#p-delete').checked=s.policy.pinDelete;$('#p-force').checked=s.policy.forceWm;$('#p-lic').checked=s.policy.blockLic;fillPrinter();$('#p-forcetext').value=s.policy.forceText;$('#secFig').textContent=`Hides after ${s.lockMins} min`}
 async function renderSec(){fillSettings();
  $('#secStore').textContent={idb:'This browser (IndexedDB)',ls:'This browser (local storage)',mem:'Memory only: lost on reload'}[S.mode];
@@ -2813,7 +2828,7 @@ const DOCS={
 <h3>5. Acceptable use</h3><p>You must follow the Acceptable Use Policy. We may block exports that appear to break it, as the Software does for badges naming government, military or law-enforcement bodies.</p>
 <h3>6. Fees</h3><p>If you bought a paid licence, the price, billing period and refund rules shown at purchase apply. Unless the law requires otherwise, fees are non-refundable once the licence key is delivered.</p>
 <h3>6a. Printed card orders</h3><p>You can order printed PVC cards, or design-only print-ready files, from the Order cards section. Design-only orders are delivered as a download as soon as they are paid; because the files are delivered at once, they are not refundable unless they do not match the cards you approved. The price shown before you pay, including shipping, is the price you pay; any sales tax shown at checkout is added. Cards are printed to order from the files you approve in the review step, so check every card: names, spelling, photos and dates. We ship to addresses in the United States. If a card arrives damaged or does not match the approved file because of our mistake, tell us within 30 days and we will reprint it at no cost. Because cards are made to order, we cannot refund orders for mistakes in the details you approved, or for change of mind once printing has started. You may cancel an order before it is paid, or ask us to cancel it before printing starts for a full refund. We may refuse or cancel an order that breaks the Acceptable Use Policy, with a full refund. Delivery dates are estimates.</p>
-<h3>6b. Free sample exports, limits and purchased files</h3><ul><li><b>Free exports are samples.</b> Every PNG, print sheet, card-printer PDF and certificate you export yourself carries a SAMPLE watermark. They are for proofing, review and approval only. Do not issue, wear or present them as working badges.</li><li><b>Daily limit.</b> You can make up to 5 free sample exports a day on each device and account. The count resets at midnight on your device. We may change the limit, and we will show the current limit in the Software.</li><li><b>No removal.</b> You must not remove, crop, cover, edit out or otherwise obscure the watermark, or get around the limit (for example by clearing storage, using several accounts or automating exports). Doing so breaches these Terms and ends your licence.</li><li><b>Clean files.</b> Watermark-free files are available only through a paid order in Order cards: design-only files, or printed cards. Purchased design-only files may be printed by you or any printer you choose, for the cards in that order, for use by your organization or event. You may not resell them or offer them as templates.</li><li><b>Presenting on screen.</b> Present mode shows the badge on your screen without the SAMPLE watermark so you can check it. Screenshots or photos of the screen used to avoid buying files count as removing the watermark.</li></ul>
+<h3>6b. Free sample exports, limits and purchased files</h3><ul><li><b>Free exports are samples.</b> Every PNG, print sheet, card-printer PDF and certificate you export yourself carries a SAMPLE watermark. They are for proofing, review and approval only. Do not issue, wear or present them as working badges.</li><li><b>Daily limit.</b> You can make the number of free sample exports a day shown under the export buttons (currently 5) on each device and account. The count resets at midnight on your device. We may change the limit, or turn free exports off, and the Software always shows the current limit.</li><li><b>No removal.</b> You must not remove, crop, cover, edit out or otherwise obscure the watermark, or get around the limit (for example by clearing storage, using several accounts or automating exports). Doing so breaches these Terms and ends your licence.</li><li><b>Clean files.</b> Watermark-free files are available only through a paid order in Order cards: design-only files, or printed cards. Purchased design-only files may be printed by you or any printer you choose, for the cards in that order, for use by your organization or event. You may not resell them or offer them as templates.</li><li><b>Presenting on screen.</b> Present mode shows the SAMPLE watermark too, unless clean exports are on for your account. Screenshots or photos of the screen used to avoid buying files count as removing the watermark.</li><li><b>Clean-export plans.</b> We may turn on clean exports for an account, for example under a business agreement or invoice. Then that account's exports and Present mode carry no SAMPLE watermark and no daily limit, under the terms we agree with you. We may turn it off if the agreement ends.</li></ul>
 <h3>7. Availability and changes</h3><p>We may change, suspend or discontinue features. We may update these Terms; we will show the new version and its effective date in the Software and ask you to accept material changes before you continue.</p>
 <h3>8. Termination</h3><p>You may stop using Sentinel Keel at any time and erase your data under Security → Erase everything. We may end your licence if you breach these Terms. If you use sign-in from any device, we may also pause your online account (which signs it out everywhere) or remove its encrypted online copy; badges already on your devices stay there.</p>
 <h3>9. Disclaimers and liability</h3><p>The disclaimers and limitation of liability in the EULA apply to these Terms as well.</p>
@@ -2826,6 +2841,7 @@ const DOCS={
 <h3>2. Your role and ours</h3><p>When you make badges for other people (staff, visitors, attendees), you or your organization decide what data is used and why, so you are the data controller for that data. Because we cannot read it (we only hold it encrypted if you use sign-in from any device), we act at most as your processor for encrypted storage. You are responsible for giving badge holders notice, having a lawful basis (for example, consent or legitimate interests), keeping the data accurate and deleting it when no longer needed.</p>
 <h3>3. Data that leaves your device</h3><ul><li><b>Fonts.</b> Typefaces load from Google Fonts. Google receives your IP address and browser details when the page loads, under Google's own privacy policy.</li><li><b>Hosting.</b> GitHub Pages hosts the app, and Railway hosts our account servers. Both may log technical access data (such as IP address and time) to deliver and secure the service.</li><li><b>Account servers.</b> The encrypted data listed in section 1, if you use sign-in from any device. Wrong sign-in attempts are counted to stop password guessing.</li><li><b>Files you export.</b> PNG, PDF, CSV and backup files go wherever you save or send them. Backup files stay encrypted.</li></ul>
 <h3>3a. Printed card orders</h3><p>When you order printed cards, the cards in that order are <b>not end-to-end encrypted</b>, because we have to see them to print and ship them. For each order we keep: a print file of the cards (with the names, photos, job titles, ID numbers and other details on them), small previews of the fronts, the name and ID number of each card holder, the card options, your contact name, email and phone, the shipping address, any notes, the price, and the order's status and tracking number. The order is linked to your online account. Our staff use this only to make, ship and support your order, and to email you about it. We send order emails through our email provider (Resend, United States). <b>Payments</b> are handled by Stripe, Inc.: you enter card details on Stripe's page, and we never see or store your card number. Stripe tells us whether the payment went through. For card holders' data in an order, we act as your processor: we use it only to fulfil the order.</p>
+<h3>3b. Emails from us and your account plan</h3><p>If you sign in with an email address and use sign-in from any device, we may email you about the service: changes to these agreements, security or account notices, and planned maintenance. We email product news and offers <b>only if you turn on</b> “Email me news and offers” in Security → Account &amp; sign-in, and you can turn it off there at any time; every news email says how. We record that choice and when you made it. Emails are sent through our email provider (Resend, United States). We also keep your account's plan (for example, whether clean exports are turned on for it) and any note our staff add about billing or support. We never see your badges, which stay encrypted.</p>
 <h3>4. What we do not do</h3><p>No analytics, advertising, tracking pixels, profiling, sale or sharing of personal information. We honor Global Privacy Control signals.</p>
 <h3>5. Security</h3><p>Keys are derived from your password with PBKDF2-SHA-256 (600,000 rounds), the screen hides after up to 5 minutes without activity and clears the key from memory (you can turn this off in Security), repeated wrong passwords trigger growing pauses, and sensitive actions can require your password again. Online sign-in is limited to 10 wrong passwords per account every 15 minutes, and changing your password signs out every other device. No system is perfectly secure; choose a strong password and protect your device.</p>
 <h3>6. Retention and deletion</h3><p>Data stays on your device until you delete badges or erase the vault under Security → Erase everything. Clearing your browser's site data also deletes it. The encrypted online copy stays until you choose Security → Turn off and delete the online copy, which deletes it from our servers at once. Sessions expire after 30 days. Server backups made by our host may keep encrypted copies for a short time after deletion. <b>Orders:</b> an order you start but do not pay for is deleted after 7 days. The print file of an order is deleted 90 days after it ships or is cancelled; the order record (contact, address, card holders' names, price and status) is kept for up to 7 years for tax and accounting, even if you delete your account.</p>
