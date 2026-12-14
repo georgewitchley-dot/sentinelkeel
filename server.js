@@ -493,6 +493,7 @@ function mailBody(kind, o, x = {}) {
     received: [`Order ${id} received`, `Thank you for your order. We have your ${n} and will email an invoice for ${money(p.total, p.currency)} shortly. ${digital ? 'Your print-ready files unlock as soon as it is paid.' : 'Printing starts once it is paid.'}`, true],
     paid: [`Payment received for order ${id}`, `Thank you. Payment of ${money(p.total, p.currency)} for your ${n} is in. ${digital ? '' : 'Your cards are now in the print queue. We will email you when they ship.'}`, true],
     files: [`Your card files are ready (order ${id})`, `Thank you. Payment of ${money(p.total, p.currency)} is in and your print-ready files are ready to download. Open your orders in Sentinel Keel and choose Download files.`, true],
+    proofed: [`Your cards are approved for printing (order ${id})`, `We checked your ${n} and they are approved for printing. We will email you when they ship.`, false],
     printing: [`Your cards are being printed (order ${id})`, `Good news: your ${n} are being printed now. We will email you the tracking number when they ship.`, false],
     shipped: [`Your cards have shipped (order ${id})`, `Your ${n} are on the way${o.carrier && o.carrier !== 'Other' ? ' with ' + o.carrier : ''}.${o.tracking ? ' Tracking number: ' + o.tracking + '.' : ''}`, false],
     tracking: [`Tracking for order ${id}`, `Here is the tracking number for your ${n}${o.carrier && o.carrier !== 'Other' ? ' (' + o.carrier + ')' : ''}: ${o.tracking}.`, false],
@@ -534,7 +535,7 @@ async function orderMail(o, ev, x = {}) {
     add(digital ? 'files' : 'paid', cust, 'paid');
     if (x.by !== 'owner') for (const a of ALERT_TO) add('owner_paid', a, 'owner_paid:' + a);
   } else if (ev === 'status') {
-    if (['printing', 'shipped', 'cancelled'].includes(x.status) || (x.status === 'delivered' && !digital)) add(x.status, cust, x.status);
+    if (['proofed', 'printing', 'shipped', 'cancelled'].includes(x.status) || (x.status === 'delivered' && !digital)) add(x.status, cust, x.status);
   } else if (ev === 'tracking') add('tracking', cust, 'trk:' + o.tracking);
   for (const m of out) if (m.to && isEmail(m.to)) await queueMail(o, m.kind, m.to, `${o.id}:${m.key}`);
 }
@@ -1125,7 +1126,7 @@ const routes = {
       if (ev.status === 'delivered' && o.status !== 'delivered' && o.spec.fulfil === 'digital' && !nu.paid_at) { /* files unlocked by the owner: no receipt */ }
     }
     const { file, ...rest } = nu;
-    return { order: { ...rest, has_file: !!file, file_bytes: file ? file.length : 0 } };
+    return { order: { ...rest, has_file: !!file, file_bytes: file ? file.length : 0 }, email: mailCfg() };
   },
 
   // Autopilot: the server's own background jobs, with run now / pause / resume.
@@ -1178,7 +1179,7 @@ const routes = {
     if (body.action === 'test') {
       const to = str(body.to, 120).toLowerCase();
       if (!isEmail(to)) throw bad('email');
-      const kind = ['received', 'paid', 'files', 'printing', 'shipped', 'delivered', 'cancelled', 'owner_new', 'owner_paid'].includes(body.kind) ? body.kind : 'paid';
+      const kind = ['received', 'paid', 'files', 'proofed', 'printing', 'shipped', 'delivered', 'cancelled', 'owner_new', 'owner_paid'].includes(body.kind) ? body.kind : 'paid';
       const sample = { id: 'SK-SAMPLE1', cards: 10, status: 'shipped', carrier: 'USPS', tracking: '9400 1000 0000 0000 0000 00', paid_at: null,
         price: { currency: 'usd', lines: [{ label: 'Printed cards', each: 700, qty: 10 }, { label: 'Printed back', each: 100, qty: 10 }], subtotal: 8000, shipping: 0, tax: 560, taxState: 'FL', total: 8560 },
         spec: { fulfil: kind === 'files' ? 'digital' : 'print', design: 'Officer credential', contact: { name: 'Sample Customer', email: to }, ship: { name: 'Sample Customer', line1: '100 Main Street', city: 'Bayview', state: 'FL', zip: '33600' } } };
