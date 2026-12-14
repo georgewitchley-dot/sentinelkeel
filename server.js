@@ -282,6 +282,8 @@ const PRICING_DEFAULT = {
   tiers: [{ min: 1, each: 900 }, { min: 10, each: 700 }, { min: 50, each: 575 }, { min: 100, each: 495 }],
   addons: { back: 100, thick: 100, slot: 40, overlay: 100 },
   shipping: { flat: 700, freeOver: 6000 },
+  // Accessories sold with printed cards, price each in cents. A missing or 0 price hides the item.
+  acc: { lanyard: 250, breakaway: 300, reel: 300, holder: 150, armband: 1300 },
   digital: { each: 300 }, // design only: print-ready files, no printing or shipping
   // Sales tax. off: none. rates: the owner's own rates by US state (basis points, 700 = 7%), on the
   // ship-to state (design only: the customer's state). stripe: Stripe Tax works it out at checkout.
@@ -308,6 +310,10 @@ function cleanPricing(b, cur) {
   }
   if (b.addons !== undefined) { const a = isObj(b.addons) ? b.addons : {}; p.addons = { back: cents(a.back), thick: cents(a.thick), slot: cents(a.slot), overlay: cents(a.overlay) }; }
   if (b.shipping !== undefined) { const h = isObj(b.shipping) ? b.shipping : {}; p.shipping = { flat: cents(h.flat), freeOver: cents(h.freeOver, 10000000) }; }
+  if (b.acc !== undefined) {
+    const a = isObj(b.acc) ? b.acc : {}; p.acc = {};
+    for (const k of ACC) p.acc[k] = a[k] == null || a[k] === '' ? 0 : cents(a[k], 50000);
+  }
   if (b.digital !== undefined) { const g = isObj(b.digital) ? b.digital : {}; p.digital = { each: cents(g.each) }; }
   if (b.tax !== undefined) {
     const t = isObj(b.tax) ? b.tax : {}, rates = {};
@@ -323,14 +329,22 @@ function cleanPricing(b, cur) {
   }
   return p;
 }
+const ACC = ['lanyard', 'breakaway', 'reel', 'holder', 'armband'];
+const ACC_LABEL = { lanyard: 'Lanyard', breakaway: 'Breakaway safety lanyard', reel: 'Retractable badge reel', holder: 'Clear badge holder', armband: 'Armband badge holder' };
 const US_STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR'.split(' '));
 const str = (v, max) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
 function cleanSpec(s, maxCards) {
   if (!isObj(s)) throw bad('spec');
   const one = (v, ok, d) => ok.includes(v) ? v : d;
-  const people = Array.isArray(s.people) ? s.people.slice(0, maxCards + 1).map(p => ({ name: str(p?.name, 80), idno: str(p?.idno, 40) })) : [];
+  // One entry per design. qty: printed copies of it (own artwork: many copies of one design); 1 for a person's card.
+  const people = Array.isArray(s.people) ? s.people.slice(0, maxCards + 1).map(p => {
+    const q = p?.qty === undefined ? 1 : parseInt(p.qty, 10);
+    if (!(q >= 1 && q <= maxCards)) throw bad('qty');
+    return { name: str(p?.name, 80), idno: str(p?.idno, 40), ...(q > 1 ? { qty: q } : {}) };
+  }) : [];
   if (!people.length) throw bad('no_cards');
-  if (people.length > maxCards) throw new HttpError(400, 'too_many', { max: maxCards });
+  const copies = people.reduce((t, p) => t + (p.qty || 1), 0);
+  if (people.length > maxCards || copies > maxCards) throw new HttpError(400, 'too_many', { max: maxCards });
   const c = isObj(s.contact) ? s.contact : {}, h = isObj(s.ship) ? s.ship : {};
   const digital = s.fulfil === 'digital';
   const out = {
@@ -341,8 +355,13 @@ function cleanSpec(s, maxCards) {
     slot: digital ? 'none' : one(s.slot, ['none', 'short', 'long'], 'none'), overlay: digital ? 'none' : one(s.overlay, ['none', 'clear', 'holo'], 'none'),
     contact: { name: str(c.name, 80), email: str(c.email, 120).toLowerCase(), phone: str(c.phone, 30), state: US_STATES.has(str(c.state, 2).toUpperCase()) ? str(c.state, 2).toUpperCase() : '' },
     ship: { name: str(h.name, 80), company: str(h.company, 80), line1: str(h.line1, 120), line2: str(h.line2, 120), city: str(h.city, 60), state: str(h.state, 30), zip: str(h.zip, 12), country: 'US' },
-    notes: str(s.notes, 500), people,
+    notes: str(s.notes, 500), people, acc: {},
   };
+  if (!digital && isObj(s.acc)) for (const k of ACC) {
+    const q = s.acc[k] == null ? 0 : parseInt(s.acc[k], 10);
+    if (!(q >= 0 && q <= 1000)) throw bad('acc');
+    if (q) out.acc[k] = q;
+  }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(out.contact.email)) throw bad('email');
   if (digital) { out.ship = {}; return out; }
   if (!out.ship.name || !out.ship.line1 || !out.ship.city || !/^[A-Za-z]{2}$/.test(out.ship.state) || !/^\d{5}(-\d{4})?$/.test(out.ship.zip)) throw bad('address');
@@ -369,6 +388,11 @@ function quote(spec, n, P) {
   if (spec.thick === 40) lines.push({ label: 'Thick 40 mil cards', each: a.thick, qty: n });
   if (spec.slot !== 'none') lines.push({ label: 'Slot punch', each: a.slot, qty: n });
   if (spec.overlay !== 'none') lines.push({ label: spec.overlay === 'holo' ? 'Holographic overlay' : 'Clear protective overlay', each: a.overlay, qty: n });
+  const acc = P.acc || {};
+  for (const k of ACC) if (spec.acc?.[k]) {
+    if (!acc[k]) throw new HttpError(400, 'acc_off', { item: k });
+    lines.push({ label: ACC_LABEL[k], each: acc[k], qty: spec.acc[k], acc: k });
+  }
   const subtotal = lines.reduce((t, l) => t + l.each * l.qty, 0);
   const shipping = subtotal >= P.shipping.freeOver ? 0 : P.shipping.flat;
   const t = taxOf(spec, subtotal, shipping, P);
@@ -825,14 +849,14 @@ const routes = {
     if (limited('order|' + user.id, 20, 3600e3)) throw new HttpError(429, 'slow_down');
     const spec = cleanSpec(body.spec, P.maxCards);
     if (spec.fulfil === 'digital' && P.tax?.mode === 'rates' && Object.keys(P.tax.rates || {}).length && !spec.contact.state) throw bad('state');
-    const n = spec.people.length;
-    const previews = (Array.isArray(body.previews) ? body.previews : []).slice(0, n)
+    const n = spec.people.reduce((t, p) => t + (p.qty || 1), 0), designs = spec.people.length;
+    const previews = (Array.isArray(body.previews) ? body.previews : []).slice(0, designs)
       .map(v => typeof v === 'string' && v.length < 60000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v) ? v : null);
     const price = quote(spec, n, P);
     const id = newOrderId();
     await pool.query(`insert into orders(id, account_id, status, spec, price, cards, previews, history) values ($1,$2,'draft',$3,$4,$5,$6,$7)`,
       [id, user.id, spec, price, n, JSON.stringify(previews), JSON.stringify([{ at: new Date().toISOString(), status: 'draft', by: 'customer' }])]);
-    return { status: 201, body: { id, price, pages: n * spec.sides } };
+    return { status: 201, body: { id, price, pages: designs * spec.sides } };
   },
 
   // Body: the print-ready PDF itself (application/pdf), one page per card side.
@@ -843,7 +867,8 @@ const routes = {
     if (o.status !== 'draft') throw new HttpError(409, 'not_draft');
     if (raw.length < 100 || raw.subarray(0, 5).toString('latin1') !== '%PDF-') throw bad('not_pdf');
     const pages = countPages(raw);
-    if (pages !== o.cards * o.spec.sides) throw new HttpError(400, 'pages', { want: o.cards * o.spec.sides, got: pages });
+    const want = o.spec.people.length * o.spec.sides; // one page per design side; copies are in spec.people[].qty
+    if (pages !== want) throw new HttpError(400, 'pages', { want, got: pages });
     let status = 'new', pay = 'invoice', url = null, sessionId = null;
     if (STRIPE_KEY) {
       const cs = await checkout(o);

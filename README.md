@@ -47,7 +47,7 @@ No one with access to the server or database can read badge data or passwords.
 | GET | /v1/admin/order/file?id= | Owner | The print-ready PDF |
 | POST | /v1/admin/order | Owner | `{id, status?, tracking?, carrier?, note?, markPaid?, emailed?}` |
 | POST | /v1/admin/order `{id, markPaid: true, note?}` | Owner | Paid outside Stripe (Cash App through watchkeel.shop): the same paid step as a card payment. `pay` → `new` (printed) or `delivered` (design only, files unlock); an unpaid invoice gets `paid_at`. Closes the open Stripe Checkout. Safe to repeat: `alreadyPaid: true`. `409 not_placed` / `409 cancelled` |
-| GET, PUT | /v1/admin/pricing | Owner | `{open, maxCards, tiers: [{min, each}], addons: {back, thick, slot, overlay}, shipping: {flat, freeOver}, tax: {mode, rates, shipping, digital}}` (cents; tax rates in basis points by state, 700 = 7%) |
+| GET, PUT | /v1/admin/pricing | Owner | `{open, maxCards, tiers: [{min, each}], addons: {back, thick, slot, overlay}, acc: {lanyard, breakaway, reel, holder, armband}, shipping: {flat, freeOver}, tax: {mode, rates, shipping, digital}}` (cents; tax rates in basis points by state, 700 = 7%) |
 | GET | /v1/admin/mail?status= | Owner | Order emails: settings, the last 100, 7-day counts by status |
 | POST | /v1/admin/mail | Owner | `{action: 'test', to, kind?}` sends a sample; `{action: 'resend', id}`; `{action: 'retry', id}` (failed only) |
 | GET, PUT | /v1/me | Bearer | The customer's plan (`pro`: clean exports) and product-news choice (`PUT {news}`) |
@@ -114,6 +114,15 @@ each person sees their own activity and devices at `GET /v1/me/security` (addres
 When 150 sign-ins fail across the service within 15 minutes, guarded mode cuts each address
 from 60 to 10 tries per 15 minutes until things calm down. The client address is the last
 public entry of `X-Forwarded-For`, so a made-up address cannot dodge the limits.
+
+## Copies and accessories
+
+- An order's `spec.people` has one entry per design. A person's card has no `qty`. An uploaded artwork order has
+  one entry with `qty` copies (for example 25). The card count, and so the price tier, is the total of all copies.
+  The PDF has one page per design side, not one per copy.
+- `spec.acc` asks for accessories with printed cards, for example `{"lanyard": 25, "reel": 2}`. The items are
+  lanyard, breakaway, reel, holder and armband, each priced in `pricing.acc` in cents. A price of 0 takes the item
+  off sale, and an order asking for it gets `acc_off`. Files-only orders never carry accessories.
 
 ## Sales tax
 
