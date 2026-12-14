@@ -29,6 +29,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:44px;padding:0 18px;border:1px solid var(--line);background:linear-gradient(180deg,#18212c,#111821);border-radius:10px;cursor:pointer;font-weight:700;font-size:15px;transition:border-color .15s,box-shadow .15s}
 button:hover{border-color:rgba(255,216,74,.6);box-shadow:0 0 0 1px rgba(255,216,74,.18),0 6px 18px rgba(0,0,0,.4)}
 button.pri{background:linear-gradient(180deg,#ffe27a,#f2c12e 55%,#e0a908);color:#0b0d10;border-color:#ffd84a;box-shadow:0 0 0 1px rgba(255,216,74,.35),0 10px 28px rgba(255,200,40,.22)}
+button.cash{background:#00D64F;color:#000;border-color:#00D64F;box-shadow:none}
 button.pri:hover{box-shadow:0 0 0 1px rgba(255,216,74,.6),0 12px 34px rgba(255,200,40,.35)}
 button.danger{color:var(--bad);border-color:rgba(255,107,107,.55);background:rgba(255,107,107,.06)}
 button.link{border:0;background:none;box-shadow:none;padding:0 4px;text-decoration:underline;min-height:44px;font-weight:600;color:var(--g)}
@@ -1550,7 +1551,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeou
 function modal(title,body,btns=[{v:'ok',t:'OK',p:1}],opts={}){return new Promise(res=>{
  const d=$('#dlg');$('#dlgT').textContent=title;const b=$('#dlgB');b.replaceChildren();
  if(typeof body==='string')b.innerHTML=body;else if(body)b.append(body);
- $('#dlgA').innerHTML=btns.map(x=>`<button value="${esc(x.v)}" class="${x.p?'pri':x.d?'danger':''}">${esc(x.t)}</button>`).join('');
+ $('#dlgA').innerHTML=btns.map(x=>`<button value="${esc(x.v)}" class="${x.p?'pri':x.d?'danger':x.c||''}">${esc(x.t)}</button>`).join('');
  d.returnValue='';d.oncancel=e=>{if(opts.force)e.preventDefault()};
  d.querySelector('form').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input:not([type=checkbox])')){e.preventDefault();const p=$('#dlgA .pri');d.close(p?p.value:'ok')}};
  d.onclose=()=>res(d.returnValue);d.showModal();
@@ -2515,22 +2516,30 @@ async function placeOrder(){if(ordBusy)return;const d=od(),ppl=ordPeople(),btn=$
   const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'http');e.status=r.status;e.j=j;throw e}
   state.myOrd=state.myOrd||{};state.myOrd[o.id]={ids:ppl.map(b=>b.id),at:Date.now(),tpl:d.tpl};for(const b of state.badges)if(d.ids.includes(b.id)&&b.ord)b.ordered=o.id;
   log('Card order placed',`${o.id} · ${ppl.length} card(s) · ${money(o.price.total)}`);d.ids=[];d.step=1;save();await flush();
-  if(j.url){sessionStorage.setItem('sk:ordRet',JSON.stringify({id:o.id,paid:'go'}));location.href=j.url;return}
-  await modal('Order placed',`<p>Thank you. Order <b>${esc(o.id)}</b> for ${ppl.length} card${ppl.length>1?'s':''} is in. We will email an invoice for <b>${money(o.price.total)}</b> to ${esc(spec.contact.email)}, ${d.fulfil==='digital'?'and your files are ready to download under Your orders once it is paid':'then print and ship your cards'}.</p>`);renderOrder()}
+  if(j.url){const how=await modal('Pay for your order',`<p>Order <b>${esc(o.id)}</b> is saved. Pay <b>${money(o.price.total)}</b> by card or with Cash App.</p>${CASH_NOTE}`,[{v:'cash',t:'Pay with Cash App',c:'cash'},{v:'card',t:'Pay by card',p:1}]);
+   if(how==='card'){sessionStorage.setItem('sk:ordRet',JSON.stringify({id:o.id,paid:'go'}));location.href=j.url;return}
+   if(how==='cash')payCash(o.id);else toast('Your order is saved. Use Pay now under Your orders when you are ready.');renderOrder();loadMyOrders();return}
+  if(await modal('Order placed',`<p>Thank you. Order <b>${esc(o.id)}</b> for ${ppl.length} card${ppl.length>1?'s':''} is in. We will email an invoice for <b>${money(o.price.total)}</b> to ${esc(spec.contact.email)}, ${d.fulfil==='digital'?'and your files are ready to download under Your orders once it is paid':'then print and ship your cards'}.</p><p>You can also pay it now with Cash App.</p>${CASH_NOTE}`,[{v:'cash',t:'Pay with Cash App',c:'cash'},{v:'ok',t:'OK',p:1}])==='cash')payCash(o.id);renderOrder();loadMyOrders()}
  catch(e){err.textContent=e.status===0?'You are offline. Connect and try again.':ORD_ERR[e.j?.error]||(e.j?.error==='pages'?'The print file did not match the order. Try again.':'The order could not be placed. Try again in a minute.');if(e.status===401)sess=null}
  finally{ordBusy=false;btn.disabled=false;if(btn.textContent!==was&&!btn.textContent.startsWith('Pay')&&!btn.textContent.startsWith('Place'))ordNextLabel()}}
 async function ordDownload(id){toast('Downloading your files…');let r;try{r=await fetch(API+'/v1/orders/file?id='+encodeURIComponent(id),{headers:{Authorization:'Bearer '+sess}})}catch(e){return toast('You are offline.')}
  if(!r.ok)return toast(r.status===409?'Your files are ready once the order is paid.':'The files are no longer available. Make a new order, or export from Design.');log('Card design files downloaded',id);save();await saveFile(`${id}-cards.pdf`,await r.blob(),'file')}
+// Cash App: paid through the Watchkeel checkout, which reads the order total from our server. It returns here and reopens Your orders.
+const CASH_NOTE='<p class="small mut">Pay with Cash App at watchkeel.shop. Your order goes ahead as soon as the payment clears.</p>';
+const cashUnpaid=o=>o.status==='pay'||(o.pay==='invoice'&&!o.paid_at&&o.status!=='cancelled');
+function payCash(id){const u='https://watchkeel.shop/checkout/sentinel-keel?order='+encodeURIComponent(id)+'&return='+encodeURIComponent('https://sentinelkeel.click/?order='+id+'&paid=cashapp');
+ const w=window.open(u,'_blank');if(!w){location.href=u;return}w.opener=null;toast('Finish paying with Cash App in the new tab. Your order updates as soon as the payment clears.')}
 async function loadMyOrders(){const box=$('#ordMine');if(!sess||!cloudOn()){box.hidden=true;return}try{myOrders=(await api('GET','/v1/orders')).orders}catch(e){box.hidden=true;return}renderMyOrders()}
 function renderMyOrders(){const box=$('#ordMine');if(!myOrders?.length){box.hidden=true;return}box.hidden=false;const step=s=>['new','proofed','printing','shipped'].indexOf(s);
  $('#ordList').innerHTML=myOrders.slice(0,20).map(o=>{const k=step(o.status);const tr=o.tracking?(TRACK[o.carrier]?`<a href="${TRACK[o.carrier]+encodeURIComponent(o.tracking)}" target="_blank" rel="noopener">Track ${esc(o.carrier)} ${esc(o.tracking)}</a>`:`Tracking ${esc(o.carrier||'')} ${esc(o.tracking)}`):'';
   return `<div class="oRow" data-oid="${esc(o.id)}"><span class="id">${esc(o.id)}</span><span>${o.cards} card${o.cards>1?'s':''} · ${money(o.price.total)}</span><span class="mut small">${esc(fmtD(String(o.created_at).slice(0,10)))}</span>
   ${o.fulfil==='digital'&&o.status!=='pay'&&o.status!=='cancelled'?`<span class="chip ${o.status==='delivered'?'ok':'warn'}">${o.status==='delivered'?'Files ready':'Files after payment'}</span><span class="small mut">Design only</span>`:o.status==='cancelled'||o.status==='pay'?`<span class="chip ${o.status==='pay'?'warn':'mut'}">${ORD_ST[o.status]}</span>`:`<span class="pbar" title="${ORD_ST[o.status]}">${[0,1,2,3].map(i=>`<i class="${i<=k?'on':''}"></i>`).join('')}</span><b class="small">${ORD_ST[o.status]||esc(o.status)}</b>`}
   <span class="small">${tr}${o.pay==='invoice'&&o.status!=='cancelled'?' <span class="mut">· invoice</span>':''}</span><span class="sp"></span>
-  ${o.status==='pay'?'<button data-oa="pay" class="pri">Pay now</button><button data-oa="cancel">Cancel</button>':''}${o.files?'<button data-oa="dl" class="pri">Download files</button>':''}${state.myOrd?.[o.id]?'<button data-oa="again">Order again</button>':''}</div>`}).join('')}
+  ${o.status==='pay'?'<button data-oa="pay" class="pri">Pay now</button>':''}${cashUnpaid(o)?'<button data-oa="cash" class="cash">Pay with Cash App</button>':''}${o.status==='pay'?'<button data-oa="cancel">Cancel</button>':''}${o.files?'<button data-oa="dl" class="pri">Download files</button>':''}${state.myOrd?.[o.id]?'<button data-oa="again">Order again</button>':''}${cashUnpaid(o)?`<span class="small mut" style="flex-basis:100%">Pay with Cash App at watchkeel.shop. Your order goes ahead as soon as the payment clears.</span>`:''}</div>`}).join('')}
 $('#ordRefresh').onclick=()=>loadMyOrders();
 $('#ordList').addEventListener('click',async e=>{const b=e.target.closest('[data-oa]');if(!b)return;const id=b.closest('[data-oid]').dataset.oid,a=b.dataset.oa;
  try{if(a==='dl'){await ordDownload(id);return}
+  if(a==='cash'){payCash(id);return}
   if(a==='pay'){const r=await api('POST','/v1/orders/confirm',{id,retry:true});if(r.url){sessionStorage.setItem('sk:ordRet',JSON.stringify({id,paid:'go'}));location.href=r.url}else{toast(r.order.status==='new'?'Paid. Thank you.':'This payment link has expired. Place the order again.');loadMyOrders()}}
   if(a==='cancel'){if(await modal('Cancel order',`<p>Cancel order ${esc(id)}? Nothing has been charged.</p>`,[{v:'',t:'Keep it'},{v:'ok',t:'Cancel order',p:1}])!=='ok')return;await api('POST','/v1/orders/cancel',{id});toast('Order cancelled');loadMyOrders()}
   if(a==='again'){const m=state.myOrd[id],d=od();const ids=m.ids.filter(x=>state.badges.some(b=>b.id===x));if(!ids.length)return toast('Those badges are no longer in your library.');d.ids=[...new Set([...d.ids,...ids])];if(m.tpl&&TPL[m.tpl])d.tpl=m.tpl;d.step=3;save();renderOrder();toast(`${ids.length} card${ids.length>1?'s':''} added. Check the details, then continue.`)}}
@@ -2538,7 +2547,8 @@ $('#ordList').addEventListener('click',async e=>{const b=e.target.closest('[data
 (()=>{const q=new URLSearchParams(location.search);const id=q.get('order');if(id&&/^SK-[0-9A-F]{8}$/.test(id)){sessionStorage.setItem('sk:ordRet',JSON.stringify({id,paid:q.get('paid')}));q.delete('order');q.delete('paid');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}})();
 setInterval(async()=>{const raw=sessionStorage.getItem('sk:ordRet');if(!raw||!state||!DEK||!sess)return;sessionStorage.removeItem('sk:ordRet');let x;try{x=JSON.parse(raw)}catch(e){return}if(x.paid==='go')return;
  try{const r=await api('POST','/v1/orders/confirm',{id:x.id});showTab('order');const o=r.order;
-  if(o.status==='pay')await modal('Payment not finished',`<p>Order <b>${esc(o.id)}</b> is saved but not paid. Use <b>Pay now</b> under Your orders when you are ready, or cancel it.</p>`);
+  if(x.paid==='cashapp'&&cashUnpaid(o))await modal('Waiting for your Cash App payment',`<p>Order <b>${esc(o.id)}</b> updates as soon as your Cash App payment clears. You can check it under Your orders.</p>`);
+  else if(o.status==='pay')await modal('Payment not finished',`<p>Order <b>${esc(o.id)}</b> is saved but not paid. Use <b>Pay now</b> under Your orders when you are ready, or cancel it.</p>`);
   else if(o.status==='delivered'){if(await modal('Your files are ready',`<p>Payment received. Thank you! Order <b>${esc(o.id)}</b>: the print-ready file for ${o.cards} card${o.cards>1?'s':''} is ready. You can download it again any time from Your orders.</p>`,[{v:'',t:'Later'},{v:'dl',t:'Download files',p:1}])==='dl')await ordDownload(o.id)}
   else if(o.status!=='cancelled')await modal('Order placed',`<p>Payment received. Thank you! Order <b>${esc(o.id)}</b> for ${o.cards} card${o.cards>1?'s':''} is in. We email you when your cards are approved, printed and shipped.</p>`);loadMyOrders()}catch(e){}},1500);
 /* ---------- batch ---------- */
