@@ -1,6 +1,6 @@
 // Sentinel Keel offline support. The app page loads live when online and from this cache when offline.
 // Sign-in and sync requests (api.sentinelkeel.click) are never cached.
-const CACHE='sk-v11';
+const CACHE='sk-v12';
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
