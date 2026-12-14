@@ -46,6 +46,7 @@ No one with access to the server or database can read badge data or passwords.
 | GET | /v1/admin/order?id= | Owner | One order: people, address, previews, history |
 | GET | /v1/admin/order/file?id= | Owner | The print-ready PDF |
 | POST | /v1/admin/order | Owner | `{id, status?, tracking?, carrier?, note?, markPaid?, emailed?}` |
+| POST | /v1/admin/order `{id, markPaid: true, note?}` | Owner | Paid outside Stripe (Cash App through watchkeel.shop): the same paid step as a card payment. `pay` → `new` (printed) or `delivered` (design only, files unlock); an unpaid invoice gets `paid_at`. Closes the open Stripe Checkout. Safe to repeat: `alreadyPaid: true`. `409 not_placed` / `409 cancelled` |
 | GET, PUT | /v1/admin/pricing | Owner | `{open, maxCards, tiers: [{min, each}], addons: {back, thick, slot, overlay}, shipping: {flat, freeOver}}` (cents) |
 | GET, PUT | /v1/me | Bearer | The customer's plan (`pro`: clean exports) and product-news choice (`PUT {news}`) |
 | GET | /v1/admin/account?id= | Owner | One account: facts, plan, note, news choice and orders (never badge data) |
@@ -61,6 +62,7 @@ email and the shipping address. Unfinished orders are deleted after 7 days; prin
 Order status: `draft` → `pay` (waiting for Stripe) → `new` → `proofed` → `printing` → `shipped` (or `cancelled`).
 Design-only orders (`spec.fulfil = 'digital'`, flat `digital.each` price, no address or shipping) go straight to `delivered` when paid; the customer then downloads the file.
 Without `STRIPE_SECRET_KEY`, uploaded orders go straight to `new` marked `invoice`, and the owner bills the customer.
+Prices are in cents (`price.total`). An order is paid when `paid_at` is set (card, or marked paid by the owner); `pay` is waiting for payment.
 
 **Owner routes** are for the Watchkeel Command Center's server (Sentinel Keel tab). They need
 `Authorization: Bearer <ADMIN_TOKEN>`, refuse any request that carries a browser `Origin`, and
@@ -86,4 +88,11 @@ Wrong passwords are limited to 10 per account per 15 minutes; unknown accounts g
 ```
 DATABASE_URL=postgres://… PORT=8099 node server.js
 API_URL=http://localhost:8099 ADMIN_TOKEN=… node test.js   # owner routes are tested when ADMIN_TOKEN is set
+```
+
+Card payments against a fake Stripe (only the card-payment checks run in this mode):
+
+```
+STRIPE_SECRET_KEY=sk_test_fake STRIPE_API_BASE=http://localhost:8098 ADMIN_TOKEN=… DATABASE_URL=postgres://… PORT=8099 node server.js
+STRIPE_FAKE_PORT=8098 ADMIN_TOKEN=… node test.js
 ```
