@@ -182,6 +182,19 @@ async function cardMode() {
     r = await own('PUT', '/v1/admin/pricing', { tiers: [{ min: 1, each: 900 }, { min: 10, each: 700 }, { min: 50, each: 575 }, { min: 100, each: 495 }], open: true });
     r = await call('POST', '/v1/orders', { spec: { ...spec, sides: 1, people: [{ name: 'Solo' }] } }, to); assert.equal(r.j.price.total, 900 + 40 + 700, 'one card + slot + shipping');
     r = await call('POST', '/v1/orders/cancel', { id: r.j.id }, to); assert.equal(r.s, 200, 'unfinished order cancelled');
+    // own artwork: one design printed 25 times, plus accessories; the file has one page per design side
+    r = await call('POST', '/v1/orders', { spec: { ...spec, kind: 'art', sides: 1, slot: 'none', people: [{ name: 'Your artwork', qty: 25 }], acc: { lanyard: 25, reel: 2, bogus: 9 } } }, to);
+    assert.equal(r.s, 201); assert.equal(r.j.pages, 1); const art = r.j.id;
+    assert.equal(r.j.price.lines[0].qty, 25); assert.equal(r.j.price.subtotal, 25 * 700 + 25 * 250 + 2 * 300, '10+ tier for 25 copies, lanyards and reels');
+    assert.deepEqual(r.j.price.lines.slice(1).map(l => l.acc), ['lanyard', 'reel']);
+    r = await put(art, fakePdf(25)); assert.equal(r.j.error, 'pages'); r = await put(art, fakePdf(1)); assert.equal(r.s, 200);
+    r = await own('GET', '/v1/admin/order?id=' + art); assert.equal(r.j.order.cards, 25); assert.equal(r.j.order.spec.people[0].qty, 25);
+    r = await call('POST', '/v1/orders', { spec: { ...spec, people: [{ name: 'A', qty: 60 }, { name: 'B', qty: 41 }] } }, to); assert.equal(r.j.error, 'too_many');
+    r = await call('POST', '/v1/orders', { spec: { ...spec, people: [{ name: 'A', qty: 0 }] } }, to); assert.equal(r.j.error, 'qty');
+    r = await own('PUT', '/v1/admin/pricing', { acc: { lanyard: 275, breakaway: '', reel: 300, holder: 150, armband: 0 } }); assert.equal(r.j.pricing?.acc?.breakaway ?? r.j.acc?.breakaway, 0);
+    r = await call('POST', '/v1/orders', { spec: { ...spec, acc: { armband: 1 } } }, to); assert.equal(r.j.error, 'acc_off');
+    r = await call('POST', '/v1/orders', { spec: { ...spec, fulfil: 'digital', acc: { lanyard: 3 } } }, to); assert.ok(!r.j.price.lines.some(l => l.acc), 'no accessories with files only');
+    r = await own('PUT', '/v1/admin/pricing', { acc: { lanyard: 250, breakaway: 300, reel: 300, holder: 150, armband: 1300 } });
     // design only: no address, flat price per card, files after payment
     const dspec = { fulfil: 'digital', sides: 2, thick: 40, slot: 'short', contact: { email: 'd@example.com' }, people: [{ name: 'A' }, { name: 'B' }, { name: 'C' }] };
     r = await call('POST', '/v1/orders', { spec: dspec }, to); assert.equal(r.s, 201, 'digital needs no address');
