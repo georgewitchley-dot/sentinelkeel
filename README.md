@@ -134,4 +134,4 @@ Sent through Resend when these variables are set on the service:
 | `MAIL_REPLY_TO` | optional, where customer replies go |
 | `ORDER_ALERT_TO` | optional, owner inbox(es) for new and paid orders, comma separated (up to 5) |
 
-Customer emails: order received (invoice orders), payment received / files ready, printing, shipped (with a tracking link), new tracking number, delivered, cancelled. Owner emails: new invoice order, order paid by card. Every email is stored in `mail_out` (also when email is off, as `off`); the `mail` job retries failed sends with back-off, up to 6 tries. `POST /v1/admin/order` takes `notify: false` to change an order without emailing the customer.
+Customer emails: order received (invoice orders), payment received / files ready, approved for printing, printing, shipped (with a tracking link), new tracking number, delivered, cancelled. Owner emails: new invoice order, order paid by card. Every email is stored in `mail_out` (also when email is off, as `off`); the `mail` job retries failed sends with back-off, up to 6 tries. `POST /v1/admin/order` takes `notify: false` to change an order without emailing the customer.
