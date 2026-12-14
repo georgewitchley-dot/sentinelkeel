@@ -94,6 +94,24 @@ async function migrate() {
     );
     create index if not exists sec_events_at on sec_events(at desc);
     create index if not exists sec_events_account on sec_events(account_id, at desc);
+    create table if not exists mail_out (
+      id          bigserial primary key,
+      dedupe      text unique,
+      order_id    text,
+      kind        text not null,
+      to_addr     text not null,
+      subject     text not null,
+      body_text   text not null,
+      body_html   text not null,
+      status      text not null default 'queued',
+      tries       integer not null default 0,
+      last_error  text not null default '',
+      created_at  timestamptz not null default now(),
+      next_at     timestamptz not null default now(),
+      sent_at     timestamptz
+    );
+    create index if not exists mail_out_order on mail_out(order_id);
+    create index if not exists mail_out_queue on mail_out(status, next_at);
   `);
 }
 
@@ -208,6 +226,14 @@ job('limits', 'Tidy rate-limit counters', 60e3, async () => {
   return `${n} cleared, ${buckets.size} active${guarded() ? ', guarded mode on' : ''}`;
 });
 job('seclog', 'Trim security log (90 days)', 6 * 3600e3, async () => `${rows(await pool.query(`delete from sec_events where at < now() - interval '90 days'`))} trimmed`);
+job('mail', 'Send order emails (retries)', 60e3, async () => {
+  if (!mailOn()) return 'email is off (no RESEND_API_KEY / MAIL_FROM)';
+  const due = (await pool.query(`select id from mail_out where status = 'queued' and next_at <= now() order by id limit 20`)).rows;
+  let sent = 0, failed = 0;
+  for (const m of due) { const ok = await sendMail(m.id); if (ok) sent++; else if (ok === false) failed++; }
+  const w = (await pool.query(`select count(*)::int as n from mail_out where status = 'queued'`)).rows[0].n;
+  return `${sent} sent, ${failed} failed, ${w} waiting`;
+});
 job('health', 'Database check', 5 * 60e3, async () => { const t = Date.now(); await pool.query('select 1'); return `ok in ${Date.now() - t} ms`; });
 function startJobs() {
   setInterval(() => { const now = Date.now(); for (const j of jobs.values()) if (!j.paused && !j.running && j.next <= now) runJob(j); }, 5000).unref();
@@ -257,6 +283,9 @@ const PRICING_DEFAULT = {
   addons: { back: 100, thick: 100, slot: 40, overlay: 100 },
   shipping: { flat: 700, freeOver: 6000 },
   digital: { each: 300 }, // design only: print-ready files, no printing or shipping
+  // Sales tax. off: none. rates: the owner's own rates by US state (basis points, 700 = 7%), on the
+  // ship-to state (design only: the customer's state). stripe: Stripe Tax works it out at checkout.
+  tax: { mode: 'off', rates: {}, shipping: false, digital: true },
 };
 let pricingCache = null;
 async function pricing() {
@@ -280,8 +309,21 @@ function cleanPricing(b, cur) {
   if (b.addons !== undefined) { const a = isObj(b.addons) ? b.addons : {}; p.addons = { back: cents(a.back), thick: cents(a.thick), slot: cents(a.slot), overlay: cents(a.overlay) }; }
   if (b.shipping !== undefined) { const h = isObj(b.shipping) ? b.shipping : {}; p.shipping = { flat: cents(h.flat), freeOver: cents(h.freeOver, 10000000) }; }
   if (b.digital !== undefined) { const g = isObj(b.digital) ? b.digital : {}; p.digital = { each: cents(g.each) }; }
+  if (b.tax !== undefined) {
+    const t = isObj(b.tax) ? b.tax : {}, rates = {};
+    if (!['off', 'rates', 'stripe'].includes(t.mode)) throw bad('tax');
+    const r = isObj(t.rates) ? t.rates : {};
+    if (Object.keys(r).length > 60) throw bad('tax');
+    for (const [k, v] of Object.entries(r)) {
+      const st = String(k).toUpperCase(), bp = Math.round(Number(v));
+      if (!US_STATES.has(st) || !Number.isFinite(bp) || bp < 0 || bp > 2000) throw bad('tax');
+      if (bp) rates[st] = bp;
+    }
+    p.tax = { mode: t.mode, rates, shipping: t.shipping === true, digital: t.digital !== false };
+  }
   return p;
 }
+const US_STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR'.split(' '));
 const str = (v, max) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
 function cleanSpec(s, maxCards) {
   if (!isObj(s)) throw bad('spec');
@@ -297,7 +339,7 @@ function cleanSpec(s, maxCards) {
     orient: one(s.orient, ['vertical', 'horizontal'], 'vertical'),
     sides: s.sides === 2 ? 2 : 1, thick: !digital && s.thick === 40 ? 40 : 30,
     slot: digital ? 'none' : one(s.slot, ['none', 'short', 'long'], 'none'), overlay: digital ? 'none' : one(s.overlay, ['none', 'clear', 'holo'], 'none'),
-    contact: { name: str(c.name, 80), email: str(c.email, 120).toLowerCase(), phone: str(c.phone, 30) },
+    contact: { name: str(c.name, 80), email: str(c.email, 120).toLowerCase(), phone: str(c.phone, 30), state: US_STATES.has(str(c.state, 2).toUpperCase()) ? str(c.state, 2).toUpperCase() : '' },
     ship: { name: str(h.name, 80), company: str(h.company, 80), line1: str(h.line1, 120), line2: str(h.line2, 120), city: str(h.city, 60), state: str(h.state, 30), zip: str(h.zip, 12), country: 'US' },
     notes: str(s.notes, 500), people,
   };
@@ -307,10 +349,19 @@ function cleanSpec(s, maxCards) {
   out.ship.state = out.ship.state.toUpperCase();
   return out;
 }
+// Tax on an order: { taxMode, tax, taxState, taxRate }. Stripe mode is worked out at checkout (tax 0 until paid).
+function taxOf(spec, subtotal, shipping, P) {
+  const T = { ...PRICING_DEFAULT.tax, ...(P.tax || {}) };
+  if (T.mode === 'stripe') return { taxMode: 'stripe', tax: 0, taxState: '', taxRate: 0 };
+  if (T.mode !== 'rates') return { taxMode: 'off', tax: 0, taxState: '', taxRate: 0 };
+  const digital = spec.fulfil === 'digital', st = digital ? spec.contact.state : spec.ship.state;
+  const bp = (digital && !T.digital) ? 0 : (T.rates[st] || 0);
+  return { taxMode: 'rates', tax: Math.round((subtotal + (T.shipping ? shipping : 0)) * bp / 10000), taxState: st || '', taxRate: bp };
+}
 function quote(spec, n, P) {
   if (spec.fulfil === 'digital') {
-    const each = (P.digital || PRICING_DEFAULT.digital).each;
-    return { currency: P.currency, lines: [{ label: 'Card design files (print-ready)', each, qty: n }], subtotal: each * n, shipping: 0, total: each * n, tier: 1 };
+    const each = (P.digital || PRICING_DEFAULT.digital).each, t = taxOf(spec, each * n, 0, P);
+    return { currency: P.currency, lines: [{ label: 'Card design files (print-ready)', each, qty: n }], subtotal: each * n, shipping: 0, ...t, total: each * n + t.tax, tier: 1 };
   }
   const tier = [...P.tiers].reverse().find(t => n >= t.min) || P.tiers[0];
   const a = P.addons, lines = [{ label: 'Printed cards', each: tier.each, qty: n }];
@@ -320,7 +371,8 @@ function quote(spec, n, P) {
   if (spec.overlay !== 'none') lines.push({ label: spec.overlay === 'holo' ? 'Holographic overlay' : 'Clear protective overlay', each: a.overlay, qty: n });
   const subtotal = lines.reduce((t, l) => t + l.each * l.qty, 0);
   const shipping = subtotal >= P.shipping.freeOver ? 0 : P.shipping.flat;
-  return { currency: P.currency, lines, subtotal, shipping, total: subtotal + shipping, tier: tier.min };
+  const t = taxOf(spec, subtotal, shipping, P);
+  return { currency: P.currency, lines, subtotal, shipping, ...t, total: subtotal + shipping + t.tax, tier: tier.min };
 }
 const newOrderId = () => 'SK-' + crypto.randomBytes(5).toString('hex').toUpperCase().slice(0, 8);
 async function stripe(method, path, form) {
@@ -334,16 +386,32 @@ async function stripe(method, path, form) {
 }
 async function checkout(o) {
   const d = {
-    mode: 'payment', client_reference_id: o.id, 'metadata[order]': o.id, customer_email: o.spec.contact.email,
+    mode: 'payment', client_reference_id: o.id, 'metadata[order]': o.id,
     success_url: `${APP_URL}/?order=${o.id}&paid=1`, cancel_url: `${APP_URL}/?order=${o.id}&paid=0`,
   };
+  const auto = o.price.taxMode === 'stripe';
+  if (auto) {
+    // Stripe Tax needs where the order goes: the shipping address for printed cards, the billing address for files.
+    d['automatic_tax[enabled]'] = 'true';
+    if (o.spec.fulfil !== 'digital') {
+      const h = o.spec.ship, c = {
+        email: o.spec.contact.email, name: h.name, 'shipping[name]': h.name, 'shipping[address][line1]': h.line1, 'shipping[address][line2]': h.line2 || '',
+        'shipping[address][city]': h.city, 'shipping[address][state]': h.state, 'shipping[address][postal_code]': h.zip, 'shipping[address][country]': 'US',
+        'metadata[order]': o.id,
+      };
+      const cu = await stripe('POST', '/customers', { data: c, idem: 'sk-cust-' + o.id });
+      d.customer = cu.id;
+    } else { d.customer_email = o.spec.contact.email; d.billing_address_collection = 'required'; }
+  } else d.customer_email = o.spec.contact.email;
   const items = o.price.lines.filter(l => l.each > 0).map(l => ({ name: l.label, amount: l.each, qty: l.qty }));
   if (o.price.shipping) items.push({ name: 'Shipping', amount: o.price.shipping, qty: 1 });
+  if (o.price.tax && !auto) items.push({ name: `Sales tax (${o.price.taxState} ${(o.price.taxRate / 100).toFixed(2).replace(/\.?0+$/, '')}%)`, amount: o.price.tax, qty: 1 });
   items.forEach((it, i) => {
     d[`line_items[${i}][quantity]`] = it.qty;
     d[`line_items[${i}][price_data][currency]`] = o.price.currency;
     d[`line_items[${i}][price_data][unit_amount]`] = it.amount;
     d[`line_items[${i}][price_data][product_data][name]`] = `${it.name} · order ${o.id}`;
+    if (auto) d[`line_items[${i}][price_data][tax_behavior]`] = 'exclusive';
   });
   return stripe('POST', '/checkout/sessions', { data: d, idem: 'sk-order-' + o.id + '-' + o.price.total });
 }
@@ -351,6 +419,11 @@ async function checkout(o) {
 // An order waiting for card payment becomes "new" (printed) or "delivered" (design only: the customer can download).
 // An invoice order keeps its status and gets paid_at; a design-only one is delivered. Already paid: no change (null).
 async function markPaid(o, ev) {
+  const row = await markPaidRow(o, ev);
+  if (row) orderMail(row, 'paid', { by: ev.by }).catch(e => console.error('mail', e));
+  return row;
+}
+async function markPaidRow(o, ev) {
   const hist = st => JSON.stringify([{ at: new Date().toISOString(), ...(st ? { status: st } : {}), ...ev }]);
   const digital = o.spec.fulfil === 'digital';
   if (o.status === 'pay') {
@@ -370,7 +443,15 @@ async function markPaid(o, ev) {
 async function refreshPaid(o) {
   if (o.status !== 'pay' || !o.stripe_session || !STRIPE_KEY) return o;
   const cs = await stripe('GET', '/checkout/sessions/' + encodeURIComponent(o.stripe_session));
-  if (cs.payment_status === 'paid' && cs.amount_total === o.price.total && cs.client_reference_id === o.id) {
+  const auto = o.price.taxMode === 'stripe';
+  const before = auto ? cs.amount_subtotal : cs.amount_total;
+  if (cs.payment_status === 'paid' && before === o.price.total && cs.client_reference_id === o.id) {
+    if (auto) {
+      const tax = Math.max(0, Number(cs.total_details?.amount_tax) || 0), st = str(cs.customer_details?.address?.state, 2).toUpperCase();
+      const price = { ...o.price, tax, taxState: st, total: o.price.total + tax };
+      const r = await pool.query(`update orders set price = $2 where id = $1 and status = 'pay' and (price->>'tax')::int = 0 returning *`, [o.id, price]);
+      if (r.rows[0]) o = r.rows[0];
+    }
     return (await markPaid(o, { by: 'payment' })) || o;
   }
   return o;
@@ -378,6 +459,114 @@ async function refreshPaid(o) {
 const pubOrder = o => ({ id: o.id, status: o.status, cards: o.cards, price: o.price, pay: o.pay, paid_at: o.paid_at, tracking: o.tracking, carrier: o.carrier,
   created_at: o.created_at, updated_at: o.updated_at, design: o.spec.design, kind: o.spec.kind, sides: o.spec.sides, ship: o.spec.ship,
   fulfil: o.spec.fulfil || 'print', files: o.status === 'delivered' && !!(o.file_pages) });
+/* ---------- order emails ---------- */
+// Sent through Resend (https://resend.com) when RESEND_API_KEY and MAIL_FROM are set. Every email is kept in
+// mail_out first, so a failed send is retried by the "mail" job and the owner can see what went out.
+const MAIL_KEY = process.env.RESEND_API_KEY || '';
+const MAIL_API = process.env.MAIL_API_BASE || 'https://api.resend.com'; // override only for tests
+const MAIL_FROM = process.env.MAIL_FROM || '';
+const MAIL_REPLY = process.env.MAIL_REPLY_TO || '';
+const isEmail = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+const ALERT_TO = (process.env.ORDER_ALERT_TO || '').split(',').map(x => x.trim().toLowerCase()).filter(isEmail).slice(0, 5);
+const mailOn = () => !!(MAIL_KEY && MAIL_FROM);
+const mailCfg = () => ({ on: mailOn(), provider: 'Resend', from: MAIL_FROM, replyTo: MAIL_REPLY, alerts: ALERT_TO.length });
+const money = (c, cur = 'usd') => (cur === 'usd' ? '$' : cur.toUpperCase() + ' ') + (c / 100).toFixed(2);
+const escH = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const TRACK = { USPS: 'https://tools.usps.com/go/TrackConfirmAction?tLabels=', UPS: 'https://www.ups.com/track?tracknum=', FedEx: 'https://www.fedex.com/fedextrack/?trknbr=', DHL: 'https://www.dhl.com/us-en/home/tracking/tracking-express.html?submit=1&tracking-id=' };
+const trackUrl = (carrier, t) => TRACK[carrier] && t ? TRACK[carrier] + encodeURIComponent(t.replace(/\s+/g, '')) : '';
+function priceRows(p) {
+  const r = p.lines.map(l => [`${l.label} × ${l.qty}`, money(l.each * l.qty, p.currency)]);
+  if (p.shipping) r.push(['Shipping', money(p.shipping, p.currency)]);
+  else if (p.lines.length && !/files/i.test(p.lines[0].label)) r.push(['Shipping', 'Free']);
+  if (p.tax) r.push([`Sales tax${p.taxState ? ' (' + p.taxState + ')' : ''}`, money(p.tax, p.currency)]);
+  r.push(['Total', money(p.total, p.currency)]);
+  return r;
+}
+// What each email says. Customer kinds: received, paid, files, printing, shipped, tracking, delivered, cancelled.
+// Owner kinds: owner_new, owner_paid.
+function mailBody(kind, o, x = {}) {
+  const id = o.id, p = o.price, digital = o.spec.fulfil === 'digital', name = (o.spec.contact.name || '').split(' ')[0];
+  const link = `${APP_URL}/?order=${id}`, n = `${o.cards} card${o.cards === 1 ? '' : 's'}`;
+  const tr = trackUrl(o.carrier, o.tracking), h = o.spec.ship || {};
+  const addr = digital ? '' : [h.name, h.company, h.line1, h.line2, `${h.city}, ${h.state} ${h.zip}`].filter(Boolean).join('\n');
+  const M = {
+    received: [`Order ${id} received`, `Thank you for your order. We have your ${n} and will email an invoice for ${money(p.total, p.currency)} shortly. ${digital ? 'Your print-ready files unlock as soon as it is paid.' : 'Printing starts once it is paid.'}`, true],
+    paid: [`Payment received for order ${id}`, `Thank you. Payment of ${money(p.total, p.currency)} for your ${n} is in. ${digital ? '' : 'Your cards are now in the print queue. We will email you when they ship.'}`, true],
+    files: [`Your card files are ready (order ${id})`, `Thank you. Payment of ${money(p.total, p.currency)} is in and your print-ready files are ready to download. Open your orders in Sentinel Keel and choose Download files.`, true],
+    printing: [`Your cards are being printed (order ${id})`, `Good news: your ${n} are being printed now. We will email you the tracking number when they ship.`, false],
+    shipped: [`Your cards have shipped (order ${id})`, `Your ${n} are on the way${o.carrier && o.carrier !== 'Other' ? ' with ' + o.carrier : ''}.${o.tracking ? ' Tracking number: ' + o.tracking + '.' : ''}`, false],
+    tracking: [`Tracking for order ${id}`, `Here is the tracking number for your ${n}${o.carrier && o.carrier !== 'Other' ? ' (' + o.carrier + ')' : ''}: ${o.tracking}.`, false],
+    delivered: [`Order ${id} is complete`, digital ? `Your print-ready files are ready to download from your orders in Sentinel Keel.` : `Your order is marked as delivered. Thank you for ordering with Sentinel Keel.`, false],
+    cancelled: [`Order ${id} cancelled`, `Your order ${id} has been cancelled.${o.paid_at ? ' If you paid, your refund follows the refund rules shown at purchase.' : ''} Reply to this email if this is a mistake.`, false],
+    owner_new: [`New order ${id} · ${n} · ${money(p.total, p.currency)}`, `A new ${digital ? 'design-only' : 'printed'} order is in, to be paid by invoice. Send the invoice, then mark it paid in the Command Center.`, true],
+    owner_paid: [`Paid order ${id} · ${n} · ${money(p.total, p.currency)}`, `A ${digital ? 'design-only' : 'printed'} order was paid by card.${digital ? ' The customer can download the files now.' : ' It is ready to print.'}`, true],
+  }[kind];
+  if (!M) throw new Error('mail kind ' + kind);
+  const [subject, lead, showPrice] = M, owner = kind.startsWith('owner_');
+  const rows = showPrice ? priceRows(p) : [];
+  const facts = [['Order', id], ['Cards', String(o.cards)], ...(owner ? [['Customer', [o.spec.contact.name, o.spec.contact.email, o.spec.contact.phone].filter(Boolean).join(' · ')], ['Design', o.spec.design || o.spec.kind || '']] : [])].filter(f => f[1]);
+  const hi = owner ? '' : `Hi${name ? ' ' + name : ''},`;
+  const text = [hi, lead, '', ...facts.map(f => `${f[0]}: ${f[1]}`), ...(rows.length ? ['', ...rows.map(r => `${r[0]}: ${r[1]}`)] : []),
+    ...(addr && (owner || ['received', 'paid', 'shipped'].includes(kind)) ? ['', 'Ship to:', addr] : []), ...(tr ? ['', 'Track it: ' + tr] : []),
+    '', owner ? 'Open the Command Center to handle it.' : 'See your order: ' + link, '', '— Sentinel Keel · sentinelkeel.click'].filter((l, i) => i || l).join('\n');
+  const td = 'padding:6px 0;border-bottom:1px solid #e6e9ee';
+  const html = `<!doctype html><html><body style="margin:0;background:#f3f5f8;font-family:Arial,Helvetica,sans-serif;color:#1d232b">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f5f8;padding:24px 0"><tr><td align="center">
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden">
+<tr><td style="background:#0b0f14;padding:18px 24px;color:#ffd84a;font-weight:bold;font-size:18px;letter-spacing:2px">SENTINEL KEEL</td></tr>
+<tr><td style="padding:24px">
+${hi ? `<p style="margin:0 0 12px">${escH(hi)}</p>` : ''}<p style="margin:0 0 16px;font-size:16px;line-height:1.5">${escH(lead)}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px">${facts.map(f => `<tr><td style="${td};color:#5b6573">${escH(f[0])}</td><td style="${td};text-align:right">${escH(f[1])}</td></tr>`).join('')}</table>
+${rows.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;margin-top:16px">${rows.map((r, i) => `<tr><td style="${td}${i === rows.length - 1 ? ';font-weight:bold;border:0' : ''}">${escH(r[0])}</td><td style="${td};text-align:right${i === rows.length - 1 ? ';font-weight:bold;border:0' : ''}">${escH(r[1])}</td></tr>`).join('')}</table>` : ''}
+${addr && (owner || ['received', 'paid', 'shipped'].includes(kind)) ? `<p style="margin:16px 0 0;font-size:14px;line-height:1.5"><b>Ship to</b><br>${escH(addr).replace(/\n/g, '<br>')}</p>` : ''}
+${tr ? `<p style="margin:20px 0 0"><a href="${escH(tr)}" style="background:#ffd84a;color:#0b0f14;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Track your package</a></p>` : ''}
+${owner ? '' : `<p style="margin:20px 0 0"><a href="${escH(link)}" style="color:#0b5cad">See your order</a></p>`}
+</td></tr><tr><td style="padding:16px 24px;background:#f7f8fa;color:#6b7480;font-size:12px">Sentinel Keel · <a href="${escH(APP_URL)}" style="color:#6b7480">sentinelkeel.click</a>${owner ? '' : ' · Reply to this email with any question about your order.'}</td></tr>
+</table></td></tr></table></body></html>`;
+  return { subject, text, html };
+}
+// Queue the emails for an order event. dedupe keeps one email per order and step, even if a step is repeated.
+async function orderMail(o, ev, x = {}) {
+  const cust = o.spec?.contact?.email, digital = o.spec.fulfil === 'digital', out = [];
+  const add = (kind, to, key) => out.push({ kind, to, key });
+  if (ev === 'placed') { add('received', cust, 'received'); for (const a of ALERT_TO) add('owner_new', a, 'owner_new:' + a); }
+  else if (ev === 'paid') {
+    add(digital ? 'files' : 'paid', cust, 'paid');
+    if (x.by !== 'owner') for (const a of ALERT_TO) add('owner_paid', a, 'owner_paid:' + a);
+  } else if (ev === 'status') {
+    if (['printing', 'shipped', 'cancelled'].includes(x.status) || (x.status === 'delivered' && !digital)) add(x.status, cust, x.status);
+  } else if (ev === 'tracking') add('tracking', cust, 'trk:' + o.tracking);
+  for (const m of out) if (m.to && isEmail(m.to)) await queueMail(o, m.kind, m.to, `${o.id}:${m.key}`);
+}
+async function queueMail(o, kind, to, dedupe) {
+  const b = mailBody(kind, o);
+  const r = await pool.query(`insert into mail_out(dedupe, order_id, kind, to_addr, subject, body_text, body_html, status)
+      values ($1,$2,$3,$4,$5,$6,$7,$8) on conflict (dedupe) do nothing returning id`,
+    [dedupe, o.id, kind, to, b.subject, b.text, b.html, mailOn() ? 'queued' : 'off']);
+  if (r.rows[0] && mailOn()) sendMail(r.rows[0].id).catch(e => console.error('mail', e));
+  return r.rows[0]?.id || null;
+}
+async function sendMail(id) {
+  const m = (await pool.query(`update mail_out set tries = tries + 1, next_at = now() + interval '10 minutes'
+      where id = $1 and status = 'queued' and next_at <= now() returning *`, [id])).rows[0];
+  if (!m) return null;
+  let err = '';
+  try {
+    const r = await fetch(MAIL_API + '/emails', {
+      method: 'POST', headers: { Authorization: 'Bearer ' + MAIL_KEY, 'Content-Type': 'application/json', 'Idempotency-Key': 'sk-mail-' + m.id },
+      body: JSON.stringify({ from: MAIL_FROM, to: [m.to_addr], subject: m.subject, text: m.body_text, html: m.body_html, ...(MAIL_REPLY ? { reply_to: MAIL_REPLY } : {}) }),
+    });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); err = `${r.status} ${String(j.message || j.name || '').slice(0, 150)}`; }
+  } catch (e) { err = String(e.message || e).slice(0, 150); }
+  if (!err) { await pool.query(`update mail_out set status = 'sent', sent_at = now(), last_error = '' where id = $1`, [m.id]); return true; }
+  const giveUp = m.tries >= 6 || /^4(0[0-3]|22)\b/.test(err);
+  await pool.query(`update mail_out set status = $2, last_error = $3, next_at = now() + make_interval(mins => $4) where id = $1`,
+    [m.id, giveUp ? 'failed' : 'queued', err, 2 ** m.tries]);
+  console.error(`mail ${m.id} ${m.kind}: ${err}`);
+  return false;
+}
+const mailOut = m => ({ id: String(m.id), order_id: m.order_id, kind: m.kind, to: m.to_addr, subject: m.subject, status: m.status, tries: m.tries, error: m.last_error, created_at: m.created_at, sent_at: m.sent_at });
+
 function countPages(buf) { const m = buf.toString('latin1').match(/\/Type\s*\/Page(?![s\w])/g); return m ? m.length : 0; }
 function readRaw(req, max) {
   return new Promise((resolve, reject) => {
@@ -634,6 +823,7 @@ const routes = {
     if (!P.open) throw new HttpError(403, 'orders_closed');
     if (limited('order|' + user.id, 20, 3600e3)) throw new HttpError(429, 'slow_down');
     const spec = cleanSpec(body.spec, P.maxCards);
+    if (spec.fulfil === 'digital' && P.tax?.mode === 'rates' && Object.keys(P.tax.rates || {}).length && !spec.contact.state) throw bad('state');
     const n = spec.people.length;
     const previews = (Array.isArray(body.previews) ? body.previews : []).slice(0, n)
       .map(v => typeof v === 'string' && v.length < 60000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v) ? v : null);
@@ -662,6 +852,7 @@ const routes = {
         history = history || $7::jsonb where id = $1`,
       [id, raw, pages, status, pay, sessionId, JSON.stringify([{ at: new Date().toISOString(), status, by: 'customer' }])]);
     console.log(`order ${id}: ${o.cards} card(s), ${o.price.total} cents, ${pay}`);
+    if (status === 'new') orderMail({ ...o, status }, 'placed').catch(e => console.error('mail', e));
     return { id, status, pay, url };
   },
 
@@ -868,9 +1059,10 @@ const routes = {
              or lower(spec->'ship'->>'name') like '%' || $2 || '%' or lower(coalesce(spec->'ship'->>'company','')) like '%' || $2 || '%')
       order by created_at desc limit 300`, [STATUSES.includes(st) ? st : '', term]);
     const c = (await pool.query(`select status, count(*)::int as n from orders where status <> 'draft' group by status`)).rows;
-    const m = (await pool.query(`select coalesce(sum((price->>'total')::int), 0)::bigint as revenue30, count(*)::int as orders30, coalesce(sum(cards),0)::int as cards30
+    const m = (await pool.query(`select coalesce(sum((price->>'total')::int), 0)::bigint as revenue30, count(*)::int as orders30, coalesce(sum(cards),0)::int as cards30,
+        coalesce(sum(coalesce((price->>'tax')::int, 0)), 0)::bigint as tax30
       from orders where paid_at > now() - interval '30 days' or (pay = 'invoice' and status not in ('draft','cancelled') and created_at > now() - interval '30 days')`)).rows[0];
-    return { orders: r.rows, counts: Object.fromEntries(c.map(x => [x.status, x.n])), revenue30: Number(m.revenue30), orders30: m.orders30, cards30: m.cards30, payments: STRIPE_KEY ? 'card' : 'invoice' };
+    return { orders: r.rows, counts: Object.fromEntries(c.map(x => [x.status, x.n])), revenue30: Number(m.revenue30), tax30: Number(m.tax30), orders30: m.orders30, cards30: m.cards30, payments: STRIPE_KEY ? 'card' : 'invoice', email: mailCfg() };
   },
 
   'GET /v1/admin/order': async ({ query }) => {
@@ -878,7 +1070,8 @@ const routes = {
     if (!o) throw new HttpError(404, 'no_order');
     if (o.status === 'pay') o = await refreshPaid(o).catch(() => o);
     const { file, ...rest } = o;
-    return { order: { ...rest, has_file: !!file, file_bytes: file ? file.length : 0 } };
+    const mail = (await pool.query(`select * from mail_out where order_id = $1 order by id`, [o.id])).rows.map(mailOut);
+    return { order: { ...rest, has_file: !!file, file_bytes: file ? file.length : 0 }, mail, email: mailCfg() };
   },
 
   // The print-ready PDF, as stored (binary).
@@ -924,7 +1117,14 @@ const routes = {
     vals.push(JSON.stringify([ev]));
     const r = await pool.query(`update orders set ${[...sets, 'updated_at = now()', `history = history || $${vals.length}::jsonb`].join(', ')} where id = $1 returning *`, vals);
     console.log(`owner: order ${o.id} ${ev.status || 'updated'}`);
-    const { file, ...rest } = r.rows[0];
+    const nu = r.rows[0];
+    if (body.notify !== false) {
+      if (ev.status && ev.status !== o.status) await orderMail(nu, 'status', { status: ev.status }).catch(e => console.error('mail', e));
+      if (nu.tracking && nu.tracking !== o.tracking && nu.status === 'shipped' && !(ev.status === 'shipped' && o.status !== 'shipped'))
+        await orderMail(nu, 'tracking').catch(e => console.error('mail', e));
+      if (ev.status === 'delivered' && o.status !== 'delivered' && o.spec.fulfil === 'digital' && !nu.paid_at) { /* files unlocked by the owner: no receipt */ }
+    }
+    const { file, ...rest } = nu;
     return { order: { ...rest, has_file: !!file, file_bytes: file ? file.length : 0 } };
   },
 
@@ -964,12 +1164,49 @@ const routes = {
     return { events: ev.rows, day: sum, topIps: top, guarded: guarded(), failsNow: guard.fails.length };
   },
 
-  'GET /v1/admin/pricing': async () => ({ pricing: await pricing(), payments: STRIPE_KEY ? 'card' : 'invoice' }),
+  'GET /v1/admin/pricing': async () => ({ pricing: await pricing(), payments: STRIPE_KEY ? 'card' : 'invoice', email: mailCfg() }),
+  // Order emails: settings (read-only, from the server's variables), the last 100 and 7-day counts.
+  'GET /v1/admin/mail': async ({ query }) => {
+    const st = String(query.get('status') || '');
+    const r = await pool.query(`select * from mail_out where ($1 = '' or status = $1) order by id desc limit 100`, [['queued', 'sent', 'failed', 'off'].includes(st) ? st : '']);
+    const c = (await pool.query(`select status, count(*)::int as n from mail_out where created_at > now() - interval '7 days' group by status`)).rows;
+    return { email: mailCfg(), mail: r.rows.map(mailOut), week: Object.fromEntries(c.map(x => [x.status, x.n])) };
+  },
+  // {action: 'test', to} sends a sample; {action: 'resend', id} sends a copy of an email; {action: 'retry', id} retries a failed one.
+  'POST /v1/admin/mail': async ({ body }) => {
+    if (!mailOn()) throw new HttpError(409, 'email_off');
+    if (body.action === 'test') {
+      const to = str(body.to, 120).toLowerCase();
+      if (!isEmail(to)) throw bad('email');
+      const kind = ['received', 'paid', 'files', 'printing', 'shipped', 'delivered', 'cancelled', 'owner_new', 'owner_paid'].includes(body.kind) ? body.kind : 'paid';
+      const sample = { id: 'SK-SAMPLE1', cards: 10, status: 'shipped', carrier: 'USPS', tracking: '9400 1000 0000 0000 0000 00', paid_at: null,
+        price: { currency: 'usd', lines: [{ label: 'Printed cards', each: 700, qty: 10 }, { label: 'Printed back', each: 100, qty: 10 }], subtotal: 8000, shipping: 0, tax: 560, taxState: 'FL', total: 8560 },
+        spec: { fulfil: kind === 'files' ? 'digital' : 'print', design: 'Officer credential', contact: { name: 'Sample Customer', email: to }, ship: { name: 'Sample Customer', line1: '100 Main Street', city: 'Bayview', state: 'FL', zip: '33600' } } };
+      const b = mailBody(kind, sample);
+      const id = (await pool.query(`insert into mail_out(order_id, kind, to_addr, subject, body_text, body_html) values (null, $1, $2, $3, $4, $5) returning id`,
+        ['test_' + kind, to, '[Test] ' + b.subject, b.text, b.html])).rows[0].id;
+      const ok = await sendMail(id);
+      const m = (await pool.query('select * from mail_out where id = $1', [id])).rows[0];
+      return { ok: !!ok, mail: mailOut(m) };
+    }
+    const m = (await pool.query('select * from mail_out where id = $1', [parseInt(body.id, 10) || 0])).rows[0];
+    if (!m) throw new HttpError(404, 'no_mail');
+    if (body.action === 'retry') {
+      if (m.status !== 'failed') throw new HttpError(409, 'not_failed');
+      await pool.query(`update mail_out set status = 'queued', tries = 0, next_at = now() where id = $1`, [m.id]);
+      await sendMail(m.id);
+    } else if (body.action === 'resend') {
+      const n = (await pool.query(`insert into mail_out(order_id, kind, to_addr, subject, body_text, body_html) select order_id, kind, to_addr, subject, body_text, body_html from mail_out where id = $1 returning id`, [m.id])).rows[0];
+      await sendMail(n.id);
+      return { mail: mailOut((await pool.query('select * from mail_out where id = $1', [n.id])).rows[0]) };
+    } else throw bad('action');
+    return { mail: mailOut((await pool.query('select * from mail_out where id = $1', [m.id])).rows[0]) };
+  },
   'PUT /v1/admin/pricing': async ({ body }) => {
     const next = cleanPricing(body, await pricing());
     await pool.query(`insert into settings(key, value) values ('pricing', $1) on conflict (key) do update set value = excluded.value`, [next]);
     pricingCache = null;
-    return { pricing: await pricing(), payments: STRIPE_KEY ? 'card' : 'invoice' };
+    return { pricing: await pricing(), payments: STRIPE_KEY ? 'card' : 'invoice', email: mailCfg() };
   },
 
 };
