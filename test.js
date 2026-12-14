@@ -200,6 +200,33 @@ async function cardMode() {
     await own('PUT', '/v1/admin/settings', { freeExports: 5, presentWm: true });
     await own('POST', '/v1/admin/account', { id: oid, action: 'flags', pro: false });
     console.log('plans, sales and controls passed');
+    // autopilot and security log
+    r = await own('GET', '/v1/admin/autopilot'); assert.equal(r.s, 200); const keys = r.j.jobs.map(j => j.key);
+    for (const k of ['sessions', 'orders', 'files', 'limits', 'seclog', 'health']) assert.ok(keys.includes(k), 'job ' + k);
+    r = await own('POST', '/v1/admin/autopilot', { key: 'health', action: 'run' }); assert.equal(r.s, 200); assert.equal(r.j.job.health, 'ok'); assert.match(r.j.job.result, /^ok in/);
+    r = await own('POST', '/v1/admin/autopilot', { key: 'sessions', action: 'pause' }); assert.equal(r.j.job.paused, true); assert.equal(r.j.job.health, 'paused');
+    r = await own('POST', '/v1/admin/autopilot', { key: 'sessions', action: 'resume' }); assert.equal(r.j.job.paused, false);
+    r = await own('POST', '/v1/admin/autopilot', { key: 'nope', action: 'run' }); assert.equal(r.s, 404);
+    r = await own('POST', '/v1/admin/autopilot', { key: 'health', action: 'boom' }); assert.equal(r.s, 400);
+    await new Promise(z => setTimeout(z, 300));
+    r = await own('GET', '/v1/admin/security?account=' + aid); assert.equal(r.s, 200);
+    const kinds = r.j.events.map(e => e.kind);
+    for (const k of ['register', 'login', 'login_fail', 'admin']) assert.ok(kinds.includes(k), 'logged ' + k);
+    assert.ok(r.j.day.logins >= 1 && r.j.day.failed >= 1 && typeof r.j.guarded === 'boolean');
+    assert.ok(r.j.events.every(e => !/auth|dek|salt/.test(JSON.stringify(e)) || e.kind === 'admin'), 'no secrets in the log');
+    r = await own('GET', '/v1/admin/security?kind=admin'); assert.ok(r.j.events.length && r.j.events.every(e => e.kind === 'admin'));
+    assert.ok(r.j.events.some(e => /autopilot pause|autopilot sessions|autopilot/.test(e.detail)), 'owner actions logged');
+    r = await own('GET', '/v1/admin/security?kind=bogus'); assert.equal(r.s, 400);
+    r = await own('GET', '/v1/admin/overview', null, 'y'.repeat(40)); r = await own('GET', '/v1/admin/security?kind=admin_fail'); assert.ok(r.j.events.length >= 1, 'bad owner token logged');
+    // the customer's own view: their events and devices, addresses shortened
+    r = await call('GET', '/v1/me/security', null, to); assert.equal(r.s, 200); assert.ok(r.j.events.some(e => e.kind === 'register'));
+    assert.ok(r.j.sessions.some(x => x.current), 'this device marked'); assert.ok(r.j.events.every(e => !e.ip || /x$|…$/.test(e.ip)), 'addresses masked');
+    r = await call('GET', '/v1/me/security'); assert.equal(r.s, 401);
+    // a made-up address on the left of X-Forwarded-For is not trusted
+    const xf = await fetch(API + '/v1/login', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '1.2.3.4, 203.0.113.9' }, body: JSON.stringify({ id: oid, auth: h() }) });
+    assert.equal(xf.status, 401); await new Promise(z => setTimeout(z, 200));
+    r = await own('GET', '/v1/admin/security?kind=login_fail&account=' + oid); assert.equal(r.j.events[0].ip, '203.0.113.9', 'last public address used');
+    console.log('autopilot and security log passed');
     console.log('owner routes passed');
   } else console.log('(owner routes skipped: set ADMIN_TOKEN)');
   console.log('API tests passed');

@@ -96,3 +96,19 @@ Card payments against a fake Stripe (only the card-payment checks run in this mo
 STRIPE_SECRET_KEY=sk_test_fake STRIPE_API_BASE=http://localhost:8098 ADMIN_TOKEN=… DATABASE_URL=postgres://… PORT=8099 node server.js
 STRIPE_FAKE_PORT=8098 ADMIN_TOKEN=… node test.js
 ```
+
+## Autopilot and security
+
+The server runs its own background jobs and reports on them (`GET /v1/admin/autopilot`;
+`POST` with `{key, action: run|pause|resume}`): expired sessions, unfinished orders (7 days),
+old print files (90 days), rate-limit counters, the security log (90 days) and a database check.
+
+A security log (`sec_events`) records sign-ins, wrong passwords, lockouts, recoveries, password
+and name changes, sign-out-everywhere, deletions and every owner change or bad owner token.
+It never holds passwords, keys or badge data. The owner reads it at `GET /v1/admin/security`
+(filters: `kind`, `account`, `limit`) with a 24-hour summary and the busiest bad addresses;
+each person sees their own activity and devices at `GET /v1/me/security` (addresses shortened).
+
+When 150 sign-ins fail across the service within 15 minutes, guarded mode cuts each address
+from 60 to 10 tries per 15 minutes until things calm down. The client address is the last
+public entry of `X-Forwarded-For`, so a made-up address cannot dodge the limits.
