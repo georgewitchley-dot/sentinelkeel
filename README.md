@@ -47,7 +47,9 @@ No one with access to the server or database can read badge data or passwords.
 | GET | /v1/admin/order/file?id= | Owner | The print-ready PDF |
 | POST | /v1/admin/order | Owner | `{id, status?, tracking?, carrier?, note?, markPaid?, emailed?}` |
 | POST | /v1/admin/order `{id, markPaid: true, note?}` | Owner | Paid outside Stripe (Cash App through watchkeel.shop): the same paid step as a card payment. `pay` → `new` (printed) or `delivered` (design only, files unlock); an unpaid invoice gets `paid_at`. Closes the open Stripe Checkout. Safe to repeat: `alreadyPaid: true`. `409 not_placed` / `409 cancelled` |
-| GET, PUT | /v1/admin/pricing | Owner | `{open, maxCards, tiers: [{min, each}], addons: {back, thick, slot, overlay}, shipping: {flat, freeOver}}` (cents) |
+| GET, PUT | /v1/admin/pricing | Owner | `{open, maxCards, tiers: [{min, each}], addons: {back, thick, slot, overlay}, shipping: {flat, freeOver}, tax: {mode, rates, shipping, digital}}` (cents; tax rates in basis points by state, 700 = 7%) |
+| GET | /v1/admin/mail?status= | Owner | Order emails: settings, the last 100, 7-day counts by status |
+| POST | /v1/admin/mail | Owner | `{action: 'test', to, kind?}` sends a sample; `{action: 'resend', id}`; `{action: 'retry', id}` (failed only) |
 | GET, PUT | /v1/me | Bearer | The customer's plan (`pro`: clean exports) and product-news choice (`PUT {news}`) |
 | GET | /v1/admin/account?id= | Owner | One account: facts, plan, note, news choice and orders (never badge data) |
 | POST | /v1/admin/account `{action: "flags", pro, note}` | Owner | Give or take clean exports; private note (500 chars) |
@@ -112,3 +114,24 @@ each person sees their own activity and devices at `GET /v1/me/security` (addres
 When 150 sign-ins fail across the service within 15 minutes, guarded mode cuts each address
 from 60 to 10 tries per 15 minutes until things calm down. The client address is the last
 public entry of `X-Forwarded-For`, so a made-up address cannot dodge the limits.
+
+## Sales tax
+
+`pricing.tax.mode`:
+
+- `off` (default): no tax.
+- `rates`: the owner's own rates by US state (`rates: {FL: 700}` = 7%). Printed cards use the ship-to state; design-only orders ask for the customer's state (`contact.state`). `shipping: true` taxes shipping too; `digital: false` leaves design files untaxed. With Stripe the tax is a line item.
+- `stripe`: Stripe Tax works it out at checkout (turn on Stripe Tax and set a default product tax code in the Stripe dashboard). The order price shows tax 0 until paid, then records the tax Stripe charged.
+
+## Order emails
+
+Sent through Resend when these variables are set on the service:
+
+| Variable | Example |
+| --- | --- |
+| `RESEND_API_KEY` | from resend.com (the sending domain must be verified there) |
+| `MAIL_FROM` | `Sentinel Keel <orders@sentinelkeel.click>` |
+| `MAIL_REPLY_TO` | optional, where customer replies go |
+| `ORDER_ALERT_TO` | optional, owner inbox(es) for new and paid orders, comma separated (up to 5) |
+
+Customer emails: order received (invoice orders), payment received / files ready, printing, shipped (with a tracking link), new tracking number, delivered, cancelled. Owner emails: new invoice order, order paid by card. Every email is stored in `mail_out` (also when email is off, as `off`); the `mail` job retries failed sends with back-off, up to 6 tries. `POST /v1/admin/order` takes `notify: false` to change an order without emailing the customer.

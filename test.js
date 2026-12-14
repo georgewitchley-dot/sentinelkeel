@@ -11,19 +11,22 @@ const wrap = () => ({ s: 'AAAA', i: 'BBBB', c: 'CCCC', n: 600000 });
 // Card mode: STRIPE_FAKE_PORT=8098 node test.js, with the server started with
 // STRIPE_SECRET_KEY=sk_test_fake STRIPE_API_BASE=http://localhost:8098 (and ADMIN_TOKEN). Runs only the card-payment checks.
 async function cardMode() {
-  const http = require('http'), ADM = process.env.ADMIN_TOKEN, sessions = {}, expired = [];
+  const http = require('http'), ADM = process.env.ADMIN_TOKEN, sessions = {}, expired = [], mails = [], forms = {};
   const fake = http.createServer((q, s) => { let b = ''; q.on('data', d => b += d); q.on('end', () => {
     const out = o => { s.writeHead(200, { 'Content-Type': 'application/json' }); s.end(JSON.stringify(o)); };
     const m = /^\/v1\/checkout\/sessions(?:\/([^/]+))?(\/expire)?$/.exec(q.url);
     if (q.method === 'POST' && m && !m[1]) { const f = new URLSearchParams(b), id = 'cs_' + c.randomBytes(6).toString('hex');
       let t = 0; for (let i = 0; f.has(`line_items[${i}][quantity]`); i++) t += +f.get(`line_items[${i}][quantity]`) * +f.get(`line_items[${i}][price_data][unit_amount]`);
-      sessions[id] = { id, url: 'https://pay.example/' + id, status: 'open', payment_status: 'unpaid', amount_total: t, client_reference_id: f.get('client_reference_id') }; return out(sessions[id]); }
+      forms[id] = f; sessions[id] = { id, url: 'https://pay.example/' + id, status: 'open', payment_status: 'unpaid', amount_total: t, amount_subtotal: t, client_reference_id: f.get('client_reference_id') }; return out(sessions[id]); }
     if (m && m[1] && m[2]) { expired.push(m[1]); sessions[m[1]].status = 'expired'; return out(sessions[m[1]]); }
     if (m && m[1]) return out(sessions[m[1]]);
+    if (q.method === 'POST' && q.url === '/v1/customers') return out({ id: 'cus_' + c.randomBytes(4).toString('hex'), ...Object.fromEntries(new URLSearchParams(b)) });
+    if (q.method === 'POST' && q.url === '/emails') { const e = JSON.parse(b); mails.push(e); if (e.to[0] === 'bounce@example.com') { s.writeHead(422, { 'Content-Type': 'application/json' }); return s.end('{"message":"invalid"}'); } return out({ id: 'em_' + mails.length }); }
     s.writeHead(404); s.end('{}'); }); }).listen(+process.env.STRIPE_FAKE_PORT);
   const own = (m, p, body) => fetch(API + p, { method: m, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ADM }, body: body ? JSON.stringify(body) : undefined }).then(async x => ({ s: x.status, j: await x.json().catch(() => ({})) }));
   const fakePdf = n => Buffer.from('%PDF-1.4\n' + Array.from({ length: n }, (_, i) => `${3 + i} 0 obj << /Type /Page >> endobj\n`).join('') + '%%EOF\n'.padEnd(120, ' '));
   const put = (id, buf, tk) => fetch(API + '/v1/orders/file?id=' + id, { method: 'PUT', headers: { 'Content-Type': 'application/pdf', Origin: 'https://sentinelkeel.click', Authorization: 'Bearer ' + tk }, body: buf }).then(async x => ({ s: x.status, j: await x.json() }));
+  await own('PUT', '/v1/admin/pricing', { tax: { mode: 'off' } }); // a failed earlier run may have left tax on
   const uid = 'card' + Date.now() % 1e6, w = { s: 'AAAA', i: 'BBBB', c: 'CCCC', n: 600000 };
   let r = await call('POST', '/v1/register', { id: uid, salt: 'c2FsdA==', auth: h(), dek: h(), meta: { v: 2, pw: w, rec: w, codes: [] }, vault: { i: 'a', c: 'b' } }); const tk = r.j.token;
   const dspec = { fulfil: 'digital', sides: 1, contact: { email: 'c@example.com' }, people: [{ name: 'A' }, { name: 'B' }] };
@@ -47,6 +50,35 @@ async function cardMode() {
   const sid = new URL(r.j.url).pathname.slice(1); sessions[sid].payment_status = 'paid';
   r = await own('POST', '/v1/admin/order', { id: p2, markPaid: true, note: 'Paid with Cash App (WK-BBBBBB)' }); assert.equal(r.j.alreadyPaid, true); assert.equal(r.j.order.status, 'new');
   assert.equal(r.j.order.history.at(-1).by, 'payment'); assert.equal(expired.length, 2, 'a card-paid checkout is not closed');
+  // emails (server started with RESEND_API_KEY, MAIL_FROM, MAIL_API_BASE=fake, ORDER_ALERT_TO=owner@example.com)
+  await new Promise(x => setTimeout(x, 300));
+  const to = k => mails.filter(m => m.subject.includes(k));
+  assert.ok(to(d1).some(m => m.to[0] === 'c@example.com' && /files are ready/.test(m.subject)), 'design-only receipt says files are ready');
+  assert.ok(to(p2).some(m => m.to[0] === 'owner@example.com' && /^Paid order/.test(m.subject)), 'owner told about a card-paid order');
+  assert.ok(!to(p1).some(m => /^Paid order/.test(m.subject)), 'no owner alert when the owner marked it paid');
+  r = await own('POST', '/v1/admin/order', { id: p1, status: 'shipped', tracking: '9400 111', carrier: 'USPS' }); await new Promise(x => setTimeout(x, 300));
+  let sh = to(p1).filter(m => /shipped/.test(m.subject)); assert.equal(sh.length, 1); assert.ok(sh[0].html.includes('tools.usps.com') && sh[0].text.includes('9400 111'));
+  r = await own('POST', '/v1/admin/order', { id: p1, tracking: '9400 222' }); await new Promise(x => setTimeout(x, 300));
+  assert.equal(to(p1).filter(m => /^Tracking/.test(m.subject)).length, 1, 'new tracking number emailed');
+  r = await own('POST', '/v1/admin/order', { id: p1, status: 'printing', notify: false }); await new Promise(x => setTimeout(x, 200));
+  assert.equal(to(p1).filter(m => /printed/.test(m.subject)).length, 0, 'notify:false stays quiet');
+  r = await own('GET', '/v1/admin/order?id=' + p1); assert.ok(r.j.mail.every(m => m.status === 'sent'), 'all sent'); assert.equal(r.j.email.on, true);
+  r = await own('POST', '/v1/admin/mail', { action: 'test', to: 'me@example.com', kind: 'shipped' }); assert.equal(r.j.ok, true); assert.ok(mails.at(-1).subject.startsWith('[Test]'));
+  r = await own('POST', '/v1/admin/mail', { action: 'test', to: 'bounce@example.com' }); assert.equal(r.j.ok, false); assert.equal(r.j.mail.status, 'failed', '4xx is not retried');
+  r = await own('POST', '/v1/admin/mail', { action: 'resend', id: r.j.mail.id }); assert.equal(r.s, 200);
+  // Stripe Tax: the checkout asks Stripe to add tax; the tax charged is recorded when paid
+  r = await own('PUT', '/v1/admin/pricing', { tax: { mode: 'stripe' } });
+  r = await call('POST', '/v1/orders', { spec: pspec }, tk); const p3 = r.j.id; assert.equal(r.j.price.taxMode, 'stripe'); r = await put(p3, fakePdf(1), tk);
+  const s3 = new URL(r.j.url).pathname.slice(1); assert.equal(forms[s3].get('automatic_tax[enabled]'), 'true'); assert.ok(forms[s3].get('customer').startsWith('cus_'));
+  assert.equal(forms[s3].get('line_items[0][price_data][tax_behavior]'), 'exclusive');
+  Object.assign(sessions[s3], { payment_status: 'paid', total_details: { amount_tax: 99 }, amount_total: sessions[s3].amount_subtotal + 99, customer_details: { address: { state: 'TX' } } });
+  r = await call('POST', '/v1/orders/confirm', { id: p3 }, tk); assert.equal(r.j.order.status, 'new'); assert.equal(r.j.order.price.tax, 99); assert.equal(r.j.order.price.total, 1600 + 99);
+  // own rates through Stripe: tax is a line item
+  r = await own('PUT', '/v1/admin/pricing', { tax: { mode: 'rates', rates: { TX: 625 } } });
+  r = await call('POST', '/v1/orders', { spec: pspec }, tk); const p4 = r.j.id; r = await put(p4, fakePdf(1), tk); const s4 = new URL(r.j.url).pathname.slice(1);
+  assert.equal(sessions[s4].amount_total, 1600 + 56); assert.ok(/Sales tax \(TX 6.25%\)/.test(forms[s4].get('line_items[2][price_data][product_data][name]')));
+  await own('PUT', '/v1/admin/pricing', { tax: { mode: 'off' } });
+  console.log('card mode: emails and Stripe Tax passed');
   fake.close(); console.log('card mode: owner markPaid passed');
 }
 (async () => {
@@ -181,6 +213,27 @@ async function cardMode() {
     r = await own('POST', '/v1/admin/order', { id: 'SK-NOPE0000', markPaid: true }); assert.equal(r.s, 404);
     r = await own('GET', '/v1/admin/sales?days=30'); assert.equal(r.j.owed.orders, owedNow, 'paid invoices are not owed');
     console.log('owner markPaid (Cash App) passed');
+    // sales tax: own rates by state (basis points), design-only orders use the customer's state
+    r = await own('PUT', '/v1/admin/pricing', { tax: { mode: 'rates', rates: { XX: 500 } } }); assert.equal(r.s, 400, 'unknown state');
+    r = await own('PUT', '/v1/admin/pricing', { tax: { mode: 'rates', rates: { fl: 700, TX: 625 }, shipping: true } }); assert.equal(r.s, 200); assert.equal(r.j.pricing.tax.rates.FL, 700);
+    r = await call('GET', '/v1/pricing'); assert.equal(r.j.tax.mode, 'rates');
+    const one = { ...spec, sides: 1, slot: 'none', people: [{ name: 'Tax One' }] };
+    r = await call('POST', '/v1/orders', { spec: one }, to); assert.equal(r.j.price.tax, Math.round((900 + 700) * 625 / 10000), 'TX tax on cards and shipping'); assert.equal(r.j.price.taxState, 'TX');
+    assert.equal(r.j.price.total, 900 + 700 + r.j.price.tax);
+    r = await call('POST', '/v1/orders', { spec: { ...one, ship: { ...one.ship, state: 'OR' } } }, to); assert.equal(r.j.price.tax, 0, 'no rate set for OR'); assert.equal(r.j.price.total, 1600);
+    r = await call('POST', '/v1/orders', { spec: { ...dspec, people: [{ name: 'D' }] } }, to); assert.equal(r.s, 400); assert.equal(r.j.error, 'state', 'design-only orders need a state when taxed');
+    r = await call('POST', '/v1/orders', { spec: { ...dspec, contact: { ...dspec.contact, state: 'fl' }, people: [{ name: 'D' }] } }, to); assert.equal(r.j.price.tax, 21); assert.equal(r.j.price.total, 321);
+    r = await own('PUT', '/v1/admin/pricing', { tax: { mode: 'stripe' } }); r = await call('POST', '/v1/orders', { spec: one }, to); assert.equal(r.j.price.taxMode, 'stripe'); assert.equal(r.j.price.tax, 0);
+    r = await own('PUT', '/v1/admin/pricing', { tax: { mode: 'off' } }); assert.equal(r.j.pricing.tax.mode, 'off'); assert.equal(r.j.email.on, false);
+    // order emails are recorded even with email off (status "off"), one per order step
+    r = await own('GET', '/v1/admin/order?id=' + ord); const km = r.j.mail.map(m => m.kind + ':' + m.status);
+    assert.ok(km.includes('received:off') && km.includes('shipped:off'), 'received and shipped emails recorded: ' + km.join(','));
+    assert.equal(r.j.mail.find(m => m.kind === 'received').to, 'pat@example.com');
+    r = await own('POST', '/v1/admin/order', { id: ord, status: 'shipped' }); r = await own('GET', '/v1/admin/order?id=' + ord);
+    assert.equal(r.j.mail.filter(m => m.kind === 'shipped').length, 1, 'not sent twice');
+    r = await own('GET', '/v1/admin/mail'); assert.equal(r.s, 200); assert.equal(r.j.email.on, false); assert.ok(r.j.mail.length >= 2);
+    r = await own('POST', '/v1/admin/mail', { action: 'test', to: 'x@example.com' }); assert.equal(r.s, 409, 'email off');
+    console.log('sales tax and order email log passed');
     // customer plan and email choice; owner account detail, plan, sales, recipients, export controls
     r = await call('GET', '/v1/me', null, to); assert.equal(r.s, 200); assert.equal(r.j.pro, false); assert.equal(r.j.email, false);
     r = await call('PUT', '/v1/me', { news: 'yes' }, to); assert.equal(r.s, 400);
