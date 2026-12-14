@@ -8,7 +8,49 @@ async function call(m, p, body, tok, origin = 'https://sentinelkeel.click') {
   return { s: r.status, j: await r.json().catch(() => null), h: r.headers };
 }
 const wrap = () => ({ s: 'AAAA', i: 'BBBB', c: 'CCCC', n: 600000 });
+// Card mode: STRIPE_FAKE_PORT=8098 node test.js, with the server started with
+// STRIPE_SECRET_KEY=sk_test_fake STRIPE_API_BASE=http://localhost:8098 (and ADMIN_TOKEN). Runs only the card-payment checks.
+async function cardMode() {
+  const http = require('http'), ADM = process.env.ADMIN_TOKEN, sessions = {}, expired = [];
+  const fake = http.createServer((q, s) => { let b = ''; q.on('data', d => b += d); q.on('end', () => {
+    const out = o => { s.writeHead(200, { 'Content-Type': 'application/json' }); s.end(JSON.stringify(o)); };
+    const m = /^\/v1\/checkout\/sessions(?:\/([^/]+))?(\/expire)?$/.exec(q.url);
+    if (q.method === 'POST' && m && !m[1]) { const f = new URLSearchParams(b), id = 'cs_' + c.randomBytes(6).toString('hex');
+      let t = 0; for (let i = 0; f.has(`line_items[${i}][quantity]`); i++) t += +f.get(`line_items[${i}][quantity]`) * +f.get(`line_items[${i}][price_data][unit_amount]`);
+      sessions[id] = { id, url: 'https://pay.example/' + id, status: 'open', payment_status: 'unpaid', amount_total: t, client_reference_id: f.get('client_reference_id') }; return out(sessions[id]); }
+    if (m && m[1] && m[2]) { expired.push(m[1]); sessions[m[1]].status = 'expired'; return out(sessions[m[1]]); }
+    if (m && m[1]) return out(sessions[m[1]]);
+    s.writeHead(404); s.end('{}'); }); }).listen(+process.env.STRIPE_FAKE_PORT);
+  const own = (m, p, body) => fetch(API + p, { method: m, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ADM }, body: body ? JSON.stringify(body) : undefined }).then(async x => ({ s: x.status, j: await x.json().catch(() => ({})) }));
+  const fakePdf = n => Buffer.from('%PDF-1.4\n' + Array.from({ length: n }, (_, i) => `${3 + i} 0 obj << /Type /Page >> endobj\n`).join('') + '%%EOF\n'.padEnd(120, ' '));
+  const put = (id, buf, tk) => fetch(API + '/v1/orders/file?id=' + id, { method: 'PUT', headers: { 'Content-Type': 'application/pdf', Origin: 'https://sentinelkeel.click', Authorization: 'Bearer ' + tk }, body: buf }).then(async x => ({ s: x.status, j: await x.json() }));
+  const uid = 'card' + Date.now() % 1e6, w = { s: 'AAAA', i: 'BBBB', c: 'CCCC', n: 600000 };
+  let r = await call('POST', '/v1/register', { id: uid, salt: 'c2FsdA==', auth: h(), dek: h(), meta: { v: 2, pw: w, rec: w, codes: [] }, vault: { i: 'a', c: 'b' } }); const tk = r.j.token;
+  const dspec = { fulfil: 'digital', sides: 1, contact: { email: 'c@example.com' }, people: [{ name: 'A' }, { name: 'B' }] };
+  const pspec = { sides: 1, contact: { email: 'c@example.com' }, ship: { name: 'C', line1: '1 Main St', city: 'Austin', state: 'TX', zip: '78701' }, people: [{ name: 'A' }] };
+  // design only, waiting for card payment -> paid with Cash App -> delivered, files unlock, Stripe checkout closed
+  r = await call('POST', '/v1/orders', { spec: dspec }, tk); const d1 = r.j.id;
+  r = await put(d1, fakePdf(2), tk); assert.equal(r.j.status, 'pay'); assert.ok(r.j.url);
+  r = await own('GET', '/v1/admin/order?id=' + d1); assert.equal(r.j.order.status, 'pay', 'awaiting payment'); assert.equal(r.j.order.price.total, 600);
+  let g = await fetch(API + '/v1/orders/file?id=' + d1, { headers: { Authorization: 'Bearer ' + tk } }); assert.equal(g.status, 409);
+  r = await own('POST', '/v1/admin/order', { id: d1, markPaid: true, note: 'Paid with Cash App (WK-AAAAAA)' }); assert.equal(r.s, 200); assert.equal(r.j.order.status, 'delivered'); assert.ok(r.j.order.paid_at);
+  assert.equal(r.j.order.history.at(-1).by, 'owner'); assert.equal(r.j.order.history.at(-1).status, 'delivered');
+  g = await fetch(API + '/v1/orders/file?id=' + d1, { headers: { Authorization: 'Bearer ' + tk } }); assert.equal(g.headers.get('content-type'), 'application/pdf', 'files unlock');
+  await new Promise(x => setTimeout(x, 200)); assert.equal(expired.length, 1, 'card checkout closed so it cannot be paid twice');
+  r = await own('POST', '/v1/admin/order', { id: d1, markPaid: true, note: 'Paid with Cash App (WK-AAAAAA)' }); assert.equal(r.j.alreadyPaid, true); assert.equal(r.j.order.status, 'delivered');
+  r = await call('POST', '/v1/orders/confirm', { id: d1 }, tk); assert.equal(r.j.order.status, 'delivered'); assert.equal(r.j.order.files, true);
+  // printed, waiting for card payment -> new (print queue)
+  r = await call('POST', '/v1/orders', { spec: pspec }, tk); const p1 = r.j.id; await put(p1, fakePdf(1), tk);
+  r = await own('POST', '/v1/admin/order', { id: p1, markPaid: true }); assert.equal(r.j.order.status, 'new'); assert.ok(r.j.order.paid_at);
+  // paid by card first: markPaid keeps the card payment and reports it as already paid
+  r = await call('POST', '/v1/orders', { spec: pspec }, tk); const p2 = r.j.id; r = await put(p2, fakePdf(1), tk);
+  const sid = new URL(r.j.url).pathname.slice(1); sessions[sid].payment_status = 'paid';
+  r = await own('POST', '/v1/admin/order', { id: p2, markPaid: true, note: 'Paid with Cash App (WK-BBBBBB)' }); assert.equal(r.j.alreadyPaid, true); assert.equal(r.j.order.status, 'new');
+  assert.equal(r.j.order.history.at(-1).by, 'payment'); assert.equal(expired.length, 2, 'a card-paid checkout is not closed');
+  fake.close(); console.log('card mode: owner markPaid passed');
+}
 (async () => {
+  if (process.env.STRIPE_FAKE_PORT) { await cardMode(); console.log('API tests passed'); return; }
   const id = 'Tester' + Date.now() + '@Example.com', auth = h(), dek = h();
   const meta = { v: 2, pw: wrap(), rec: wrap(), codes: [{ ...wrap(), used: 0 }], acct: { id: id.toLowerCase() }, fail: { n: 3 }, rem: 'x', qpin: wrap() };
   let r = await call('GET', '/v1/health'); assert.equal(r.s, 200); assert.equal(r.h.get('access-control-allow-origin'), 'https://sentinelkeel.click');
@@ -120,6 +162,25 @@ const wrap = () => ({ s: 'AAAA', i: 'BBBB', c: 'CCCC', n: 600000 });
     r = await call('GET', '/v1/orders', null, to); const dd = r.j.orders.find(o => o.id === dord); assert.ok(dd.files && dd.fulfil === 'digital');
     r = await own('POST', '/v1/admin/order', { id: ord, status: 'delivered' }); assert.equal(r.s, 400, 'printed orders are not "delivered"');
     console.log('order routes passed');
+    // paid outside Stripe (Cash App via watchkeel.shop): {id, markPaid: true, note} runs the same paid step as a card payment
+    r = await call('POST', '/v1/orders', { spec: { ...dspec, people: [{ name: 'Q' }] } }, to); const cord = r.j.id;
+    r = await own('POST', '/v1/admin/order', { id: cord, markPaid: true, note: 'Paid with Cash App (WK-7F3K9Q)' }); assert.equal(r.s, 409, 'a draft (no file yet) is not marked paid');
+    r = await put(cord, fakePdf(2)); assert.equal(r.j.status, 'new');
+    r = await own('GET', '/v1/admin/order?id=' + cord); assert.equal(r.j.order.price.total, 300, 'price.total is in cents'); assert.equal(r.j.order.spec.contact.email, 'd@example.com'); assert.equal(r.j.order.paid_at, null);
+    r = await own('POST', '/v1/admin/order', { id: cord, markPaid: true, note: 'Paid with Cash App (WK-7F3K9Q)' }); assert.equal(r.s, 200);
+    assert.equal(r.j.order.status, 'delivered', 'design-only files unlock once paid'); assert.ok(r.j.order.paid_at); assert.equal(r.j.alreadyPaid, false);
+    assert.equal(r.j.order.history.at(-1).note, 'Paid with Cash App (WK-7F3K9Q)'); const hl = r.j.order.history.length;
+    g = await fetch(API + '/v1/orders/file?id=' + cord, { headers: { Authorization: 'Bearer ' + to } }); assert.equal(g.headers.get('content-type'), 'application/pdf');
+    r = await own('POST', '/v1/admin/order', { id: cord, markPaid: true, note: 'Paid with Cash App (WK-7F3K9Q)' }); assert.equal(r.s, 200, 'repeat is fine');
+    assert.equal(r.j.alreadyPaid, true); assert.equal(r.j.order.status, 'delivered'); assert.equal(r.j.order.history.length, hl, 'nothing added twice');
+    r = await call('POST', '/v1/orders', { spec: { ...spec, sides: 1, people: [{ name: 'Inv' }] } }, to); const pord = r.j.id; await put(pord, fakePdf(1));
+    r = await own('POST', '/v1/admin/order', { id: pord, markPaid: true }); assert.equal(r.j.order.status, 'new', 'printed invoice order stays in the print queue'); assert.ok(r.j.order.paid_at);
+    r = await own('GET', '/v1/admin/sales?days=30'); const owedNow = r.j.owed.orders;
+    r = await call('POST', '/v1/orders', { spec: { ...spec, sides: 1, people: [{ name: 'X' }] } }, to); const xord = r.j.id; await call('POST', '/v1/orders/cancel', { id: xord }, to);
+    r = await own('POST', '/v1/admin/order', { id: xord, markPaid: true }); assert.equal(r.s, 409, 'cancelled orders are not marked paid'); assert.equal(r.j.error, 'cancelled');
+    r = await own('POST', '/v1/admin/order', { id: 'SK-NOPE0000', markPaid: true }); assert.equal(r.s, 404);
+    r = await own('GET', '/v1/admin/sales?days=30'); assert.equal(r.j.owed.orders, owedNow, 'paid invoices are not owed');
+    console.log('owner markPaid (Cash App) passed');
     // customer plan and email choice; owner account detail, plan, sales, recipients, export controls
     r = await call('GET', '/v1/me', null, to); assert.equal(r.s, 200); assert.equal(r.j.pro, false); assert.equal(r.j.email, false);
     r = await call('PUT', '/v1/me', { news: 'yes' }, to); assert.equal(r.s, 400);

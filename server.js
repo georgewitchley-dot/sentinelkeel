@@ -275,15 +275,31 @@ async function checkout(o) {
   });
   return stripe('POST', '/checkout/sessions', { data: d, idem: 'sk-order-' + o.id + '-' + o.price.total });
 }
+// The one "order is paid" step, for Stripe and for the owner (Cash App through watchkeel.shop, a bank transfer...).
+// An order waiting for card payment becomes "new" (printed) or "delivered" (design only: the customer can download).
+// An invoice order keeps its status and gets paid_at; a design-only one is delivered. Already paid: no change (null).
+async function markPaid(o, ev) {
+  const hist = st => JSON.stringify([{ at: new Date().toISOString(), ...(st ? { status: st } : {}), ...ev }]);
+  const digital = o.spec.fulfil === 'digital';
+  if (o.status === 'pay') {
+    const st = digital ? 'delivered' : 'new';
+    const r = await pool.query(`update orders set status = $3, paid_at = now(), updated_at = now(),
+        history = history || $2::jsonb where id = $1 and status = 'pay' returning *`, [o.id, hist(st), st]);
+    return r.rows[0] || null;
+  }
+  if (o.pay === 'invoice' && !o.paid_at && SOLD_ST.includes(o.status)) {
+    const st = digital && o.status === 'new' ? 'delivered' : o.status;
+    const r = await pool.query(`update orders set status = $3, paid_at = now(), updated_at = now(),
+        history = history || $2::jsonb where id = $1 and paid_at is null and pay = 'invoice' returning *`, [o.id, hist(st !== o.status ? st : null), st]);
+    return r.rows[0] || null;
+  }
+  return null;
+}
 async function refreshPaid(o) {
   if (o.status !== 'pay' || !o.stripe_session || !STRIPE_KEY) return o;
   const cs = await stripe('GET', '/checkout/sessions/' + encodeURIComponent(o.stripe_session));
   if (cs.payment_status === 'paid' && cs.amount_total === o.price.total && cs.client_reference_id === o.id) {
-    const st = o.spec.fulfil === 'digital' ? 'delivered' : 'new';
-    const r = await pool.query(`update orders set status = $3, paid_at = now(), updated_at = now(),
-        history = history || $2::jsonb where id = $1 and status = 'pay' returning *`,
-      [o.id, JSON.stringify([{ at: new Date().toISOString(), status: st, by: 'payment' }]), st]);
-    return r.rows[0] || o;
+    return (await markPaid(o, { by: 'payment' })) || o;
   }
   return o;
 }
@@ -771,6 +787,22 @@ const routes = {
   'POST /v1/admin/order': async ({ body }) => {
     const o = (await pool.query('select * from orders where id = $1', [String(body.id || '')])).rows[0];
     if (!o) throw new HttpError(404, 'no_order');
+    // markPaid on its own: the order is paid outside Stripe (Cash App via watchkeel.shop). Same step as a card payment;
+    // safe to repeat (an order that is already paid is returned unchanged, and the note is not added twice).
+    if (body.markPaid === true && body.status === undefined) {
+      let cur = o;
+      if (cur.status === 'pay') cur = await refreshPaid(cur).catch(() => cur); // paid by card meanwhile? keep that
+      if (cur.status === 'draft' || cur.status === 'cancelled') throw new HttpError(409, cur.status === 'draft' ? 'not_placed' : 'cancelled');
+      const ev = { by: 'owner', paid: 'marked by owner', ...(body.note !== undefined ? { note: str(body.note, 300) } : {}) };
+      const wasPay = cur.status === 'pay';
+      const done = await markPaid(cur, ev);
+      if (done && wasPay && cur.stripe_session && STRIPE_KEY) // close the card checkout so the customer cannot pay twice
+        stripe('POST', '/checkout/sessions/' + encodeURIComponent(cur.stripe_session) + '/expire').catch(() => {});
+      const row = done || (await pool.query('select * from orders where id = $1', [o.id])).rows[0];
+      console.log(`owner: order ${o.id} ${done ? 'marked paid' : 'already paid'}`);
+      const { file, ...rest } = row;
+      return { order: { ...rest, has_file: !!file, file_bytes: file ? file.length : 0 }, alreadyPaid: !done };
+    }
     const sets = [], vals = [o.id], ev = { at: new Date().toISOString(), by: 'owner' };
     if (body.status !== undefined) {
       if (!['new', 'proofed', 'printing', 'shipped', 'delivered', 'cancelled'].includes(body.status)) throw bad('status');
