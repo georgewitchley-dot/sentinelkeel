@@ -84,6 +84,16 @@ async function migrate() {
     );
     create index if not exists orders_account on orders(account_id);
     create index if not exists orders_status on orders(status, created_at desc);
+    create table if not exists sec_events (
+      id          bigserial primary key,
+      at          timestamptz not null default now(),
+      kind        text not null,
+      account_id  text,
+      ip          text,
+      detail      text
+    );
+    create index if not exists sec_events_at on sec_events(at desc);
+    create index if not exists sec_events_account on sec_events(account_id, at desc);
   `);
 }
 
@@ -139,7 +149,69 @@ function limited(key, max, windowMs) {
   return b.n > max;
 }
 function clearLimit(key) { buckets.delete(key); }
-setInterval(() => { const now = Date.now(); for (const [k, b] of buckets) if (b.reset < now) buckets.delete(k); }, 60000).unref();
+function pruneBuckets() { const now = Date.now(); let n = 0; for (const [k, b] of buckets) if (b.reset < now) { buckets.delete(k); n++; } return n; }
+
+/* ---------- security log ---------- */
+// Sign-ins, failures, lockouts, password and recovery changes, owner actions.
+// Never passwords, keys or badge data. Kept 90 days.
+const SEC_KINDS = new Set(['login', 'login_fail', 'lockout', 'register', 'recover', 'recover_fail', 'password', 'rename',
+  'signout_all', 'delete', 'admin', 'admin_fail', 'attack', 'attack_end']);
+function secLog(kind, account, ip, detail) {
+  if (!SEC_KINDS.has(kind)) return;
+  pool.query('insert into sec_events(kind, account_id, ip, detail) values ($1,$2,$3,$4)',
+    [kind, account || null, String(ip || '').slice(0, 64) || null, detail ? String(detail).replace(/[\u0000-\u001f]/g, ' ').slice(0, 200) : null])
+    .catch(e => console.error('sec log', e.message));
+}
+// Many failed sign-ins from everywhere at once: guarded mode. Each address then gets
+// far fewer tries (10 instead of 60 per 15 minutes); real users still get in.
+const ATTACK_FAILS = 150, ATTACK_WINDOW = 15 * 60e3;
+const guard = { fails: [], until: 0 };
+function noteFail(ip) {
+  const now = Date.now();
+  guard.fails.push(now);
+  while (guard.fails.length && guard.fails[0] < now - ATTACK_WINDOW) guard.fails.shift();
+  if (guard.fails.length >= ATTACK_FAILS && guard.until < now) {
+    secLog('attack', null, ip, `${guard.fails.length} failed sign-ins in 15 minutes: guarded mode on`);
+    console.warn('guarded mode on');
+  }
+  if (guard.fails.length >= ATTACK_FAILS) guard.until = now + ATTACK_WINDOW;
+}
+const guarded = () => guard.until > Date.now();
+
+/* ---------- autopilot: supervised background jobs ---------- */
+const jobs = new Map();
+function job(key, name, everyMs, fn) { jobs.set(key, { key, name, every: everyMs, fn, runs: 0, fails: 0, failRow: 0, paused: false, running: false, last: null, lastOk: null, lastErr: '', result: '', next: Date.now() + 5000 }); }
+async function runJob(j) {
+  if (j.running) return false;
+  j.running = true; j.last = new Date().toISOString();
+  try {
+    const out = await j.fn();
+    j.runs++; j.failRow = 0; j.lastOk = j.last; j.lastErr = ''; j.result = String(out ?? 'done').slice(0, 120);
+  } catch (e) {
+    j.runs++; j.fails++; j.failRow++; j.lastErr = String(e && e.message || e).slice(0, 200);
+    console.error('job', j.key, e);
+  } finally { j.running = false; j.next = Date.now() + j.every; }
+  return true;
+}
+const jobOut = j => ({ key: j.key, name: j.name, everySec: Math.round(j.every / 1000), runs: j.runs, fails: j.fails, failRow: j.failRow, paused: j.paused, running: j.running,
+  last: j.last, lastOk: j.lastOk, lastErr: j.lastErr, result: j.result, next: j.paused ? null : new Date(j.next).toISOString(), health: j.paused ? 'paused' : j.failRow >= 3 ? 'failing' : j.failRow ? 'retrying' : j.runs ? 'ok' : 'waiting' });
+const rows = r => r.rowCount || 0;
+job('sessions', 'Sign out expired sessions', 3600e3, async () => `${rows(await pool.query('delete from sessions where expires_at < now()'))} removed`);
+// Unfinished orders go after 7 days; print files 90 days after an order ships or is cancelled.
+job('orders', 'Clear unfinished orders (7 days)', 3600e3, async () =>
+  `${rows(await pool.query(`delete from orders where status in ('draft','pay') and updated_at < now() - interval '7 days'`))} removed`);
+job('files', 'Purge old print files (90 days)', 3600e3, async () =>
+  `${rows(await pool.query(`update orders set file = null where file is not null and status in ('shipped','delivered','cancelled') and updated_at < now() - interval '90 days'`))} purged`);
+job('limits', 'Tidy rate-limit counters', 60e3, async () => {
+  const n = pruneBuckets();
+  if (guard.until && !guarded()) { guard.until = 0; secLog('attack_end', null, null, 'guarded mode off'); }
+  return `${n} cleared, ${buckets.size} active${guarded() ? ', guarded mode on' : ''}`;
+});
+job('seclog', 'Trim security log (90 days)', 6 * 3600e3, async () => `${rows(await pool.query(`delete from sec_events where at < now() - interval '90 days'`))} trimmed`);
+job('health', 'Database check', 5 * 60e3, async () => { const t = Date.now(); await pool.query('select 1'); return `ok in ${Date.now() - t} ms`; });
+function startJobs() {
+  setInterval(() => { const now = Date.now(); for (const j of jobs.values()) if (!j.paused && !j.running && j.next <= now) runJob(j); }, 5000).unref();
+}
 
 /* ---------- sessions ---------- */
 async function newSession(accountId, device) {
@@ -352,7 +424,14 @@ function readJson(req) {
     req.on('error', reject);
   });
 }
-const ipOf = req => (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '';
+// The client address: the last public entry of X-Forwarded-For (our proxy appends the real
+// address; anything to its left was sent by the client and can be made up).
+const privIp = ip => /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|::1$|f[cd][0-9a-f]{2}:|fe80:|::ffff:(10|127|192\.168)\.)/i.test(ip);
+function ipOf(req) {
+  const parts = (req.headers['x-forwarded-for'] || '').split(',').map(x => x.trim()).filter(Boolean);
+  for (let i = parts.length - 1; i >= 0; i--) if (!privIp(parts[i])) return parts[i].slice(0, 64);
+  return parts[0] || req.socket.remoteAddress || '';
+}
 
 /* ---------- routes ---------- */
 const routes = {
@@ -385,21 +464,30 @@ const routes = {
       if (!r.rowCount) { await client.query('rollback'); throw new HttpError(409, 'taken'); }
       await client.query('commit');
     } catch (e) { try { await client.query('rollback'); } catch {} throw e; } finally { client.release(); }
+    secLog('register', id, ip, req.headers['x-device']);
     return { status: 201, body: { token: await newSession(id, req.headers['x-device']), rev: 1 } };
   },
 
   'POST /v1/login': async ({ body, req, ip }) => {
     const id = normId(body.id);
     if (!validId(id) || !isHex64(body.auth)) throw bad();
-    if (limited('ip|' + ip, 60, 900e3)) throw new HttpError(429, 'slow_down');
+    if (limited('ip|' + ip, guarded() ? 10 : 60, 900e3)) throw new HttpError(429, 'slow_down');
     if ((buckets.get('id|' + id)?.n || 0) >= 10 && buckets.get('id|' + id).reset > Date.now()) throw new HttpError(429, 'slow_down');
     const r = await pool.query('select auth_hash, meta, vault, rev, suspended_at from accounts where id = $1', [id]);
     const row = r.rows[0];
     const ok = scryptCheck(body.auth, row ? row.auth_hash : DUMMY) && !!row;
-    if (!ok) { limited('id|' + id, 10, 900e3); throw new HttpError(401, 'wrong'); }
+    if (!ok) {
+      noteFail(ip);
+      if (row) {
+        const locked = limited('id|' + id, 10, 900e3) || buckets.get('id|' + id).n >= 10;
+        secLog(locked ? 'lockout' : 'login_fail', id, ip, locked ? 'too many wrong passwords: paused 15 minutes' : 'wrong password');
+      }
+      throw new HttpError(401, 'wrong');
+    }
     clearLimit('id|' + id);
     if (row.suspended_at) throw new HttpError(403, 'suspended');
     await pool.query('update accounts set last_login = now() where id = $1', [id]);
+    secLog('login', id, ip, req.headers['x-device']);
     return { token: await newSession(id, req.headers['x-device']), meta: row.meta, vault: row.vault, rev: row.rev };
   },
 
@@ -423,8 +511,9 @@ const routes = {
     const r = await pool.query('select dek_hash, meta, vault, rev, suspended_at from accounts where id = $1', [id]);
     const row = r.rows[0];
     const ok = row && crypto.timingSafeEqual(Buffer.from(row.dek_hash, 'hex'), Buffer.from(sha(body.dek), 'hex'));
-    if (!ok) throw new HttpError(401, 'wrong');
+    if (!ok) { noteFail(ip); if (row) secLog('recover_fail', id, ip, 'recovery proof did not match'); throw new HttpError(401, 'wrong'); }
     if (row.suspended_at) throw new HttpError(403, 'suspended');
+    secLog('recover', id, ip, req.headers['x-device']);
     return { token: await newSession(id, req.headers['x-device']), meta: row.meta, vault: row.vault, rev: row.rev };
   },
 
@@ -454,7 +543,7 @@ const routes = {
   },
 
   // Change sign-in name, password (salt + auth), or the key wraps (meta).
-  'PUT /v1/account': async ({ user, body }) => {
+  'PUT /v1/account': async ({ user, body, ip }) => {
     const sets = []; const vals = [user.id]; let newId = null;
     if (body.newId !== undefined) {
       newId = normId(body.newId); if (!validId(newId)) throw bad('bad_id');
@@ -473,6 +562,11 @@ const routes = {
       if (body.auth !== undefined) {
         // a new password signs out every other device
         await pool.query('delete from sessions where account_id = $1 and token_hash <> $2', [r.rows[0].id, user.th]);
+        secLog('password', r.rows[0].id, ip, 'password changed: other devices signed out');
+      }
+      if (newId && newId !== user.id) {
+        await pool.query('update sec_events set account_id = $2 where account_id = $1', [user.id, newId]);
+        secLog('rename', newId, ip, 'sign-in name changed');
       }
       return { ok: true, id: r.rows[0].id, rev: r.rows[0].rev };
     } catch (e) {
@@ -486,17 +580,27 @@ const routes = {
     return { ok: true };
   },
 
-  'POST /v1/logout-all': async ({ user }) => {
+  'POST /v1/logout-all': async ({ user, ip }) => {
     await pool.query('delete from sessions where account_id = $1', [user.id]);
+    secLog('signout_all', user.id, ip, 'signed out everywhere');
     return { ok: true };
   },
 
-  'POST /v1/delete': async ({ user, body }) => {
+  'POST /v1/delete': async ({ user, body, ip }) => {
     if (!isHex64(body.auth)) throw bad();
     const r = await pool.query('select auth_hash from accounts where id = $1', [user.id]);
     if (!r.rows[0] || !scryptCheck(body.auth, r.rows[0].auth_hash)) throw new HttpError(401, 'wrong');
     await pool.query('delete from accounts where id = $1', [user.id]);
+    await pool.query('delete from sec_events where account_id = $1', [user.id]);
+    secLog('delete', null, ip, 'an account was deleted by its owner');
     return { ok: true };
+  },
+
+  // The signed-in person's own recent security activity, and their devices.
+  'GET /v1/me/security': async ({ user }) => {
+    const ev = await pool.query(`select kind, at, ip, detail from sec_events where account_id = $1 order by at desc limit 30`, [user.id]);
+    const ss = await pool.query(`select created_at, device, token_hash = $2 as current from sessions where account_id = $1 and expires_at > now() order by created_at desc limit 20`, [user.id, user.th]);
+    return { events: ev.rows.map(e => ({ ...e, ip: maskIp(e.ip) })), sessions: ss.rows };
   },
 
   // Public: the owner's notice for the app's banner, and whether new sign-ups are open.
@@ -824,6 +928,42 @@ const routes = {
     return { order: { ...rest, has_file: !!file, file_bytes: file ? file.length : 0 } };
   },
 
+  // Autopilot: the server's own background jobs, with run now / pause / resume.
+  'GET /v1/admin/autopilot': async () => ({ jobs: [...jobs.values()].map(jobOut), guarded: guarded(), uptimeSec: Math.round(process.uptime()) }),
+  'POST /v1/admin/autopilot': async ({ body }) => {
+    const j = jobs.get(String(body.key || ''));
+    if (!j) throw new HttpError(404, 'no_job');
+    if (body.action === 'pause') j.paused = true;
+    else if (body.action === 'resume') { j.paused = false; j.next = Date.now(); }
+    else if (body.action === 'run') { if (!(await runJob(j))) throw new HttpError(409, 'running'); }
+    else throw bad('action');
+    return { job: jobOut(j) };
+  },
+  // Security log and a 24-hour summary.
+  'GET /v1/admin/security': async ({ query }) => {
+    const kind = query.get('kind') || '';
+    if (kind && !SEC_KINDS.has(kind)) throw bad('kind');
+    const acct = normId(query.get('account') || '');
+    const lim = Math.min(Math.max(parseInt(query.get('limit'), 10) || 100, 1), 500);
+    const vals = [lim]; const wh = [];
+    if (kind) { vals.push(kind); wh.push(`kind = $${vals.length}`); }
+    if (acct) { vals.push(acct); wh.push(`account_id = $${vals.length}`); }
+    const ev = await pool.query(`select id::text, kind, at, account_id, ip, detail from sec_events ${wh.length ? 'where ' + wh.join(' and ') : ''} order by at desc limit $1`, vals);
+    const sum = (await pool.query(`select
+        count(*) filter (where kind = 'login')::int as logins,
+        count(*) filter (where kind in ('login_fail','recover_fail'))::int as failed,
+        count(*) filter (where kind = 'lockout')::int as lockouts,
+        count(*) filter (where kind = 'register')::int as signups,
+        count(*) filter (where kind in ('password','recover'))::int as recoveries,
+        count(*) filter (where kind = 'admin_fail')::int as owner_fails,
+        count(distinct ip) filter (where kind in ('login_fail','lockout','admin_fail'))::int as bad_ips
+      from sec_events where at > now() - interval '1 day'`)).rows[0];
+    const top = (await pool.query(`select ip, count(*)::int as n from sec_events
+      where at > now() - interval '1 day' and kind in ('login_fail','lockout','recover_fail','admin_fail') and ip is not null
+      group by ip order by n desc limit 5`)).rows;
+    return { events: ev.rows, day: sum, topIps: top, guarded: guarded(), failsNow: guard.fails.length };
+  },
+
   'GET /v1/admin/pricing': async () => ({ pricing: await pricing(), payments: STRIPE_KEY ? 'card' : 'invoice' }),
   'PUT /v1/admin/pricing': async ({ body }) => {
     const next = cleanPricing(body, await pricing());
@@ -835,6 +975,7 @@ const routes = {
 };
 const PUBLIC = new Set(['GET /v1/health', 'GET /v1/notice', 'GET /v1/pricing', 'POST /v1/prelogin', 'POST /v1/register', 'POST /v1/login', 'POST /v1/recover/start', 'POST /v1/recover']);
 const isAdmin = key => key.includes(' /v1/admin/');
+const maskIp = ip => !ip ? '' : ip.includes(':') ? ip.split(':').slice(0, 3).join(':') + ':…' : ip.replace(/\.\d+$/, '.x');
 function adminOk(req) {
   const m = /^Bearer (.+)$/.exec(req.headers.authorization || '');
   if (!ADMIN_TOKEN || !m) return false;
@@ -861,10 +1002,12 @@ const server = http.createServer(async (req, res) => {
       if (o) throw new HttpError(403, 'forbidden');
       const f = buckets.get('admfail|' + ctx.ip);
       if (f && f.n >= 10 && f.reset > Date.now()) throw new HttpError(429, 'slow_down');
-      if (!adminOk(req)) { limited('admfail|' + ctx.ip, 10, 900e3); throw new HttpError(401, 'owner_only'); }
+      if (!adminOk(req)) { limited('admfail|' + ctx.ip, 10, 900e3); secLog('admin_fail', null, ctx.ip, key); throw new HttpError(401, 'owner_only'); }
     } else if (!PUBLIC.has(key)) { ctx.user = await auth(req); if (!ctx.user) throw new HttpError(401, 'signed_out'); }
     if (rawRoute) ctx.raw = await readRaw(req, MAX_PDF);
     const out = await fn(ctx);
+    if (isAdmin(key) && req.method !== 'GET') secLog('admin', ctx.body && typeof ctx.body.id === 'string' ? normId(ctx.body.id).slice(0, 120) : null, ctx.ip,
+      key.replace(' /v1/admin/', ' ') + (ctx.body && ctx.body.action ? ' ' + String(ctx.body.action).slice(0, 20) : ctx.body && ctx.body.markPaid ? ' markPaid' : ctx.body && ctx.body.key ? ' ' + String(ctx.body.key).slice(0, 20) : ''));
     if (out && Buffer.isBuffer(out.pdf)) { res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Length': out.pdf.length }); return res.end(out.pdf); }
     if (out && out.status && out.body) send(res, out.status, out.body); else send(res, 200, out);
   } catch (e) {
@@ -875,14 +1018,7 @@ const server = http.createServer(async (req, res) => {
 });
 server.requestTimeout = 120000;
 
-setInterval(() => {
-  pool.query('delete from sessions where expires_at < now()').catch(() => {});
-  // Unfinished orders go after 7 days; print files 90 days after an order ships or is cancelled.
-  pool.query(`delete from orders where status in ('draft','pay') and updated_at < now() - interval '7 days'`).catch(() => {});
-  pool.query(`update orders set file = null where file is not null and status in ('shipped','delivered','cancelled') and updated_at < now() - interval '90 days'`).catch(() => {});
-}, 3600e3).unref();
-
-migrate().then(() => server.listen(PORT, () => console.log(`Sentinel Keel API on :${PORT}`)))
+migrate().then(() => { startJobs(); server.listen(PORT, () => console.log(`Sentinel Keel API on :${PORT}`)); })
   .catch(e => { console.error('startup failed', e); process.exit(1); });
 
 module.exports = { server };
