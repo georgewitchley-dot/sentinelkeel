@@ -518,7 +518,7 @@ dialog.gal[open]{display:flex;flex-direction:column}
     <div class="panel"><h3>Officers by role</h3><div class="bars" id="ccRoles" style="margin:0;width:100%"></div></div>
     <div class="panel"><h3>Security status</h3><div id="ccSec"></div></div>
     <div class="panel"><h3>Recent activity</h3><ul class="cc-log" id="ccLog"></ul></div>
-    <div class="panel" id="ccDesk"><h3>Desktop app</h3><p class="small" id="ccDeskMsg" style="margin:0">Checking…</p><div class="row" id="ccDeskBtns"></div></div>
+    <div class="panel" id="ccDesk" hidden><h3>Desktop app</h3><p class="small" id="ccDeskMsg" style="margin:0">Checking…</p><div class="row" id="ccDeskBtns"></div></div>
    </div>
   </section>
   <section class="tab simple" id="t-design" role="tabpanel" hidden>
@@ -2611,7 +2611,7 @@ function iconPNG(size,template){const svg=document.querySelector('#sk-logo');con
  return new Promise(res=>{const vb=svg.getAttribute('viewBox')||'0 0 64 64';const inner=svg.innerHTML;
   const src=template?`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><g style="filter:brightness(0)">${inner}</g></svg>`:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${inner}</svg>`;
   const i=new Image();i.onload=()=>{const x=c.getContext('2d');if(!template){const r=size*.22;x.fillStyle='#07090d';x.beginPath();x.roundRect(0,0,size,size,r);x.fill();x.drawImage(i,size*.12,size*.1,size*.76,size*.8)}else x.drawImage(i,0,0,size,size);res(c.toDataURL('image/png'))};i.onerror=()=>res(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)})}
-async function renderDesk(){const m=$('#ccDeskMsg'),bx=$('#ccDeskBtns');if(!m)return;{const h=document.querySelector('#ccDesk h3');if(h)h.textContent=WEBAPP&&!DESK.app?'Get the app':'Desktop app'}bx.replaceChildren();const d=DESK.api;
+async function renderDesk(){const m=$('#ccDeskMsg'),bx=$('#ccDeskBtns');if(!m)return;$('#ccDesk').hidden=!DESK.app;if(!DESK.app)return;{const h=document.querySelector('#ccDesk h3');if(h)h.textContent=WEBAPP&&!DESK.app?'Get the app':'Desktop app'}bx.replaceChildren();const d=DESK.api;
  const btn=(t,f,pri)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(pri)b.className='pri';b.onclick=f;bx.append(b)};
  if(DESK.app){let st={};try{st=await d.permissions.state()}catch(e){}
   const need=['notifications','shortcuts','menu-bar'].filter(k=>st[k]==='prompt'),den=['notifications','shortcuts','menu-bar'].filter(k=>st[k]==='denied');
