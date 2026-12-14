@@ -320,6 +320,62 @@ footer button:hover{color:var(--g);box-shadow:none}
 .oRow button{min-height:36px;font-size:14px}
 .pbar{display:flex;gap:3px;width:180px}.pbar i{flex:1;height:6px;border-radius:3px;background:var(--line)}.pbar i.on{background:var(--g)}
 @media(max-width:900px){.ordWrap{grid-template-columns:1fr}.ordSide{position:static;order:-1}#ordCv{max-height:220px}.steps span{display:none}.steps button{justify-content:center}}
+/* ready-made designs, drafts, simple mode */
+dialog.gal{width:min(1180px,calc(100% - 16px));height:calc(100% - 16px);max-height:none;text-align:center}
+dialog.gal[open]{display:flex;flex-direction:column}
+.galH{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.galH h2{margin:0;font-size:clamp(24px,3.2vw,34px);grid-column:2;grid-row:1}
+#galBack{justify-self:start;grid-column:1;grid-row:1}
+#galX{justify-self:end;grid-column:3;grid-row:1;font-size:28px;width:48px;padding:0;line-height:1}
+.galB{padding:18px clamp(12px,2.4vw,28px) 28px;overflow:auto;flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 18px}
+.chips button{min-height:40px;border-radius:999px;padding:0 16px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--g);color:#0b0d10;border-color:var(--g)}
+.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.excard{display:grid;gap:4px;justify-items:center;align-content:start;padding:12px;min-height:0;height:auto;border-radius:16px;background:linear-gradient(180deg,var(--pan2),var(--pan))}
+.excard .exth{display:grid;place-items:center;width:100%;height:220px;border-radius:12px;background:radial-gradient(70% 60% at 50% 45%,rgba(255,216,74,.12),transparent 70%),var(--stage);padding:10px;margin-bottom:6px}
+.excard canvas{max-width:100%;max-height:198px;width:auto;height:auto;border-radius:8px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6))}
+.excard b{font-size:15px}.excard small{color:var(--mut);font-size:12.5px;font-weight:600}
+.excard .plus{font:800 64px/1 var(--disp);color:var(--g)}
+.excard.blank .exth{border:1px dashed #3a4a5a}
+.gq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,3vw,32px);align-items:start;max-width:1060px;margin:0 auto}
+.gqPrev{position:sticky;top:0;display:grid;justify-items:center;gap:12px;padding:16px;border:1px solid var(--line);border-radius:20px;background:radial-gradient(60% 55% at 50% 45%,rgba(255,216,74,.13),transparent 70%),var(--stage)}
+#gqCv{max-width:100%;max-height:min(60vh,560px);width:auto;height:auto;filter:drop-shadow(0 22px 30px rgba(0,0,0,.75))}
+.gqForm{text-align:left}
+#gqForm{display:grid;gap:12px}
+.gqForm h3{text-align:center;margin:0}
+.gqAct{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ready{margin:0 auto 22px;text-align:left}
+.ready-h{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.ready-h h3{margin:0 0 4px}.ready-h p{margin:0;max-width:60ch}
+.exrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.exrow .excard .exth{height:170px}.exrow .excard canvas{max-height:150px}
+.draftbar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.draftbar .st{border-radius:999px;padding:5px 12px;border:1px solid}
+.draftbar .st.d{color:var(--g);border-color:rgba(255,216,74,.5);background:rgba(255,216,74,.08)}
+.draftbar .st.s{color:var(--ok);border-color:rgba(110,231,168,.45);background:rgba(110,231,168,.08)}
+.draftbar button{min-height:38px;font-size:14px}
+#t-design.simple details.adv{display:none}
+.modebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:0 auto 18px}
+.tpls button canvas{width:auto;max-width:100%;height:96px;border-radius:5px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.tpls button .new{font-size:10.5px;font-weight:800;background:var(--g);color:#101418;border-radius:4px;padding:0 5px}
+.libdrafts{max-width:900px;margin:0 auto 18px;text-align:left}
+.libdrafts .dr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0}
+@media (max-width:700px){
+ nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;gap:0;padding:6px 0 2px;width:100%}
+ nav button{font-size:14.5px;letter-spacing:.03em;padding:4px 2px;min-height:42px;white-space:normal;line-height:1.1}
+ nav button[aria-selected=true]{background:rgba(255,216,74,.08);border-radius:8px 8px 0 0}
+ #stage .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px}
+ #stage .row button{width:100%;padding:0 8px}
+ #stage .row #presentB{grid-column:1/-1}
+ #modeHint{display:none}
+ .modebar{margin-bottom:14px}
+ .tab{padding-left:12px;padding-right:12px}
+ .galH h2{font-size:22px}
+ .gqAct{display:grid;grid-template-columns:1fr;width:100%}
+}
+@media (max-width:820px){.gq{grid-template-columns:1fr}.gqPrev{position:static}#gqCv{max-height:44vh}.exgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.excard .exth{height:170px}.excard canvas{max-height:150px}.ready-h{justify-content:center;text-align:center}.ready-h button{width:100%}}
+
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -440,6 +496,7 @@ footer button:hover{color:var(--g);box-shadow:none}
   <!-- DESIGN -->
   <section class="tab" id="t-command" role="tabpanel">
    <div class="keyfig"><div><h2>Dashboard</h2><p class="lead" id="ccLead">Everything that needs your attention, in one place.</p></div><div class="slab"><b id="ccFig"></b><span id="ccSub"></span></div></div>
+   <div class="panel ready"><div class="ready-h"><div><h3>Ready-made designs</h3><p class="small mut">Pick a finished design, type in the person's details, then save it or order printed cards. No designing needed.</p></div><button type="button" class="pri" id="ccGal">Browse all designs</button></div><div class="exrow" id="ccEx"></div></div>
    <div class="cc-tiles" id="ccTiles"></div>
    <div class="cc-grid">
     <div class="panel"><h3>Needs action</h3><ul class="cc-al" id="ccAlerts"></ul></div>
@@ -458,7 +515,8 @@ footer button:hover{color:var(--g);box-shadow:none}
     <div class="panel" id="ccDesk"><h3>Desktop app</h3><p class="small" id="ccDeskMsg" style="margin:0">Checking…</p><div class="row" id="ccDeskBtns"></div></div>
    </div>
   </section>
-  <section class="tab" id="t-design" role="tabpanel" hidden>
+  <section class="tab simple" id="t-design" role="tabpanel" hidden>
+   <div class="modebar"><div class="seg" id="modeSeg" role="group" aria-label="How much to show"><button type="button" data-mode="simple" aria-pressed="true">Simple</button><button type="button" data-mode="all" aria-pressed="false">All settings</button></div><span class="small mut" id="modeHint">Simple shows the essentials. Switch to All settings for watermarks, the back, colours and printer options.</span></div>
    <div id="ctl">
     <div class="col">
      <details open><summary>Badge holder</summary><div class="f">
@@ -474,7 +532,7 @@ footer button:hover{color:var(--g);box-shadow:none}
       <label for="f-expires">Expires<input id="f-expires" type="date" data-k="expires"></label>
      </div>
     </div></details>
-     <details open><summary>Security officer</summary><div class="f">
+     <details class="adv" open><summary>Security officer</summary><div class="f">
       <p class="small mut" style="margin:0">Role, team, sites and guard licence. Leave these blank for non-security badges.</p>
       <label for="f-role">Role<select id="f-role" data-k="role"><option value="">None</option><option>Officer</option><option>Supervisor</option><option>Administrator</option><option>Owner</option></select></label>
       <div class="rolekey" id="roleKey"></div>
@@ -547,7 +605,8 @@ footer button:hover{color:var(--g);box-shadow:none}
     </div></details>
     </div>
     <div id="stage">
-    <div class="row"><button id="newB">New badge</button><button id="presentB" class="pri" title="Show the badge full screen with a live validity bar">Present badge</button></div>
+    <div class="row"><button id="newB">New badge</button><button id="galB" type="button">Ready-made designs</button><button id="presentB" class="pri" title="Show the badge full screen with a live validity bar">Present badge</button></div>
+    <div class="draftbar" id="draftBar" aria-live="polite"></div>
     <p class="sample-note" id="sampleNote" hidden>Example badge with sample details. Replace them with your own.</p>
     <div class="seg" role="group" aria-label="Side"><button id="sideF" aria-pressed="true">Front</button><button id="sideB" aria-pressed="false">Back</button></div>
     <canvas id="cv" width="638" height="1013" role="img" aria-label="Badge preview"></canvas>
@@ -563,13 +622,13 @@ footer button:hover{color:var(--g);box-shadow:none}
     <div id="todo" class="todo" aria-live="polite"></div>
     </div>
     <div class="col">
-     <details open><summary>Brand kit</summary><div class="f">
+     <details class="adv" open><summary>Brand kit</summary><div class="f">
       <label for="f-brand">Linked brand kit<select id="f-brand"></select></label>
       <p class="lockline" id="brandMsg" hidden></p>
       <div class="row"><button type="button" id="brSave">Save design as a kit</button><button type="button" id="brUnlink" hidden>Unlink</button></div>
      </div></details>
      <details open><summary>Template</summary><div class="tpls" id="tpls"></div></details>
-     <details><summary>Colours &amp; type</summary><div class="f">
+     <details class="adv"><summary>Colours &amp; type</summary><div class="f">
      <div class="colors">
       <label for="f-c1">Header<input id="f-c1" type="color" data-k="c1"></label>
       <label for="f-c2">Access band<input id="f-c2" type="color" data-k="c2"></label>
@@ -582,7 +641,7 @@ footer button:hover{color:var(--g);box-shadow:none}
      <label class="ck"><input type="checkbox" id="f-barcode" data-k="barcode"> Barcode of the ID number (Code 128)</label>
      <label class="ck"><input type="checkbox" id="f-micro" data-k="micro"> Microtext security line</label>
     </div></details>
-     <details open><summary>Background watermark</summary><div class="f">
+     <details class="adv" open><summary>Background watermark</summary><div class="f">
      <label class="ck"><input type="checkbox" id="f-wmon" data-k="wm.on"> Show watermark behind the design</label>
      <label for="f-wmtext">Watermark text <span class="small">({org} {name} {id} {date} fill in automatically)</span><input id="f-wmtext" data-k="wm.text" autocomplete="off"></label>
      <label for="f-wmimg">Or a watermark image<input id="f-wmimg" type="file" accept="image/*" data-f="wm.img"></label>
@@ -594,13 +653,13 @@ footer button:hover{color:var(--g);box-shadow:none}
       <label for="f-wmsz">Size<input id="f-wmsz" type="range" min="14" max="120" step="1" data-k="wm.size"></label>
      </div>
     </div></details>
-     <details><summary>Back of badge</summary><div class="f">
+     <details class="adv"><summary>Back of badge</summary><div class="f">
      <label class="ck"><input type="checkbox" id="f-backon" data-k="back.on"> Design a back side</label>
      <label for="f-backtext">Terms printed on the back<textarea id="f-backtext" data-k="back.text"></textarea></label>
      <label for="f-ret">If found, return to<input id="f-ret" data-k="back.ret" autocomplete="off"></label>
      <label for="f-emerg">Emergency contact<input id="f-emerg" data-k="back.emerg" autocomplete="off"></label>
     </div></details>
-     <details><summary>Card printer</summary><div class="f">
+     <details class="adv"><summary>Card printer</summary><div class="f">
       <label for="pr-model">Printer<select id="pr-model"></select></label>
       <p class="small mut" id="prNote" style="margin:0"></p>
       <label class="ck"><input type="checkbox" id="pr-duplex"> Print both sides (duplex)</label>
@@ -624,6 +683,7 @@ footer button:hover{color:var(--g);box-shadow:none}
     <button id="libCsv">Export list (CSV)</button>
    </div>
    <p class="small mut" id="libCount"></p>
+   <div class="libdrafts panel" id="libDrafts" hidden></div>
    <div id="libGrid"></div>
   </section>
 
@@ -671,6 +731,7 @@ footer button:hover{color:var(--g);box-shadow:none}
       <div class="kinds" id="ordKinds"></div>
       <h3 style="margin-top:18px">Pick a design</h3>
       <div class="ordTpls" id="ordTpls"></div>
+      <p class="small" style="margin:12px 0 0"><button type="button" class="link" id="ordGal">Or start from a ready-made design and fill in one person</button></p>
       <div id="ordOrientBox"><h3 style="margin-top:18px">Orientation</h3>
       <div class="seg" id="ordOrient"><button data-v="vertical">Vertical</button><button data-v="horizontal">Horizontal</button></div></div>
       <p class="small mut">All cards are standard CR80 size (3.375 × 2.125 in), the size of a credit card, and fit every badge holder and card reader.</p>
@@ -904,7 +965,9 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 <li><strong>Recent activity:</strong> the latest entries from the activity log.</li>
 <li><strong>Install the app:</strong> on any phone, tablet or computer, or as a desktop app with extra features. See section 14.</li>
 </ul></section>
-<section class="msec" id="m5"><h3>5. Designing a badge</h3><p>Open the Design tab. The left column holds the badge details, the centre shows a live preview, and the right column holds the look.</p>
+<section class="msec" id="m5"><h3>5. Designing a badge</h3><p>Open the Design tab. The left column holds the badge details, the centre shows a live preview, and the right column holds the look.</p><p><strong>Ready-made designs.</strong> The quickest way to a finished badge. Press <strong>Ready-made designs</strong> on the Dashboard or in Design, pick a design (Executive, Tactical, Sidebar, Photo first, Split panel, Minimal and the classic designs), and type the person's name, title, organization and ID. The preview updates as you type. Then press <strong>Save to library</strong>, or <strong>Order printed cards</strong> to put the person straight into a card order. Add a photo and logo there too; with no logo, Sentinel Keel makes a clean monogram from your organization's initials. The people in the examples are illustrations, not real people.</p>
+<p><strong>Drafts.</strong> <strong>New badge</strong> starts a draft. A draft is not in your library yet, so backing out never leaves half-made badges behind, and pressing New badge again reuses an untouched draft instead of making another. A draft saves to your library on its own once it has a name plus a photo or ID number, or when you press <strong>Save to library</strong>, export it or order it. Unfinished drafts you have typed into are listed at the top of the Library, with Continue and Discard.</p>
+<p><strong>Simple or All settings.</strong> Simple shows only what most badges need: the person, the photo and logo, and the design. Switch to <strong>All settings</strong> for the guard licence, brand kits, colours and fonts, the background watermark, the back of the badge and card printer options.</p>
 <p><strong>Badge details:</strong> name, job title or role, organization, department, event name (event layouts), ID number, access level, issued date and expiry date.</p>
 <p><strong>Templates (14):</strong> Officer credential, Officer credential · navy, Security officer, Patrol officer, Sentinel, Corporate ID, Contractor ID, Visitor pass, Clinical staff, Conference, VIP event, Achievement award, Officer of the month and Service honour. A template sets the layout, colours and typeface. Your details stay.</p>
 <p><strong>Layouts:</strong> Officer credential (CR80), Portrait ID card (CR80), Landscape ID card (CR80), Event badge (4 × 3 in) and Award badge (3 × 4 in).</p>
@@ -1463,6 +1526,32 @@ Riley Novak,Officer,Store Group A,Westgate Depot,NW-004515,D3309912,D,FL,2027-02
 <script>/* qrcode-generator 1.4.4 · Copyright (c) 2009 Kazuhiko Arase · MIT licence · QR Code is a registered trademark of DENSO WAVE INCORPORATED */
 var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(t,r){var e=n("友");if(2!=e.length||38726!=(e[0]<<8|e[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
 </script>
+<dialog id="gal" class="gal" aria-labelledby="galT">
+ <div class="galH"><button type="button" id="galBack" class="link" hidden>← All designs</button><h2 id="galT">Ready-made designs</h2><button type="button" id="galX" aria-label="Close">×</button></div>
+ <div class="galB">
+  <div id="galList"><p class="mut small" style="margin:0 auto 4px;max-width:60ch">Every design here is finished. Pick one, type in the person's details, then save it or order printed cards. No designing needed.</p><div class="chips" id="galCats" role="group" aria-label="Show designs for"></div><div class="exgrid" id="galGrid"></div></div>
+  <div id="galQ" class="gq" hidden>
+   <div class="gqPrev"><div class="seg" id="gqSide" role="group" aria-label="Side"><button type="button" data-side="front" aria-pressed="true">Front</button><button type="button" data-side="back" aria-pressed="false">Back</button></div><canvas id="gqCv" width="638" height="1013" role="img" aria-label="Preview of the finished badge"></canvas><p class="small mut" style="margin:0">This is the finished design. It updates as you type.</p></div>
+   <div class="gqForm">
+    <div id="gqForm">
+     <h3>Your details</h3>
+     <div class="g2"><label for="gqName">Full name<input id="gqName" maxlength="80" autocomplete="off" placeholder="First and last name"></label><label for="gqTitle">Job title<input id="gqTitle" maxlength="80" autocomplete="off"></label></div>
+     <div class="g2"><label for="gqOrg">Organization<input id="gqOrg" maxlength="80" autocomplete="organization"></label><label for="gqDept">Department or site<input id="gqDept" maxlength="80" autocomplete="off"></label></div>
+     <div class="g2"><label for="gqId">ID number<input id="gqId" maxlength="40" autocomplete="off"></label><label for="gqExp">Expires<input id="gqExp" type="date"></label></div>
+     <label for="gqEv" id="gqEvBox">Event name<input id="gqEv" maxlength="80" autocomplete="off"></label>
+     <label for="gqAcc" id="gqAccBox">Access level (the coloured band)<input id="gqAcc" maxlength="40" autocomplete="off"></label>
+     <div class="g2"><label for="gqPhoto">Photo<input id="gqPhoto" type="file" accept="image/*"></label><label for="gqLogo">Logo<input id="gqLogo" type="file" accept="image/*"></label></div>
+     <p class="small mut" id="gqPhotoMsg" style="margin:0"></p>
+     <label class="ck"><input type="checkbox" id="gqMono" checked> No logo? Make one from my organization's initials</label>
+     <div class="err" id="gqErr" role="alert"></div>
+     <div class="gqAct"><button type="button" class="pri" id="gqOrder">Order printed cards</button><button type="button" class="pri" id="gqSave">Save to library</button><button type="button" id="gqTune">Fine-tune in the designer</button></div>
+     <p class="small mut" id="gqNoOrd" hidden style="text-align:center">Event passes and awards print on your own printer: save it, then use Print sheet (PDF) in Design.</p>
+    </div>
+    <div id="gqDone" hidden style="display:grid;gap:12px;text-align:center"><h3>Saved to your library ✓</h3><p id="gqDoneT" style="margin:0"></p><div class="gqAct"><button type="button" class="pri" id="gqAnother">Make another with this design</button><button type="button" id="gqOpen">Open in the designer</button><button type="button" id="gqClose">Done</button></div></div>
+   </div>
+  </div>
+ </div>
+</dialog>
 <dialog id="dlg"><form method="dialog"><div class="dh" id="dlgT"></div><div class="db" id="dlgB"></div><div class="da" id="dlgA"></div></form></dialog>
 
 <script>
@@ -1649,6 +1738,12 @@ const TPL={
  security:{n:'Security officer',layout:'portrait',c1:'#0b0f14',c2:'#3aa37a',bg1:'#f4f6f8',bg2:'#dce3ea',ink:'#0b0f14',font:'Barlow Condensed',sec:true},
  patrol:{n:'Patrol officer',layout:'landscape',c1:'#06080b',c2:'#ffd84a',bg1:'#1b2430',bg2:'#06080b',ink:'#eef2f6',font:'Barlow Condensed',sec:true},
  sentinel:{n:'Sentinel',layout:'portrait',c1:'#07090d',c2:'#ffd84a',bg1:'#1b2430',bg2:'#06080b',ink:'#eef2f6',font:'Barlow Condensed'},
+ exec:{n:'Executive',layout:'portrait',c1:'#0e1b2c',c2:'#c9a227',bg1:'#ffffff',bg2:'#f3f5f8',ink:'#0e1b2c',font:'Manrope',style:'exec',pro:true,shape:'circle'},
+ sidebar:{n:'Sidebar',layout:'portrait',c1:'#0b5cad',c2:'#0b5cad',bg1:'#ffffff',bg2:'#f2f6fb',ink:'#0c1a2b',font:'Inter',style:'sidebar',pro:true},
+ tactical:{n:'Tactical',layout:'portrait',c1:'#111418',c2:'#ffd84a',bg1:'#f4f6f8',bg2:'#e2e7ed',ink:'#111418',font:'Barlow Condensed',sec:true,style:'angle',pro:true},
+ photo:{n:'Photo first',layout:'portrait',c1:'#0f6e6e',c2:'#7fd1c7',bg1:'#ffffff',bg2:'#f1f7f6',ink:'#0c2323',font:'Inter',style:'photo',pro:true},
+ split:{n:'Split panel',layout:'landscape',c1:'#1d2433',c2:'#ff7a1a',bg1:'#ffffff',bg2:'#f3f4f7',ink:'#141a24',font:'Inter',style:'split',pro:true},
+ minimal:{n:'Minimal',layout:'portrait',c1:'#111111',c2:'#111111',bg1:'#ffffff',bg2:'#ffffff',ink:'#111111',font:'Space Grotesk',style:'minimal',pro:true},
  corp:{n:'Corporate ID',layout:'portrait',c1:'#101418',c2:'#ffd84a',bg1:'#ffffff',bg2:'#eef1f4',ink:'#101418',font:'Manrope'},
  contractor:{n:'Contractor ID',layout:'landscape',c1:'#1d4f91',c2:'#ff7a1a',bg1:'#ffffff',bg2:'#eef3f9',ink:'#0f1e2e',font:'Inter',access:'Contractor'},
  visitor:{n:'Visitor pass',layout:'portrait',c1:'#b3261e',c2:'#b3261e',bg1:'#ffffff',bg2:'#fff1ef',ink:'#1a1010',font:'Oswald',access:'VISITOR'},
@@ -1691,7 +1786,7 @@ const ROLES={Officer:'#3aa37a',Supervisor:'#ffd84a',Administrator:'#c7d0da',Owne
 const bandC=b=>b.roleBand&&ROLES[b.role]?ROLES[b.role]:b.c2;
 const licLine=b=>b.lic?`${b.licState?b.licState+' ':''}Licence ${[b.licClass&&'Class '+b.licClass,b.lic].filter(Boolean).join(' · ')}${b.licExp?' · exp '+fmtD(b.licExp):''}`:'';
 const BACK_TEXT='This badge remains the property of the issuing organization. Wear it where it can be seen at all times on site. It is not transferable and must be returned on request or when your role ends. Report a lost badge at once.';
-function blank(t='corp'){const T=TPL[t];return{id:uid(),tpl:t,layout:T.layout,name:'',title:'',org:'',dept:'',event:'',idno:'',issued:today(),expires:'',access:T.access||'',photo:null,pz:1,px:0,py:0,shape:'rounded',logo:null,c1:T.c1,c2:T.c2,bg1:T.bg1,bg2:T.bg2,ink:T.ink,font:T.font,barcode:true,micro:true,wm:{on:!T.cred,text:'{org}',img:null,mode:'tile',opacity:.06,angle:-28,size:30},back:{on:true,text:T.cred?CRED_BACK:T.sec?SEC_BACK:BACK_TEXT,ret:'',emerg:''},role:'',team:'',sites:'',lic:'',licClass:'',licState:'',licExp:'',roleBand:!!T.sec,secBack:!!T.sec,pchk:null,ach:'',achLabel:'',achDetail:'',achIcon:'',frame:'gold',achDate:'',signer:'',badgeNo:'',iss:'01',agencyLic:'',desig:T.cred?'UNARMED':'',desigC:DESIG.UNARMED,lic2:'',lic2Class:'',quals:'',phone:'',addr:'',web:'',verify:'',sup:'',supTitle:'Area supervisor',sigImg:null,backTitle:'Duty & travel authorization',authText:AUTH_TEXT,uniText:UNI_TEXT,ghost:true,created:Date.now(),updated:Date.now()}}
+function blank(t='corp'){const T=TPL[t];return{id:uid(),tpl:t,layout:T.layout,name:'',title:'',org:'',dept:'',event:'',idno:'',issued:today(),expires:'',access:T.access||'',photo:null,pz:1,px:0,py:0,shape:T.shape||'rounded',logo:null,c1:T.c1,c2:T.c2,bg1:T.bg1,bg2:T.bg2,ink:T.ink,font:T.font,barcode:true,micro:true,wm:{on:!T.cred&&!T.pro,text:'{org}',img:null,mode:'tile',opacity:.06,angle:-28,size:30},back:{on:true,text:T.cred?CRED_BACK:T.sec?SEC_BACK:BACK_TEXT,ret:'',emerg:''},role:'',team:'',sites:'',lic:'',licClass:'',licState:'',licExp:'',roleBand:!!T.sec,secBack:!!T.sec,pchk:null,ach:'',achLabel:'',achDetail:'',achIcon:'',frame:'gold',achDate:'',signer:'',badgeNo:'',iss:'01',agencyLic:'',desig:T.cred?'UNARMED':'',desigC:DESIG.UNARMED,lic2:'',lic2Class:'',quals:'',phone:'',addr:'',web:'',verify:'',sup:'',supTitle:'Area supervisor',sigImg:null,backTitle:'Duty & travel authorization',authText:AUTH_TEXT,uniText:UNI_TEXT,ghost:true,created:Date.now(),updated:Date.now()}}
 function sample(){return Object.assign(blank('sentinel'),{sample:true,name:'Jordan Reyes',title:'Field Operations Lead',org:'Northwind Facilities',dept:'Site Services',idno:'NW-004512',access:'Staff · All sites',expires:plusYear(),back:{on:true,text:BACK_TEXT,ret:'Northwind Facilities, 100 Harbor Way, Suite 4',emerg:'Security desk 555-0142'}})}
 function defaultState(){return{v:1,badges:[],brands:[],cur:null,log:[],sessions:[],settings:{operator:'',lockMins:5,hideOnBlur:false,screenWm:{on:true,text:'CONFIDENTIAL · {name} · {date} {time}',opacity:.07},policy:{pinExport:false,pinDelete:true,forceWm:false,forceText:'SPECIMEN',blockLic:true},renewMonths:12,printer:{model:'generic',duplex:true,rot:false,bleed:0,slot:'none',guides:false}}}}
 function migrate(s){const d=defaultState();for(const k of Object.keys(d))if(s[k]==null)s[k]=d[k];s.settings=Object.assign(d.settings,s.settings);s.settings.screenWm=Object.assign(defaultState().settings.screenWm,s.settings.screenWm);s.settings.policy=Object.assign(defaultState().settings.policy,s.settings.policy);s.settings.lockMins=+s.settings.lockMins===0?0:Math.min(MAX_LOCK,Math.max(1,+s.settings.lockMins||5));if(!Array.isArray(s.brands))s.brands=[];s.settings.printer=Object.assign(defaultState().settings.printer,s.settings.printer||{});s.settings.renewMonths=+s.settings.renewMonths||12;s.badges=s.badges.map(b=>{const x=blank(b.tpl&&TPL[b.tpl]?b.tpl:'corp');return Object.assign(x,b,{wm:Object.assign(x.wm,b.wm),back:Object.assign(x.back,b.back)})});return s}
@@ -1748,7 +1843,116 @@ function header(ctx,b,W,hb,text,center){
 }
 function band(ctx,b,W,H,bh,text){const c=bandC(b);if(b.roleBand&&b.role)text=[b.role,text].filter(Boolean).join(' · ');ctx.fillStyle=c;ctx.fillRect(0,H-bh,W,bh);txt(ctx,text,W/2,H-bh/2,{color:on(c),align:'center',base:'middle',maxW:W*.88,size:bh*.48,w:800,f:b.font})}
 function idLine(b){return [b.idno&&'ID '+b.idno,b.expires&&'Expires '+fmtD(b.expires)].filter(Boolean).join('   ·   ')}
+/* ---------- professional styles: TPL[t].style picks a renderer; each draws portrait and landscape ---------- */
+function CAP(ctx,t,x,y,o){if(!t)return;ctx.save();if('letterSpacing' in ctx)ctx.letterSpacing=(o.ls??2)+'px';txt(ctx,String(t).toUpperCase(),x,y,o);ctx.restore()}
+function pairs(ctx,x,y,w,items,ink,center){const L=items.filter(i=>i[1]);if(!L.length)return y;const cw=w/L.length,al=center?'center':'left';
+ L.forEach(([l,v],i)=>{const cx=center?x+cw*i+cw/2:x+cw*i;CAP(ctx,l,cx,y,{color:ink,align:al,maxW:cw-14,size:15,w:700,f:'Inter',alpha:.55,ls:1.6});txt(ctx,v,cx,y+31,{color:ink,align:al,maxW:cw-14,size:24,w:700,f:'Inter'})});return y+31}
+const facts=b=>[['ID number',b.idno],['Expires',b.expires&&fmtD(b.expires)]];
+function lic2(ctx,b,x,y,maxW,ink,al){const l=licLine(b);if(l)txt(ctx,l,x,y,{color:ink,align:al||'left',maxW,size:19,w:700,f:'Inter',alpha:.8});return !!l}
+function ring(ctx,x,y,s,c,w){ctx.save();ctx.fillStyle=c;ctx.beginPath();ctx.arc(x+s/2,y+s/2,s/2+w,0,Math.PI*2);ctx.fill();ctx.restore()}
+function tone(hex,k){const n=parseInt(String(hex).slice(1),16)||0;const f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return '#'+[n>>16&255,n>>8&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')}
+function panel(ctx,c,x,y,w,h){const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,tone(c,1.3));g.addColorStop(1,tone(c,.82));ctx.fillStyle=g;ctx.fillRect(x,y,w,h)}
+function orgTag(ctx,b,x,cy,maxW,color,size,al){const lw=logo(ctx,b,al==='center'?x-maxW/2:x,cy,maxW*.32,size*1.9);
+ if(al==='center'){txt(ctx,b.org||'Organization',x+(lw?lw/2+10:0),cy,{color,align:'center',base:'middle',maxW:maxW-(lw?lw+20:0),size,w:800,f:b.font})}
+ else txt(ctx,b.org||'Organization',x+(lw?lw+18:0),cy,{color,base:'middle',maxW:maxW-(lw?lw+18:0),size,w:800,f:b.font})}
+const STY={
+ exec(ctx,b,W,H){const f=b.font,ink=b.ink,pad=Math.round(Math.min(W,H)*.07);
+  if(b.layout==='portrait'){const ph=Math.round(H*.36);panel(ctx,b.c1,0,0,W,ph);ctx.fillStyle=b.c2;ctx.fillRect(0,ph,W,7);
+   orgTag(ctx,b,W/2,ph*.24,W-2*pad,on(b.c1),34,'center');
+   const ps=Math.round(W*.44),px=(W-ps)/2,py=ph-Math.round(ps*.52);if(b.shape==='circle')ring(ctx,px,py,ps,b.bg1,12);photo(ctx,b,px,py,ps);
+   let y=py+ps+70;txt(ctx,b.name||'Full name',W/2,y,{color:ink,align:'center',maxW:W*.88,size:60,w:800,f});
+   y+=46;CAP(ctx,b.title,W/2,y,{color:lum(b.c1)>.75?ink:b.c1,align:'center',maxW:W*.86,size:27,w:700,f:'Inter',ls:2.5});
+   y+=38;txt(ctx,b.dept,W/2,y,{color:ink,align:'center',maxW:W*.86,size:25,w:500,f,alpha:.62});
+   const bh=Math.round(H*.075);band(ctx,b,W,H,bh,b.access);
+   let by=H-bh-26;if(b.barcode&&b.idno){barcode(ctx,b.idno,(W-W*.6)/2,by-46,W*.6,46);by-=82}
+   if(lic2(ctx,b,W/2,by-2,W*.88,ink,'center'))by-=34;pairs(ctx,pad,by-31-8,W-2*pad,facts(b),ink,true)}
+  else{const pw=Math.round(W*.34),bh=Math.round(H*.11);panel(ctx,b.c1,0,0,pw,H-bh);ctx.fillStyle=b.c2;ctx.fillRect(pw,0,7,H-bh);
+   const ps=Math.round(H*.46),px=pw-ps/2,py=Math.round((H-bh-ps)/2)+18;logo(ctx,b,pad,pad+34,pw*.5,64);if(b.shape==='circle')ring(ctx,px,py,ps,b.bg1,10);photo(ctx,b,px,py,ps);
+   const tx=pw+ps/2+44,tw=W-tx-pad;CAP(ctx,b.org||'Organization',tx,pad+40,{color:lum(b.c1)>.75?ink:b.c1,maxW:tw,size:24,w:800,f:'Inter',ls:2.5});
+   let y=pad+120;txt(ctx,b.name||'Full name',tx,y,{color:ink,maxW:tw,size:54,w:800,f});y+=44;CAP(ctx,b.title,tx,y,{color:ink,maxW:tw,size:24,w:700,f:'Inter',alpha:.8,ls:2});
+   y+=36;txt(ctx,b.dept,tx,y,{color:ink,maxW:tw,size:23,w:500,f,alpha:.6});y+=56;pairs(ctx,tx,y,tw,facts(b),ink);y+=40;lic2(ctx,b,tx,y,tw,ink);
+   if(b.barcode&&b.idno)barcode(ctx,b.idno,tx,H-bh-26-44,Math.min(tw,420),44);band(ctx,b,W,H,bh,b.access)}
+  return true},
+ sidebar(ctx,b,W,H){const f=b.font,ink=b.ink,port=b.layout==='portrait',sw=Math.round(W*(port?.19:.12)),pad=Math.round(Math.min(W,H)*.07);
+  panel(ctx,b.c1,0,0,sw,H);const oc=on(b.c1);logo(ctx,b,sw*.15,sw*.62,sw*.7,sw*.62);
+  ctx.save();ctx.translate(sw/2,H-pad);ctx.rotate(-Math.PI/2);CAP(ctx,b.org||'Organization',0,0,{color:oc,base:'middle',maxW:H-2*pad-sw*1.2,size:sw*.36,w:800,f,ls:4});ctx.restore();
+  const x0=sw+pad,cw=W-x0-pad,bh=Math.round(H*(port?.075:.11)),c=bandC(b);
+  if(port){const ps=Math.round(cw*.66);photo(ctx,b,x0,pad+6,ps);let y=pad+6+ps+66;
+   txt(ctx,b.name||'Full name',x0,y,{color:ink,maxW:cw,size:54,w:800,f});y+=42;CAP(ctx,b.title,x0,y,{color:lum(b.c1)>.75?ink:b.c1,maxW:cw,size:24,w:700,f:'Inter',ls:2});
+   y+=34;txt(ctx,b.dept,x0,y,{color:ink,maxW:cw,size:23,w:500,f,alpha:.62});y+=26;ctx.fillStyle=c;ctx.fillRect(x0,y,64,6);
+   let by=H-bh-26;if(b.barcode&&b.idno){barcode(ctx,b.idno,x0,by-44,cw*.92,44);by-=80}if(lic2(ctx,b,x0,by-2,cw,ink))by-=34;pairs(ctx,x0,Math.max(y+50,by-39),cw,facts(b),ink)}
+  else{const ps=Math.round(H*.5);photo(ctx,b,x0,pad+4,ps);const tx=x0+ps+36,tw=W-tx-pad;let y=pad+50;
+   txt(ctx,b.name||'Full name',tx,y,{color:ink,maxW:tw,size:50,w:800,f});y+=40;CAP(ctx,b.title,tx,y,{color:lum(b.c1)>.75?ink:b.c1,maxW:tw,size:22,w:700,f:'Inter',ls:2});
+   y+=32;txt(ctx,b.dept,tx,y,{color:ink,maxW:tw,size:22,w:500,f,alpha:.62});y+=22;ctx.fillStyle=c;ctx.fillRect(tx,y,56,6);y+=46;pairs(ctx,tx,y,tw,facts(b),ink);y+=38;lic2(ctx,b,tx,y,tw,ink);
+   if(b.barcode&&b.idno)barcode(ctx,b.idno,tx,H-bh-22-40,Math.min(tw,380),40)}
+  let at=b.access;if(b.roleBand&&b.role)at=[b.role,at].filter(Boolean).join(' · ');ctx.fillStyle=c;ctx.fillRect(sw,H-bh,W-sw,bh);txt(ctx,at,sw+(W-sw)/2,H-bh/2,{color:on(c),align:'center',base:'middle',maxW:(W-sw)*.88,size:bh*.46,w:800,f});
+  return true},
+ angle(ctx,b,W,H){const f=b.font,ink=b.ink,pad=Math.round(Math.min(W,H)*.07),oc=on(b.c1);
+  if(b.layout==='portrait'){const a=H*.27,z=H*.37;ctx.fillStyle=b.c1;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W,0);ctx.lineTo(W,a);ctx.lineTo(0,z);ctx.fill();
+   ctx.fillStyle=b.c2;ctx.beginPath();ctx.moveTo(0,z+10);ctx.lineTo(W,a+10);ctx.lineTo(W,a+26);ctx.lineTo(0,z+26);ctx.fill();
+   const lw=logo(ctx,b,pad,pad+30,W*.26,70);CAP(ctx,b.org||'Organization',pad+(lw?lw+18:0),pad+32,{color:oc,base:'middle',maxW:W-2*pad-(lw?lw+18:0),size:32,w:800,f,ls:2});
+   if(b.micro)micro(ctx,(b.org||'Sentinel Keel').toUpperCase(),pad+86,W,oc);
+   const ps=Math.round(W*.44),px=W-pad-ps,py=Math.round(H*.17);photo(ctx,b,px,py,ps);
+   let y=py+ps+72;CAP(ctx,b.name||'Full name',pad,y,{color:ink,maxW:W-2*pad,size:58,w:800,f,ls:1});y+=44;CAP(ctx,b.title,pad,y,{color:ink,maxW:W-2*pad,size:27,w:700,f:'Inter',alpha:.85,ls:2.5});
+   y+=36;txt(ctx,b.dept,pad,y,{color:ink,maxW:W-2*pad,size:24,w:500,f,alpha:.6});
+   const bh=Math.round(H*.085);let by=H-bh-26;if(b.barcode&&b.idno){barcode(ctx,b.idno,pad,by-44,W*.62,44);by-=80}if(lic2(ctx,b,pad,by-2,W-2*pad,ink))by-=34;pairs(ctx,pad,by-39,W-2*pad,facts(b),ink);band(ctx,b,W,H,bh,b.access)}
+  else{const bh=Math.round(H*.11),xa=W*.36,xb=W*.28;ctx.fillStyle=b.c1;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(xa,0);ctx.lineTo(xb,H-bh);ctx.lineTo(0,H-bh);ctx.fill();
+   ctx.fillStyle=b.c2;ctx.beginPath();ctx.moveTo(xa+10,0);ctx.lineTo(xa+26,0);ctx.lineTo(xb+26,H-bh);ctx.lineTo(xb+10,H-bh);ctx.fill();
+   const ps=Math.round(H*.48),px=pad,py=Math.round(H*.25);logo(ctx,b,pad,pad+24,W*.2,56);photo(ctx,b,px,py,ps);
+   const tx=xa+64,tw=W-tx-pad;CAP(ctx,b.org||'Organization',tx,pad+30,{color:ink,maxW:tw,size:26,w:800,f,ls:2,alpha:.85});
+   let y=pad+112;CAP(ctx,b.name||'Full name',tx,y,{color:ink,maxW:tw,size:52,w:800,f,ls:1});y+=42;CAP(ctx,b.title,tx,y,{color:ink,maxW:tw,size:24,w:700,f:'Inter',alpha:.85,ls:2});
+   y+=34;txt(ctx,b.dept,tx,y,{color:ink,maxW:tw,size:22,w:500,f,alpha:.6});y+=54;pairs(ctx,tx,y,tw,facts(b),ink);y+=38;lic2(ctx,b,tx,y,tw,ink);
+   if(b.barcode&&b.idno)barcode(ctx,b.idno,tx,H-bh-22-40,Math.min(tw,400),40);band(ctx,b,W,H,bh,b.access)}
+  return true},
+ photo(ctx,b,W,H){const f=b.font,ink=b.ink,pad=Math.round(Math.min(W,H)*.07),oc=on(b.c1);
+  const pic=(x,y,w,h)=>{coverImg(ctx,b,b.photo,x,y,w,h,0);PH_RECT={x:x+(w-Math.min(w,h))/2,y:y+(h-Math.min(w,h))/2,s:Math.min(w,h),shape:'square'};
+   const g=ctx.createLinearGradient(0,y+h*.55,0,y+h);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=g;ctx.fillRect(x,y+h*.55,w,h*.45)};
+  const chip=(x,y,maxW)=>{const L=img(b.logo);ctx.save();ctx.fillStyle='rgba(255,255,255,.94)';ctx.beginPath();ctx.roundRect(x,y,maxW,64,14);ctx.fill();ctx.restore();
+   const lw=logo(ctx,b,x+14,y+32,maxW*.3,44);txt(ctx,b.org||'Organization',x+14+(lw?lw+12:0),y+33,{color:'#101418',base:'middle',maxW:maxW-28-(lw?lw+12:0),size:24,w:800,f})};
+  if(b.layout==='portrait'){const ph=Math.round(H*.5);pic(0,0,W,ph);chip(pad*.7,pad*.7,Math.min(W*.75,420));
+   panel(ctx,b.c1,0,ph,W,150);txt(ctx,b.name||'Full name',pad,ph+70,{color:oc,maxW:W-2*pad,size:56,w:800,f});CAP(ctx,b.title,pad,ph+118,{color:lum(b.c2)>.35&&lum(b.c1)<.5?b.c2:oc,maxW:W-2*pad,size:25,w:700,f:'Inter',ls:2});
+   let y=ph+150+52;txt(ctx,b.dept,pad,y,{color:ink,maxW:W-2*pad,size:25,w:600,f,alpha:.7});y+=50;pairs(ctx,pad,y,W-2*pad,facts(b),ink);y+=40;lic2(ctx,b,pad,y,W-2*pad,ink);
+   const bh=Math.round(H*.075);if(b.barcode&&b.idno)barcode(ctx,b.idno,pad,H-bh-24-42,W*.6,42);band(ctx,b,W,H,bh,b.access)}
+  else{const pw=Math.round(W*.38),bh=Math.round(H*.11);pic(0,0,pw,H-bh);const tx=pw+pad,tw=W-tx-pad;
+   const lw=logo(ctx,b,tx,pad+26,tw*.3,52);CAP(ctx,b.org||'Organization',tx+(lw?lw+16:0),pad+28,{color:lum(b.c1)>.75?ink:b.c1,base:'middle',maxW:tw-(lw?lw+16:0),size:24,w:800,f:'Inter',ls:2.5});
+   let y=pad+120;txt(ctx,b.name||'Full name',tx,y,{color:ink,maxW:tw,size:54,w:800,f});y+=42;CAP(ctx,b.title,tx,y,{color:ink,maxW:tw,size:24,w:700,f:'Inter',alpha:.8,ls:2});
+   y+=34;txt(ctx,b.dept,tx,y,{color:ink,maxW:tw,size:22,w:500,f,alpha:.6});y+=56;pairs(ctx,tx,y,tw,facts(b),ink);y+=38;lic2(ctx,b,tx,y,tw,ink);
+   if(b.barcode&&b.idno)barcode(ctx,b.idno,tx,H-bh-22-40,Math.min(tw,400),40);band(ctx,b,W,H,bh,b.access)}
+  return true},
+ split(ctx,b,W,H){const f=b.font,ink=b.ink,pad=Math.round(Math.min(W,H)*.07),oc=on(b.c1);
+  if(b.layout==='landscape'){const pw=Math.round(W*.4),bh=Math.round(H*.11);panel(ctx,b.c1,0,0,pw,H);
+   orgTag(ctx,b,pw/2,pad+30,pw-2*pad,oc,26,'center');const ps=Math.round(Math.min(pw-2*pad,H*.56)),px=(pw-ps)/2,py=pad+80;photo(ctx,b,px,py,ps);
+   CAP(ctx,b.roleBand?'':b.role,pw/2,H-pad*.8,{color:oc,align:'center',maxW:pw-2*pad,size:22,w:800,f:'Inter',ls:3});
+   const tx=pw+pad,tw=W-tx-pad;let y=pad+64;txt(ctx,b.name||'Full name',tx,y,{color:ink,maxW:tw,size:52,w:800,f});
+   y+=42;CAP(ctx,b.title,tx,y,{color:lum(b.c2)>.3&&lum(b.c2)<.75?b.c2:ink,maxW:tw,size:24,w:700,f:'Inter',ls:2});y+=34;txt(ctx,b.dept,tx,y,{color:ink,maxW:tw,size:22,w:500,f,alpha:.6});
+   y+=26;ctx.fillStyle=ink;ctx.globalAlpha=.12;ctx.fillRect(tx,y,tw,2);ctx.globalAlpha=1;y+=44;pairs(ctx,tx,y,tw,facts(b),ink);y+=38;lic2(ctx,b,tx,y,tw,ink);
+   if(b.barcode&&b.idno)barcode(ctx,b.idno,tx,H-bh-22-40,Math.min(tw,400),40);
+   let at=b.access;if(b.roleBand&&b.role)at=[b.role,at].filter(Boolean).join(' · ');const c=bandC(b);ctx.fillStyle=c;ctx.fillRect(pw,H-bh,W-pw,bh);txt(ctx,at,pw+(W-pw)/2,H-bh/2,{color:on(c),align:'center',base:'middle',maxW:(W-pw)*.88,size:bh*.46,w:800,f})}
+  else{const ph=Math.round(H*.47);panel(ctx,b.c1,0,0,W,ph);orgTag(ctx,b,W/2,pad+20,W-2*pad,oc,30,'center');
+   const ps=Math.round(W*.5),px=(W-ps)/2,py=ph-ps-30;photo(ctx,b,px,py,ps);
+   let y=ph+76;txt(ctx,b.name||'Full name',W/2,y,{color:ink,align:'center',maxW:W*.88,size:58,w:800,f});y+=44;CAP(ctx,b.title,W/2,y,{color:lum(b.c2)>.3&&lum(b.c2)<.75?b.c2:ink,align:'center',maxW:W*.86,size:26,w:700,f:'Inter',ls:2.5});
+   y+=36;txt(ctx,b.dept,W/2,y,{color:ink,align:'center',maxW:W*.86,size:24,w:500,f,alpha:.6});
+   const bh=Math.round(H*.075);band(ctx,b,W,H,bh,b.access);let by=H-bh-26;if(b.barcode&&b.idno){barcode(ctx,b.idno,(W-W*.6)/2,by-44,W*.6,44);by-=80}
+   if(lic2(ctx,b,W/2,by-2,W*.88,ink,'center'))by-=34;pairs(ctx,pad,by-39,W-2*pad,facts(b),ink,true)}
+  return true},
+ minimal(ctx,b,W,H){const f=b.font,ink=b.ink,pad=Math.round(Math.min(W,H)*.08),c=bandC(b);
+  ctx.fillStyle=c;ctx.fillRect(0,0,W,10);const lw=logo(ctx,b,pad,pad+24,W*.3,54);
+  CAP(ctx,b.org||'Organization',lw?W-pad:pad,pad+26,{color:ink,align:lw?'right':'left',base:'middle',maxW:W-2*pad-(lw?lw+20:0),size:22,w:700,f:'Inter',alpha:.7,ls:3});
+  const rule=(x,y,w)=>{ctx.fillStyle=ink;ctx.globalAlpha=.14;ctx.fillRect(x,y,w,2);ctx.globalAlpha=1};
+  let at=b.access;if(b.roleBand&&b.role)at=[b.role,at].filter(Boolean).join(' · ');
+  const pill=(x,y)=>{if(!at)return;ctx.font=F(800,24,'Inter');const w=Math.min(ctx.measureText(at.toUpperCase()).width+44,W-2*pad);ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y-22,w,44,22);ctx.fill();CAP(ctx,at,x+w/2,y+1,{color:on(c),align:'center',base:'middle',maxW:w-30,size:20,w:800,f:'Inter',ls:2})};
+  if(b.layout==='portrait'){const ps=Math.round(W*.5);photo(ctx,b,pad,pad+70,ps);let y=pad+70+ps+80;
+   txt(ctx,b.name||'Full name',pad,y,{color:ink,maxW:W-2*pad,size:62,w:700,f});y+=46;txt(ctx,b.title,pad,y,{color:ink,maxW:W-2*pad,size:30,w:500,f,alpha:.75});
+   y+=38;txt(ctx,b.dept,pad,y,{color:ink,maxW:W-2*pad,size:25,w:500,f,alpha:.55});y+=30;rule(pad,y,W-2*pad);y+=46;pairs(ctx,pad,y,W-2*pad,facts(b),ink);y+=40;lic2(ctx,b,pad,y,W-2*pad,ink);
+   if(b.barcode&&b.idno)barcode(ctx,b.idno,pad,H-pad-44-70,W*.56,44);pill(pad,H-pad-8)}
+  else{const ps=Math.round(H*.5);photo(ctx,b,pad,pad+70,ps);const tx=pad+ps+44,tw=W-tx-pad;let y=pad+124;
+   txt(ctx,b.name||'Full name',tx,y,{color:ink,maxW:tw,size:54,w:700,f});y+=42;txt(ctx,b.title,tx,y,{color:ink,maxW:tw,size:28,w:500,f,alpha:.75});
+   y+=34;txt(ctx,b.dept,tx,y,{color:ink,maxW:tw,size:23,w:500,f,alpha:.55});y+=26;rule(tx,y,tw);y+=44;pairs(ctx,tx,y,tw,facts(b),ink);y+=36;lic2(ctx,b,tx,y,tw,ink);
+   if(b.barcode&&b.idno)barcode(ctx,b.idno,W-pad-320,H-pad-40,320,40);pill(pad,H-pad-12)}
+  return true}
+};
 function front(ctx,b,W,H){
+ const st=TPL[b.tpl]?.style;if(st&&STY[st]&&STY[st](ctx,b,W,H))return;
  const f=b.font,ink=b.ink;
  if(b.layout==='portrait'){
   const hb=Math.round(H*.17);header(ctx,b,W,hb,b.org||'Organization');
@@ -1991,12 +2195,14 @@ function drawPreview(){
 /* ---------- editor ---------- */
 let hist=[],fut=[],lastSnap=0;
 function snapshot(force){const n=Date.now();if(force||n-lastSnap>700){hist.push(JSON.stringify(cur));if(hist.length>60)hist.shift();fut=[]}lastSnap=n}
-function edit(fn,force){if(!cur)return;snapshot(force);fn(cur);cur.updated=Date.now();thumbs.delete(cur.id);queueDraw();save()}
+function edit(fn,force){if(!cur)return;snapshot(force);fn(cur);cur.updated=Date.now();thumbs.delete(cur.id);if(cur.draft){const was=cur.touched;cur.touched=true;if(cur.name&&(cur.photo||cur.idno)){keepDraft(cur,'name and details added');toast('Saved to your library')}else if(!was)draftUI()}queueDraw();save()}
 function replaceCur(o){const i=state.badges.findIndex(x=>x.id===o.id);if(i>=0)state.badges[i]=o;cur=o;fillForm();queueDraw();save()}
-function fillForm(){if(!cur)return;renderPchk();$$('#ctl [data-k]').forEach(el=>{const v=getp(cur,el.dataset.k);if(el.type==='checkbox')el.checked=!!v;else el.value=v??''});$$('#ctl input[type=file]').forEach(el=>el.value='');brandUI()}
+function fillForm(){if(!cur)return;renderPchk();$$('#ctl [data-k]').forEach(el=>{const v=getp(cur,el.dataset.k);if(el.type==='checkbox')el.checked=!!v;else el.value=v??''});$$('#ctl input[type=file]').forEach(el=>el.value='');brandUI();draftUI()}
 function openBadge(id){const b=state.badges.find(x=>x.id===id);if(!b)return;cur=b;state.cur=id;hist=[];fut=[];side='front';fillForm();queueDraw();save()}
-function renderTpls(){$('#f-ach').innerHTML='<option value="">None</option>'+ACH.map(a=>`<option value="${a.k}">${a.i} ${esc(a.l)}</option>`).join('')+'<option value="custom">Custom award</option>';$('#f-frame').innerHTML=Object.entries(FRAMES).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');$('#tpls').innerHTML=Object.entries(TPL).map(([k,t])=>`<button type="button" data-tpl="${k}" aria-pressed="false"><span class="sw"><i style="background:${t.c1}"></i><i style="background:${t.bg1}"></i><i style="background:${t.c2}"></i></span>${esc(t.n)}</button>`).join('')}
-$('#tpls').addEventListener('click',e=>{const k=e.target.closest('[data-tpl]')?.dataset.tpl;if(!k||!cur||kitLocked(cur))return;const T=TPL[k];edit(b=>{const old=TPL[b.tpl]?.access;Object.assign(b,{tpl:k,layout:T.layout,c1:T.c1,c2:T.c2,bg1:T.bg1,bg2:T.bg2,ink:T.ink,font:T.font});if(T.sec){b.roleBand=true;b.secBack=true;if(b.back.text===BACK_TEXT)b.back.text=SEC_BACK;if(!b.role)b.role='Officer'}if(T.access&&(!b.access||b.access===old||Object.values(TPL).some(x=>x.access===b.access)))b.access=T.access;if(T.cred){b.roleBand=false;b.secBack=false;b.wm.on=false;b.barcode=true;if([BACK_TEXT,SEC_BACK,AWARD_BACK].includes(b.back.text))b.back.text=CRED_BACK;if(!b.desig){b.desig=/\barmed/i.test(b.title)&&!/unarmed/i.test(b.title)?'ARMED':'UNARMED';b.desigC=DESIG[b.desig]}if(!b.access||Object.values(TPL).some(x=>x.access===b.access))b.access=T.access}else if(b.back.text===CRED_BACK)b.back.text=T.sec?SEC_BACK:BACK_TEXT;if(T.award){b.frame=T.frame;b.roleBand=false;b.secBack=false;if(!b.achLabel)setAch(b,T.ach);if(b.access===old||Object.values(TPL).some(x=>x.access===b.access))b.access='';if(b.back.text===BACK_TEXT||b.back.text===SEC_BACK)b.back.text=AWARD_BACK;b.barcode=false}else if(b.back.text===AWARD_BACK)b.back.text=T.sec?SEC_BACK:BACK_TEXT},1);fillForm()});
+function renderTpls(){$('#f-ach').innerHTML='<option value="">None</option>'+ACH.map(a=>`<option value="${a.k}">${a.i} ${esc(a.l)}</option>`).join('')+'<option value="custom">Custom award</option>';$('#f-frame').innerHTML=Object.entries(FRAMES).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');$('#tpls').innerHTML=Object.entries(TPL).map(([k,t])=>`<button type="button" data-tpl="${k}" aria-pressed="false"><span class="tv"></span>${esc(t.n)}${t.pro?' <span class="new">NEW</span>':''}</button>`).join('');tplThumbs()}
+let tplDone=false;
+function tplThumbs(){if(tplDone)return;tplDone=true;for(const e of EXAMPLES){const box=$(`#tpls [data-tpl="${e.k}"] .tv`);if(!box)continue;exCanvas(e).then(cv=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);box.replaceChildren(c)})}}
+$('#tpls').addEventListener('click',e=>{const k=e.target.closest('[data-tpl]')?.dataset.tpl;if(!k||!cur||kitLocked(cur))return;const T=TPL[k];edit(b=>{const old=TPL[b.tpl]?.access;Object.assign(b,{tpl:k,layout:T.layout,c1:T.c1,c2:T.c2,bg1:T.bg1,bg2:T.bg2,ink:T.ink,font:T.font});if(T.shape)b.shape=T.shape;if(T.pro)b.wm.on=false;if(T.sec){b.roleBand=true;b.secBack=true;if(b.back.text===BACK_TEXT)b.back.text=SEC_BACK;if(!b.role)b.role='Officer'}if(T.access&&(!b.access||b.access===old||Object.values(TPL).some(x=>x.access===b.access)))b.access=T.access;if(T.cred){b.roleBand=false;b.secBack=false;b.wm.on=false;b.barcode=true;if([BACK_TEXT,SEC_BACK,AWARD_BACK].includes(b.back.text))b.back.text=CRED_BACK;if(!b.desig){b.desig=/\barmed/i.test(b.title)&&!/unarmed/i.test(b.title)?'ARMED':'UNARMED';b.desigC=DESIG[b.desig]}if(!b.access||Object.values(TPL).some(x=>x.access===b.access))b.access=T.access}else if(b.back.text===CRED_BACK)b.back.text=T.sec?SEC_BACK:BACK_TEXT;if(T.award){b.frame=T.frame;b.roleBand=false;b.secBack=false;if(!b.achLabel)setAch(b,T.ach);if(b.access===old||Object.values(TPL).some(x=>x.access===b.access))b.access='';if(b.back.text===BACK_TEXT||b.back.text===SEC_BACK)b.back.text=AWARD_BACK;b.barcode=false}else if(b.back.text===AWARD_BACK)b.back.text=T.sec?SEC_BACK:BACK_TEXT},1);fillForm()});
 function setAch(b,k){const a=ACH.find(x=>x.k===k);b.ach=k||'';if(!a)return;b.achLabel=a.l;b.achIcon=a.i;if(!b.achDetail||ACH.some(x=>x.d===b.achDetail))b.achDetail=a.d;if(!b.achDate)b.achDate=today()}
 $('#ctl').addEventListener('input',e=>{const el=e.target,k=el.dataset.k;if(!k||!cur)return;if(isStyle(k)&&kitLocked(cur)){fillForm();return}let v=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;edit(b=>{setp(b,k,v);if(['name','org','idno','title'].includes(k))b.sample=false;if(k==='ach'){if(!v){b.achLabel='';b.achIcon='';b.achDetail=''}else setAch(b,v)}if(k==='desig'&&DESIG[v])b.desigC=DESIG[v];if(k==='achLabel'&&b.ach&&b.ach!=='custom'&&v!==ACH.find(x=>x.k===b.ach)?.l)b.ach='custom'});if(k==='desig')$('#f-desigC').value=cur.desigC;if(k==='ach')fillForm();if(k==='achLabel')$('#f-ach').value=cur.ach});
 $('#ctl').addEventListener('change',async e=>{const el=e.target,k=el.dataset.f;if(!k||!el.files?.[0]||!cur)return;const max=k==='photo'?900:k==='logo'?700:500;try{const r=await shrink(el.files[0],max,k==='photo'?'image/jpeg':'image/png');const url=r.url;edit(b=>{setp(b,k,url);if(k==='photo'){b.pz=1;b.px=0;b.py=0;b.pchk=null}if(k==='wm.img')b.wm.on=true},1);fillForm();log('Image added',k==='wm.img'?'watermark image':k);if(k==='photo')runCheck(r.w,r.h)}catch(err){toast('That image could not be read.')}});
@@ -2004,7 +2210,7 @@ $('#ctl').addEventListener('click',e=>{const k=e.target.dataset.clear;if(!k||!cu
 function shrink(file,max,type){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const i=new Image();i.onerror=rej;i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);const x=c.getContext('2d');if(type==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(i,0,0,c.width,c.height);res({url:c.toDataURL(type,.86),w:i.width,h:i.height})};i.src=r.result};r.readAsDataURL(file)})}
 const doUndo=()=>{if(!hist.length)return toast('Nothing to undo');fut.push(JSON.stringify(cur));replaceCur(JSON.parse(hist.pop()))};
 const doRedo=()=>{if(!fut.length)return toast('Nothing to redo');hist.push(JSON.stringify(cur));replaceCur(JSON.parse(fut.pop()))};
-$('#newB').onclick=()=>{const b=blank(cur?.tpl&&TPL[cur.tpl]?cur.tpl:'corp');if(cur){Object.assign(b,JSON.parse(JSON.stringify(pickStyle(cur))));b.brand=cur.brand||null}state.badges.unshift(b);openBadge(b.id);log('Badge created',b.org||'');$('#f-name').focus()};
+$('#newB').onclick=()=>galOpen();
 $('#sideF').onclick=()=>{side='front';queueDraw()};$('#sideB').onclick=()=>{side='back';queueDraw()};
 
 /* ---------- exports ---------- */
@@ -2019,6 +2225,7 @@ async function saveFile(name,data,kind){
  box.innerHTML=`<p>Downloads are not available in this view. ${kind==='image'?'Press and hold or right-click the image to save it, or ':''}open the file in a new tab and save it from there.</p>${kind==='image'?`<img src="${url}" alt="Exported badge" style="max-width:100%;max-height:50vh;justify-self:center">`:''}<a href="${url}" target="_blank" rel="noopener" download="${esc(name)}">Open ${esc(name)}</a>`;
  await modal('Save your file',box,[{v:'ok',t:'Done',p:1}]);setTimeout(()=>URL.revokeObjectURL(url),60000);return true}
 async function canExport(list){
+ for(const b of list)keepDraft(b,'exported');
  for(const b of list){const r=restricted(b);if(r){await modal('Export blocked',`<p>The badge for <b>${esc(b.name||'an unnamed holder')}</b> contains “${esc(r)}”. Sentinel Keel does not make government, military or law-enforcement credentials. See the Acceptable Use Policy.</p>`);return false}}
  if(state.settings.policy.blockLic){const x=list.find(b=>b.licExp&&b.licExp<today());if(x){await modal('Export blocked',`<p>The guard licence of <b>${esc(x.name||'an unnamed officer')}</b> expired on ${esc(fmtD(x.licExp))}. Update the licence date, or turn off this owner rule in Security.</p>`);return false}}
  const bad=list.filter(b=>b.photo&&gradeP(b.pchk)?.worst==='fail');
@@ -2126,10 +2333,11 @@ function pdf(pages){
 const sel=new Set();
 function thumb(b){let t=thumbs.get(b.id);if(!t){const big=canvasFor(b,'front');t=document.createElement('canvas');const s=Math.min(320/big.width,320/big.height);t.width=Math.round(big.width*s);t.height=Math.round(big.height*s);t.getContext('2d').drawImage(big,0,0,t.width,t.height);thumbs.set(b.id,t)}const c=document.createElement('canvas');c.width=t.width;c.height=t.height;c.getContext('2d').drawImage(t,0,0);return c}
 function renderLib(){
- const q=$('#libQ').value.trim().toLowerCase();const list=state.badges.filter(b=>!q||[b.name,b.org,b.idno,b.title,b.dept,b.access].join(' ').toLowerCase().includes(q));
- $('#libCount').textContent=`${list.length} of ${state.badges.length} badge${state.badges.length===1?'':'s'} · ${sel.size} selected`;
+ const q=$('#libQ').value.trim().toLowerCase();const drafts=state.badges.filter(b=>b.draft&&b.touched),dbox=$('#libDrafts');if(dbox){dbox.hidden=!drafts.length;dbox.innerHTML=drafts.length?`<h3 style="text-align:center">Unfinished drafts</h3>`+drafts.map(b=>`<div class="dr" data-id="${esc(b.id)}"><span><b>${esc(b.name||'Unnamed badge')}</b> <span class="small mut">${esc(TPL[b.tpl]?.n||'')} · ${esc(when(b.updated))}</span></span><span class="row"><button type="button" data-dr="open">Continue</button><button type="button" data-dr="keep">Save to library</button><button type="button" class="danger" data-dr="del">Discard</button></span></div>`).join(''):''}
+ const list=lib().filter(b=>!q||[b.name,b.org,b.idno,b.title,b.dept,b.access].join(' ').toLowerCase().includes(q));
+ const L=lib();$('#libCount').textContent=`${list.length} of ${L.length} badge${L.length===1?'':'s'} · ${sel.size} selected`;
  const g=$('#libGrid');g.replaceChildren();
- if(!state.badges.length){g.innerHTML='<div class="empty">No badges yet. Open Design and press New badge, or use Batch to make many at once.</div>';return}
+ if(!L.length){g.innerHTML='<div class="empty">No badges yet. Pick one of the ready-made designs, or open Design and press New badge.<br><br><button type="button" class="pri" data-gal="1">Ready-made designs</button></div>';return}
  if(!list.length){g.innerHTML='<div class="empty">No badges match your search.</div>';return}
  for(const b of list.slice(0,300)){const d=document.createElement('div');d.className='card';d.dataset.id=b.id;
   d.innerHTML=`<div class="th"></div><label class="ck" style="min-height:0"><input type="checkbox" data-sel ${sel.has(b.id)?'checked':''}> <b></b></label><span class="small mut meta"></span><div class="row"><button data-act="open">Edit</button><button data-act="dup">Copy</button><button data-act="del" class="danger">Delete</button></div>`;
@@ -2152,7 +2360,7 @@ $('#libGrid').addEventListener('click',async e=>{const a=e.target.dataset.act,id
 });
 $('#libAll').onclick=()=>{$$('#libGrid [data-sel]').forEach(x=>{x.checked=true;sel.add(x.closest('.card').dataset.id)});renderLib()};
 $('#libPdf').onclick=()=>printSheet(state.badges.filter(b=>sel.has(b.id)));
-$('#libCsv').onclick=async()=>{if(!(await canExport([])))return;const cols=['name','title','org','dept','idno','access','issued','expires'];const q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;const body=[['name','title','organization','department','id','access','issued','expires'].join(','),...state.badges.map(b=>cols.map(k=>q(String(b[k]||'').replace(/^[=+\-@]/,"'$&"))).join(','))].join('\n');log('Badge list exported','CSV');save();saveFile(`badge-list-${today()}.csv`,body,'file')};
+$('#libCsv').onclick=async()=>{if(!(await canExport([])))return;const cols=['name','title','org','dept','idno','access','issued','expires'];const q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;const body=[['name','title','organization','department','id','access','issued','expires'].join(','),...lib().map(b=>cols.map(k=>q(String(b[k]||'').replace(/^[=+\-@]/,"'$&"))).join(','))].join('\n');log('Badge list exported','CSV');save();saveFile(`badge-list-${today()}.csv`,body,'file')};
 
 
 /* ---------- Dashboard ---------- */
@@ -2165,7 +2373,7 @@ function alerts(){if(!state)return[];const A=[],nm=b=>b.name||'Unnamed holder';
   if(b.role&&!b.lic)A.push({l:'warn',d:1001,b,t:'No guard licence number'})}
  const left=meta?.codes?.filter(c=>!c.used).length??10;if(left<=3)A.push({l:left?'warn':'bad',d:-1e4,t:`Only ${left} backup code${left===1?'':'s'} left`,a:'codes',nm:'Your vault'});
  A.forEach(x=>{if(x.b)x.nm=nm(x.b)});return A.sort((a,b)=>(a.l==='bad'?0:1)-(b.l==='bad'?0:1)||a.d-b.d)}
-function renderCC(){if(!state)return;const A=alerts(),B=state.badges,off=B.filter(b=>b.role);
+function renderCC(){if(!state)return;const A=alerts(),B=lib(),off=B.filter(b=>b.role);
  const bad=A.filter(a=>a.l==='bad').length;$('#ccFig').textContent=A.length?`${A.length} to do`:'All clear';$('#ccSub').textContent=A.length?`${bad} urgent · ${A.length-bad} coming up`:'No expired badges, licences or photo problems';
  $('#ccLead').textContent=`${state.settings.operator?state.settings.operator+', h':'H'}ere is everything that needs your attention, in one place.`;
  const cnt=k=>B.filter(b=>bucket(b)===k).length,lic=B.filter(b=>b.licExp&&days(b.licExp)<=60).length,ph=B.filter(b=>b.photo&&gradeP(b.pchk)?.worst==='fail').length;
@@ -2183,14 +2391,155 @@ function renderCC(){if(!state)return;const A=alerts(),B=state.badges,off=B.filte
  const S2=[['Storage','Encrypted · AES-256-GCM'],['Auto-hide',state.settings.lockMins?`After ${state.settings.lockMins} min idle`:'Off'],['Backup codes left',`${left} of 10`],['Previous unlock',ses?`${when(ses.t)} · ${ses.m}`:'This is the first'],['Owner rules',[P.pinExport&&'PIN to export',P.pinDelete&&'PIN to delete',P.forceWm&&'stamp exports',P.blockLic&&'block expired licences'].filter(Boolean).join(', ')||'None on'],['Desktop shortcuts',DESK.on?'Alt+Shift+L hides · Alt+Shift+K opens':'Off']];
  $('#ccSec').innerHTML=S2.map(([a,b])=>`<div class="stat"><span>${a}</span><span>${esc(b)}</span></div>`).join('');
  $('#ccLog').innerHTML=state.log.slice(0,7).map(l=>`<li><span>${esc(l.e)}${l.d?' · '+esc(l.d):''}</span><span>${esc(when(l.t))}</span></li>`).join('')||'<li><span>No activity yet</span><span></span></li>';
- renderDesk();deskBadge()}
+ renderDesk();deskBadge();ccEx()}
 $('#t-command').addEventListener('click',e=>{const g=e.target.closest('[data-go]')?.dataset.go;if(g){if(g==='expiry')expFilter='due';showTab(g)}});
-function newFrom(t,extra){const b=blank(t);if(cur?.org)b.org=cur.org;if(cur?.logo)b.logo=cur.logo;Object.assign(b,extra||{});state.badges.unshift(b);openBadge(b.id);log('Badge created',TPL[t].n);showTab('design');$('#f-name').focus()}
+/* ---------- ready-made designs: finished examples you fill in and save or order ---------- */
+const AV_SK=['#f3d2b8','#e4b48f','#c98c62','#9a6443','#6b4029','#f6dcc8'];
+const AV_HR=['#1c1916','#3a2a1f','#6a4429','#a97a43','#d9b778','#8c9198','#2a2f38'];
+const AV_SU=['#1d2a3a','#2c3e50','#3d4552','#1e4d3a','#5c1f24','#0f3d5c','#3f2d6b','#2b2b2b'];
+const AV_BG=[['#dbe7f3','#b4c9e0'],['#ebe4d7','#d0c3aa'],['#dcede6','#b5d6c8'],['#ece5f2','#ccbedf'],['#f1e4dc','#dcbfae'],['#e3e7ea','#c2cbd3']];
+const avC=new Map(),monoC=new Map();
+// an illustrated sample portrait, made on the device (no real person)
+function avatar(o){const key=JSON.stringify(o);if(avC.has(key))return avC.get(key);
+ const c=document.createElement('canvas');c.width=c.height=480;const x=c.getContext('2d'),[b1,b2]=AV_BG[o.bg%AV_BG.length],sk=AV_SK[o.sk],hr=AV_HR[o.h],su=AV_SU[o.s];
+ let g=x.createLinearGradient(0,0,0,480);g.addColorStop(0,b1);g.addColorStop(1,b2);x.fillStyle=g;x.fillRect(0,0,480,480);
+ if(o.hs==='long'){x.fillStyle=hr;x.beginPath();x.roundRect(146,120,188,250,[94,94,40,40]);x.fill()}
+ x.fillStyle=su;x.beginPath();x.moveTo(36,480);x.bezierCurveTo(46,372,128,330,240,326);x.bezierCurveTo(352,330,434,372,444,480);x.fill();
+ x.fillStyle=o.shirt||'#ffffff';x.beginPath();x.moveTo(196,328);x.lineTo(240,428);x.lineTo(284,328);x.fill();
+ if(o.tie){x.fillStyle=o.tie;x.beginPath();x.moveTo(231,344);x.lineTo(249,344);x.lineTo(257,424);x.lineTo(240,446);x.lineTo(223,424);x.fill()}
+ x.fillStyle=tone(su,.75);x.beginPath();x.moveTo(196,328);x.lineTo(240,428);x.lineTo(206,470);x.lineTo(170,346);x.fill();x.beginPath();x.moveTo(284,328);x.lineTo(240,428);x.lineTo(274,470);x.lineTo(310,346);x.fill();
+ x.fillStyle=tone(sk,.86);x.beginPath();x.roundRect(206,250,68,92,30);x.fill();
+ x.fillStyle=sk;x.beginPath();x.ellipse(158,206,14,22,0,0,Math.PI*2);x.ellipse(322,206,14,22,0,0,Math.PI*2);x.fill();x.beginPath();x.ellipse(240,196,82,100,0,0,Math.PI*2);x.fill();
+ x.fillStyle=hr;
+ if(o.hs!=='bald'){x.beginPath();x.ellipse(240,190,90,108,0,Math.PI,Math.PI*2);x.bezierCurveTo(o.part?300:330,o.hs==='buzz'?150:112,o.part?196:150,o.hs==='buzz'?140:128,150,190);x.fill()}
+ if(o.hs==='bun'){x.beginPath();x.arc(240,84,36,0,Math.PI*2);x.fill()}
+ x.fillStyle='#1d1d1f';x.beginPath();x.ellipse(211,208,7,8,0,0,Math.PI*2);x.ellipse(269,208,7,8,0,0,Math.PI*2);x.fill();
+ x.strokeStyle=tone(hr,.9);x.lineWidth=5;x.lineCap='round';x.beginPath();x.moveTo(196,186);x.quadraticCurveTo(211,178,225,184);x.moveTo(255,184);x.quadraticCurveTo(269,178,284,186);x.stroke();
+ x.strokeStyle=tone(sk,.72);x.lineWidth=4;x.beginPath();x.moveTo(240,214);x.quadraticCurveTo(232,238,243,242);x.stroke();
+ x.strokeStyle='#9b4a3c';x.lineWidth=4;x.beginPath();x.moveTo(220,262);x.quadraticCurveTo(240,276,260,262);x.stroke();
+ if(o.gl){x.strokeStyle='#22252a';x.lineWidth=4;x.beginPath();x.roundRect(188,192,46,32,10);x.roundRect(246,192,46,32,10);x.moveTo(234,206);x.lineTo(246,206);x.stroke()}
+ const u=c.toDataURL('image/jpeg',.9);avC.set(key,u);return u}
+const initials=t=>String(t||'').split(/[\s&·-]+/).filter(w=>w&&!/^(of|the|and|for|a|an)$/i.test(w)).slice(0,3).map(w=>w[0].toUpperCase()).join('')||'ID';
+// a clean monogram logo from the organization's initials
+function monogram(org,c1,c2){const key=[org,c1,c2].join('|');if(monoC.has(key))return monoC.get(key);
+ const c=document.createElement('canvas');c.width=c.height=300;const x=c.getContext('2d'),fg=lum(c1)>.82?'#101418':c1,ac=c2&&c2!==c1?c2:on(fg);
+ x.fillStyle=fg;x.beginPath();x.moveTo(150,10);x.lineTo(270,48);x.lineTo(270,140);x.bezierCurveTo(270,214,220,262,150,292);x.bezierCurveTo(80,262,30,214,30,140);x.lineTo(30,48);x.closePath();x.fill();
+ x.strokeStyle=ac;x.lineWidth=10;x.beginPath();x.moveTo(150,30);x.lineTo(252,62);x.lineTo(252,140);x.bezierCurveTo(252,204,210,246,150,272);x.bezierCurveTo(90,246,48,204,48,140);x.lineTo(48,62);x.closePath();x.stroke();
+ const t=initials(org);x.fillStyle=on(fg);x.textAlign='center';x.textBaseline='middle';x.font=`800 ${t.length>2?86:112}px Inter, Manrope, sans-serif`;x.fillText(t,150,150);
+ const u=c.toDataURL('image/png');monoC.set(key,u);return u}
+const GCAT={all:'All',security:'Security',corp:'Corporate',health:'Healthcare',cv:'Contractors & visitors',event:'Events',award:'Awards'};
+const EXAMPLES=[
+ {k:'exec',cat:'corp',n:'Executive',d:{name:'Priya Natarajan',title:'Chief Financial Officer',org:'Meridian Capital',dept:'Finance',idno:'MC-2041',access:'Executive · All floors'},av:{sk:2,h:0,s:0,bg:0,hs:'long'}},
+ {k:'tactical',cat:'security',n:'Tactical',d:{name:'Daniel Okafor',title:'Security Officer',org:'Ironclad Protective Services',dept:'Night patrol',idno:'IP-3307',access:'Site security',role:'Officer'},av:{sk:4,h:0,s:7,bg:5,hs:'buzz'}},
+ {k:'sidebar',cat:'corp',n:'Sidebar',d:{name:'Marcus Bell',title:'Dispatch Coordinator',org:'Bluewave Logistics',dept:'Operations',idno:'BW-7781',access:'Staff · Depot A'},av:{sk:1,h:1,s:5,bg:0,hs:'short',part:1,tie:'#0b5cad'}},
+ {k:'photo',cat:'health',n:'Photo first',d:{name:'Elena Ruiz',title:'Emergency Physician',org:'Riverside Health',dept:'Emergency Department',idno:'RH-5520',access:'Clinical · All wards'},av:{sk:1,h:2,s:3,bg:2,hs:'bun'}},
+ {k:'split',cat:'cv',n:'Split panel',d:{name:'Jake Morrison',title:'Electrical Contractor',org:'Summit Builders',dept:'Tower B fit-out',idno:'SB-C118',access:'Contractor'},av:{sk:0,h:3,s:2,bg:1,hs:'short'}},
+ {k:'minimal',cat:'corp',n:'Minimal',d:{name:'Sofia Lindqvist',title:'Product Designer',org:'Lumen Studio',dept:'Design',idno:'LS-0093',access:'Staff'},av:{sk:5,h:4,s:7,bg:3,hs:'long',gl:1}},
+ {k:'credential',cat:'security',n:'Officer credential',d:{name:'Avery Chen',title:'Security Officer',org:'Harbor Point Security',dept:'Harbor district',idno:'HP-1001',badgeNo:'1001',role:'Officer'},av:{sk:0,h:0,s:0,bg:5,hs:'short',part:1,shirt:'#e9edf2'}},
+ {k:'credNavy',cat:'security',n:'Officer credential · navy',d:{name:'Ramon Diaz',title:'Patrol Supervisor',org:'Northgate Security Group',dept:'Mobile patrol',idno:'NG-2210',badgeNo:'2210',role:'Supervisor',desig:'SUPERVISOR'},av:{sk:2,h:6,s:0,bg:0,hs:'short'}},
+ {k:'security',cat:'security',n:'Security officer',d:{name:'Tanya Brooks',title:'Security Officer',org:'Keystone Guard Services',dept:'Retail centre',idno:'KG-4482',access:'Officer · All zones',role:'Officer'},av:{sk:3,h:0,s:1,bg:2,hs:'bun'}},
+ {k:'patrol',cat:'security',n:'Patrol officer',d:{name:'Luis Herrera',title:'Mobile Patrol Officer',org:'Coastline Patrol',dept:'Zone 3',idno:'CP-0617',access:'Patrol · Zone 3',role:'Officer'},av:{sk:2,h:1,s:7,bg:5,hs:'short'}},
+ {k:'sentinel',cat:'corp',n:'Sentinel',d:{name:'Jordan Reyes',title:'Field Operations Lead',org:'Northwind Facilities',dept:'Site Services',idno:'NW-004512',access:'Staff · All sites'},av:{sk:1,h:2,s:2,bg:1,hs:'short',part:1}},
+ {k:'corp',cat:'corp',n:'Corporate ID',d:{name:'Hannah Park',title:'Software Engineer',org:'Atlas Software',dept:'Platform team',idno:'AS-30871',access:'Employee'},av:{sk:5,h:0,s:6,bg:3,hs:'long'}},
+ {k:'contractor',cat:'cv',n:'Contractor ID',d:{name:'Omar Haddad',title:'HVAC Technician',org:'Pinecrest Utilities',dept:'Maintenance',idno:'PU-C552',access:'Contractor'},av:{sk:2,h:0,s:5,bg:1,hs:'buzz'}},
+ {k:'visitor',cat:'cv',n:'Visitor pass',d:{name:'Visitor',title:'',org:'Granite Tower',dept:'Escort required',idno:'V-0412',access:'VISITOR'},av:null},
+ {k:'health',cat:'health',n:'Clinical staff',d:{name:'Grace Liu',title:'Registered Nurse',org:'St. Clare Medical Center',dept:'Cardiology',idno:'SC-7720',access:'Clinical staff'},av:{sk:0,h:0,s:3,bg:2,hs:'bun',gl:1}},
+ {k:'conf',cat:'event',n:'Conference',d:{name:'Chris Walker',title:'Speaker',org:'Ironclad Protective Services',event:'Security Leaders Summit 2027',idno:'SLS-0042',access:'Speaker'},av:{sk:1,h:5,s:0,bg:0,hs:'short'}},
+ {k:'vip',cat:'event',n:'VIP event',d:{name:'Isabella Moretti',title:'Guest of honour',org:'Meridian Capital',event:'Harbor Gala 2027',idno:'HG-0007',access:'VIP'},av:null},
+ {k:'award',cat:'award',n:'Achievement award',d:{name:'Daniel Okafor',title:'Security Officer',org:'Ironclad Protective Services'},av:{sk:4,h:0,s:7,bg:5,hs:'buzz'}},
+ {k:'honor',cat:'award',n:'Officer of the month',d:{name:'Tanya Brooks',title:'Security Officer',org:'Keystone Guard Services'},av:{sk:3,h:0,s:1,bg:2,hs:'bun'}},
+ {k:'service',cat:'award',n:'Service honour',d:{name:'Ramon Diaz',title:'Patrol Supervisor',org:'Northgate Security Group'},av:{sk:2,h:6,s:0,bg:0,hs:'short'}}];
+const canOrder=t=>ORDK.some(k=>k.t.includes(t));
+function makeEx(e){const T=TPL[e.k],b=blank(e.k);Object.assign(b,JSON.parse(JSON.stringify(e.d)));b.issued=today();b.expires=T.award?'':plusYear();
+ if(T.cred&&b.desig&&DESIG[b.desig])b.desigC=DESIG[b.desig];
+ if(T.award){setAch(b,T.ach);b.barcode=false;b.access=''}
+ b.photo=e.av?avatar(e.av):null;b.logo=monogram(b.org,b.c1,b.c2);b.ex=e.k;return b}
+let G={cat:'all',q:null,ex:null,photo:null,logo:null,mono:true,side:'front',only:''};
+const galCv=new Map();
+async function exCanvas(e){if(galCv.has(e.k))return galCv.get(e.k);const b=makeEx(e);await ready(b);const cv=canvasFor(b,'front',{});galCv.set(e.k,cv);return cv}
+function exCard(e){const d=document.createElement('button');d.type='button';d.className='excard';d.dataset.ex=e.k;
+ d.innerHTML=`<span class="exth"></span><b></b><small></small>`;d.querySelector('b').textContent=e.n;d.querySelector('small').textContent=GCAT[e.cat]+(canOrder(e.k)?' · can be ordered':'');
+ exCanvas(e).then(cv=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);d.querySelector('.exth').append(c)});return d}
+function galOpen(opts={}){G={cat:opts.cat||'all',q:null,ex:null,photo:null,logo:null,mono:true,side:'front',only:opts.only||''};$('#gal').showModal();galGrid()}
+function galGrid(){$('#galT').textContent='Ready-made designs';$('#galQ').hidden=true;$('#galList').hidden=false;$('#galBack').hidden=true;
+ $('#galCats').innerHTML=Object.entries(GCAT).map(([k,t])=>`<button type="button" data-cat="${k}" aria-pressed="${G.cat===k}">${t}</button>`).join('');
+ const g=$('#galGrid');g.replaceChildren();
+ if(G.only!=='order'){const bl=document.createElement('button');bl.type='button';bl.className='excard blank';bl.dataset.blank='1';bl.innerHTML='<span class="exth"><span class="plus">+</span></span><b>Blank badge</b><small>Design it yourself, step by step</small>';g.append(bl);
+  const dr=state.badges.find(b=>b.draft&&b.touched);if(dr){const c=document.createElement('button');c.type='button';c.className='excard blank';c.dataset.resume=dr.id;c.innerHTML='<span class="exth"></span><b>Continue your draft</b><small></small>';c.querySelector('small').textContent=dr.name||'Unfinished badge';c.querySelector('.exth').append(thumb(dr));g.append(c)}}
+ for(const e of EXAMPLES)if((G.cat==='all'||e.cat===G.cat)&&(G.only!=='order'||canOrder(e.k)))g.append(exCard(e))}
+async function galPick(k){const e=EXAMPLES.find(x=>x.k===k);if(!e)return;G.ex=e;G.q=makeEx(e);G.photo=null;G.logo=null;G.mono=true;G.side='front';
+ $('#galList').hidden=true;$('#galQ').hidden=false;$('#galBack').hidden=false;$('#galT').textContent=e.n;$('#gqDone').hidden=true;$('#gqForm').hidden=false;
+ const q=G.q,T=TPL[k];$('#gqName').value=q.name==='Visitor'?'':q.name;$('#gqTitle').value=q.title;$('#gqOrg').value=q.org;$('#gqDept').value=q.dept;$('#gqId').value=q.idno;$('#gqExp').value=q.expires||'';$('#gqAcc').value=q.access||'';
+ $('#gqEvBox').hidden=T.layout!=='event';$('#gqEv').value=q.event||'';$('#gqAccBox').hidden=!!T.award;$('#gqMono').checked=true;$('#gqPhotoMsg').textContent='The example photo is only for the preview. Add the real photo here.';
+ $('#gqOrder').hidden=!canOrder(k);$('#gqNoOrd').hidden=canOrder(k);$('#gqErr').textContent='';
+ for(const id of ['#gqPhoto','#gqLogo'])$(id).value='';
+ // start with the example's details showing, so the preview looks finished; typing replaces them
+ await ready(q);galDraw()}
+function galSync(){const q=G.q;if(!q)return;const v=id=>$(id).value.trim();q.name=v('#gqName')||G.ex.d.name;q.title=v('#gqTitle');q.org=v('#gqOrg')||'Your organization';q.dept=v('#gqDept');q.idno=v('#gqId');q.expires=$('#gqExp').value;q.access=v('#gqAcc');if(TPL[q.tpl].layout==='event')q.event=v('#gqEv');
+ q.photo=G.photo||(G.ex.av?avatar(G.ex.av):null);q.logo=G.logo||($('#gqMono').checked?monogram(q.org,q.c1,q.c2):null);galDraw()}
+let galRaf=0;
+function galDraw(){if(galRaf)return;galRaf=requestAnimationFrame(async()=>{galRaf=0;const q=G.q;if(!q)return;await ready(q);const cv=$('#gqCv'),[W,H]=SZ[q.layout];cv.width=W;cv.height=H;drawBadge(cv.getContext('2d'),q,G.side,{});$$('#gqSide button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===G.side))})}
+function galFinal(){const q=JSON.parse(JSON.stringify(G.q));q.id=uid();delete q.ex;q.sample=false;q.name=$('#gqName').value.trim();q.photo=G.photo||null;q.pchk=G.photo?q.pchk:null;q.created=q.updated=Date.now();return q}
+function galCheck(order){const name=$('#gqName').value.trim(),org=$('#gqOrg').value.trim();if(!name){$('#gqErr').textContent='Type the person\'s full name.';$('#gqName').focus();return false}if(order&&!org){$('#gqErr').textContent='Type your organization\'s name.';$('#gqOrg').focus();return false}$('#gqErr').textContent='';return true}
+function galSaved(b,msg){$('#gqForm').hidden=true;$('#gqDone').hidden=false;$('#gqDoneT').textContent=msg;G.last=b}
+
+// drafts: a new badge stays out of the library until it has a name plus a photo or ID number,
+// or you press Save to library, export it or order it. Untouched drafts are thrown away.
+const inLib=b=>!b.draft;
+const lib=()=>state.badges.filter(inLib);
+function dropIdle(){state.badges=state.badges.filter(b=>!(b.draft&&!b.touched));}
+function newDraft(t,extra){const base=t||(cur?.tpl&&TPL[cur.tpl]?cur.tpl:'corp');const keep=!t&&cur?JSON.parse(JSON.stringify(pickStyle(cur))):null;dropIdle();
+ const b=blank(base);if(keep){Object.assign(b,keep);b.brand=cur?.brand||null}else{if(cur?.org)b.org=cur.org;if(cur?.logo)b.logo=cur.logo}
+ Object.assign(b,extra||{},{draft:true});state.badges.unshift(b);openBadge(b.id);showTab('design');$('#f-name').focus()}
+function keepDraft(b,why){if(!b?.draft)return false;b.draft=false;b.touched=true;log('Badge saved to library',(b.name||'Unnamed')+(why?' · '+why:''));if(b===cur)draftUI();return true}
+function draftUI(){const d=$('#draftBar');if(!d||!cur)return;
+ if(cur.draft)d.innerHTML=`<span class="st d">Draft · not in your library yet</span><button type="button" class="pri" id="saveLib">Save to library</button>${cur.touched?'<button type="button" id="dropDraft">Discard</button>':''}<span class="small mut" style="font-weight:500;flex-basis:100%">It saves on its own once it has a name and a photo or ID number.</span>`;
+ else d.innerHTML='<span class="st s">✓ In your library</span>'}
+$('#draftBar').addEventListener('click',async e=>{if(!cur)return;
+ if(e.target.id==='saveLib'){keepDraft(cur);save();toast('Saved to your library')}
+ if(e.target.id==='dropDraft'){if(await modal('Discard this draft?','<p>The unfinished badge is deleted. This cannot be undone.</p>',[{v:'',t:'Keep it'},{v:'go',t:'Discard',d:1}])!=='go')return;const id=cur.id;state.badges=state.badges.filter(b=>b.id!==id);thumbs.delete(id);cur=null;if(!lib().length&&!state.badges.length)state.badges.push(Object.assign(blank(),{draft:true}));openBadge((lib()[0]||state.badges[0]).id);save();toast('Draft discarded')}});
+function newFrom(t,extra){newDraft(t,extra);log('Badge started',TPL[t].n)}
+// gallery and quick-fill events
+let ccExDone=false;
+function ccEx(){if(ccExDone)return;const r=$('#ccEx');if(!r)return;ccExDone=true;for(const k of ['exec','tactical','sidebar','photo','credential','split'])r.append(exCard(EXAMPLES.find(e=>e.k===k)))}
+$('#ccEx').addEventListener('click',e=>{const k=e.target.closest('[data-ex]')?.dataset.ex;if(k){galOpen();galPick(k)}});
+$('#ccGal').onclick=()=>galOpen();$('#galB').onclick=()=>galOpen();$('#ordGal').onclick=()=>galOpen({only:'order'});
+$('#libGrid').addEventListener('click',e=>{if(e.target.dataset.gal)galOpen()});
+$('#libDrafts').addEventListener('click',async e=>{const a=e.target.dataset.dr,id=e.target.closest('[data-id]')?.dataset.id;const b=id&&state.badges.find(x=>x.id===id);if(!a||!b)return;
+ if(a==='open'){openBadge(id);showTab('design')}
+ if(a==='keep'){keepDraft(b);save();renderLib();toast('Saved to your library')}
+ if(a==='del'){if(await modal('Discard this draft?','<p>The unfinished badge is deleted. This cannot be undone.</p>',[{v:'',t:'Keep it'},{v:'go',t:'Discard',d:1}])!=='go')return;state.badges=state.badges.filter(x=>x.id!==id);thumbs.delete(id);if(cur?.id===id){cur=null;if(!state.badges.length)state.badges.push(Object.assign(blank(),{draft:true}));openBadge((lib()[0]||state.badges[0]).id)}save();renderLib()}});
+function galOrder(){const q=G.q,d=od(),k=q.tpl;d.kind=(ORDK.find(x=>x.t.includes(k))||ORDK[0]).k;d.tpl=k;if(TPL[k].layout!=='credential')d.orient=TPL[k].layout==='landscape'?'horizontal':'vertical';d.c1=q.c1;d.c2=q.c2;
+ d.org=$('#gqOrg').value.trim();d.dept=$('#gqDept').value.trim();d.logo=G.logo||($('#gqMono').checked?monogram(d.org,q.c1,q.c2):null);d.brand=null;if(d.fulfil!=='digital')d.fulfil='print';
+ const src={name:$('#gqName').value.trim(),title:$('#gqTitle').value.trim(),idno:$('#gqId').value.trim(),issued:today(),expires:$('#gqExp').value,photo:G.photo||null};
+ const b=ordBuild(src,d);state.badges.unshift(b);d.ids.push(b.id);ordApply();d.step=3;log('Card order: person added from a ready-made design',b.name);save();$('#gal').close();showTab('order');renderOrder();
+ toast(`${b.name} added to your order. Add more people, or press Next.`)}
+$('#gal').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.id==='galX'){$('#gal').close();return}
+ if(t.id==='galBack'){G.ex=null;galGrid();return}
+ if(t.dataset.cat){G.cat=t.dataset.cat;galGrid();return}
+ if(t.dataset.blank){$('#gal').close();newDraft();return}
+ if(t.dataset.resume){$('#gal').close();openBadge(t.dataset.resume);showTab('design');return}
+ if(t.dataset.ex){galPick(t.dataset.ex);$('#gal .galB').scrollTop=0;return}
+ if(t.dataset.side){G.side=t.dataset.side;galDraw();return}
+ if(t.id==='gqSave'){if(!galCheck())return;const b=galFinal();state.badges.unshift(b);log('Badge saved from a ready-made design',G.ex.n);save();galSaved(b,`${b.name}'s ${G.ex.n} badge is in your library.${b.photo?'':' Add their photo any time in Design.'}`);return}
+ if(t.id==='gqTune'){const b=galFinal();b.draft=true;b.touched=true;dropIdle();state.badges.unshift(b);$('#gal').close();openBadge(b.id);showTab('design');toast('Fine-tune it here. It saves to your library once it has a name and a photo or ID.');return}
+ if(t.id==='gqOrder'){if(galCheck(true))galOrder();return}
+ if(t.id==='gqAnother'){for(const id of ['#gqName','#gqTitle','#gqId','#gqPhoto'])$(id).value='';G.photo=null;$('#gqForm').hidden=false;$('#gqDone').hidden=true;galSync();$('#gqName').focus();return}
+ if(t.id==='gqOpen'){$('#gal').close();if(G.last){openBadge(G.last.id);showTab('design')}return}
+ if(t.id==='gqClose'){$('#gal').close();showTab('library')}});
+$('#gqForm').addEventListener('input',e=>{if(e.target.type!=='file')galSync()});
+$('#gqForm').addEventListener('change',async e=>{const el=e.target;if(el.type!=='file'||!el.files?.[0])return;const ph=el.id==='gqPhoto';
+ try{const r=await shrink(el.files[0],ph?900:700,ph?'image/jpeg':'image/png');if(ph){G.photo=r.url;$('#gqPhotoMsg').textContent='Photo added.'}else G.logo=r.url;galSync()}catch(err){toast('That image could not be read.')}});
+// Simple / All settings
+function setMode(m){const t=$('#t-design');t.classList.toggle('simple',m!=='all');$$('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===(m==='all'?'all':'simple')));$('#modeHint').textContent=m==='all'?'Every setting is showing. Switch to Simple to see only the essentials.':'Simple shows the essentials. Switch to All settings for watermarks, the back, colours and printer options.';prefs.mode=m;if(consent?.prefs)S.set('prefs',prefs)}
+$('#modeSeg').addEventListener('click',e=>{const m=e.target.closest('[data-mode]')?.dataset.mode;if(m)setMode(m)});
+
 $('#ccOfficer').onclick=()=>newFrom('credential',{role:'Officer',title:'Security Officer'});
 $('#ccVisitor').onclick=()=>newFrom('visitor');
 $('#ccImport').onclick=()=>showTab('batch');
 $('#ccDue').onclick=()=>{expFilter='due';showTab('expiry')};
-$('#ccPrint').onclick=()=>{const l=state.badges.filter(b=>b.role);if(!l.length)return toast('No badges have a security role yet');cardPDF(l)};
+$('#ccPrint').onclick=()=>{const l=lib().filter(b=>b.role);if(!l.length)return toast('No badges have a security role yet');cardPDF(l)};
 $('#ccBackup').onclick=()=>$('#bkOut').click();
 $('#ccHelp').onclick=()=>showTab('help');
 
@@ -2307,7 +2656,7 @@ $('#f-brand').addEventListener('change',async e=>{const v=e.target.value;if(!cur
 $('#brUnlink').onclick=async()=>{if(cur){await unlink(cur);fillForm()}};
 function renderBrands(){const g=$('#brandGrid');g.replaceChildren();
  if(!state.brands.length){g.innerHTML='<div class="empty">No brand kits yet. Design a badge in your client\'s style, then press New kit from the open badge.</div>';return}
- for(const kit of state.brands){const n=state.badges.filter(b=>b.brand===kit.id).length;const d=document.createElement('div');d.className='card';d.dataset.id=kit.id;
+ for(const kit of state.brands){const n=lib().filter(b=>b.brand===kit.id).length;const d=document.createElement('div');d.className='card';d.dataset.id=kit.id;
   const demo=Object.assign(blank(),JSON.parse(JSON.stringify(kit.style)),{id:'kit-'+kit.id+'-'+kit.updated,name:'Alex Morgan',title:'Job title',dept:'Department',idno:'000123',access:'Access level',event:kit.style.org?'':'Event name',expires:'',photo:null});
   d.innerHTML=`<div class="th"></div><b></b><div class="kit-sw">${[kit.style.c1,kit.style.bg1,kit.style.c2,kit.style.ink].map(c=>`<i style="background:${esc(c)}"></i>`).join('')}</div><span class="small mut"></span><div class="row"><button data-k="use">Use on open badge</button><button data-k="update">Update from open badge</button><button data-k="lock"></button><button data-k="rename">Rename</button><button data-k="del" class="danger">Delete</button></div>`;
   d.querySelector('.th').append(thumb(demo));d.querySelector('b').textContent=kit.name;
@@ -2331,18 +2680,18 @@ function effExp(b){const a=[b.expires,b.licExp].filter(Boolean).sort();return a[
 function bucket(b){const e=effExp(b);if(!e)return 'none';const d=days(e);return d<0?'expired':d<=30?'d30':d<=60?'d60':d<=90?'d90':'later'}
 const BK=[['expired','Expired','#ff6b6b'],['d30','0–30 days','#ffd84a'],['d60','31–60 days','#f0a53a'],['d90','61–90 days','#8fb3d9'],['later','Over 90 days','#4f6275'],['none','No expiry date','#33424f']];
 function addMonths(s,m){const [y,mo,d]=s.split('-').map(Number);const t=new Date(y,mo-1+m,1);const last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();t.setDate(Math.min(d,last));return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`}
-function expPill(){const p=$('#expPill');if(!state){p.hidden=true;return}const n=state.badges.filter(b=>['expired','d30'].includes(bucket(b))).length;p.hidden=!n;p.textContent=n}
+function expPill(){const p=$('#expPill');if(!state){p.hidden=true;return}const n=lib().filter(b=>['expired','d30'].includes(bucket(b))).length;p.hidden=!n;p.textContent=n}
 function renew(b){const m=state.settings.renewMonths;const base=b.expires&&b.expires>today()?b.expires:today();b.issued=today();b.expires=addMonths(base,m);b.updated=Date.now();thumbs.delete(b.id);return b.expires}
 function status(b){const e=effExp(b);if(!e)return['No expiry date',''];const L=b.licExp&&b.licExp===e&&b.licExp!==b.expires?'Licence ':'';const d=days(e);if(d<0)return[`${L||''}${L?'expired':'Expired'} ${-d} day${d===-1?'':'s'} ago`,'st-exp'];if(d===0)return[`${L}${L?'expires':'Expires'} today`,'st-exp'];return[`${L}${L?'expires in':'In'} ${d} day${d===1?'':'s'}`,d<=30?'st-soon':'']}
 function renderExp(){
- const cnt={};BK.forEach(([k])=>cnt[k]=0);state.badges.forEach(b=>cnt[bucket(b)]++);
+ const cnt={};BK.forEach(([k])=>cnt[k]=0);lib().forEach(b=>cnt[bucket(b)]++);
  const due=cnt.expired+cnt.d30;$('#expFig').textContent=due?`${due} need action`:'All current';
  $('#expSub').textContent=due?`${cnt.expired} expired · ${cnt.d30} expire within 30 days`:`No badges expired or due in the next 30 days`;
  const max=Math.max(1,...Object.values(cnt));
- $('#expBars').innerHTML=[['due','Due within 90 days',null],...BK].map(([k,l,c])=>{const n=k==='due'?cnt.expired+cnt.d30+cnt.d60+cnt.d90:cnt[k];return `<button type="button" class="bar" data-f="${k}" aria-pressed="${expFilter===k}"><span>${l}</span>${k==='due'?'<span></span>':`<span class="tr"><span class="fl" style="display:block;width:${(n/max*100).toFixed(1)}%;background:${c}"></span></span>`}<span class="n">${n}</span></button>`}).join('')+`<button type="button" class="bar" data-f="all" aria-pressed="${expFilter==='all'}"><span>All badges</span><span></span><span class="n">${state.badges.length}</span></button>`;
+ $('#expBars').innerHTML=[['due','Due within 90 days',null],...BK].map(([k,l,c])=>{const n=k==='due'?cnt.expired+cnt.d30+cnt.d60+cnt.d90:cnt[k];return `<button type="button" class="bar" data-f="${k}" aria-pressed="${expFilter===k}"><span>${l}</span>${k==='due'?'<span></span>':`<span class="tr"><span class="fl" style="display:block;width:${(n/max*100).toFixed(1)}%;background:${c}"></span></span>`}<span class="n">${n}</span></button>`}).join('')+`<button type="button" class="bar" data-f="all" aria-pressed="${expFilter==='all'}"><span>All badges</span><span></span><span class="n">${lib().length}</span></button>`;
  $('#expMonths').value=String(state.settings.renewMonths);
  const q=$('#expQ').value.trim().toLowerCase();
- const list=state.badges.filter(b=>{const k=bucket(b);const ok=expFilter==='all'||(expFilter==='due'?['expired','d30','d60','d90'].includes(k):k===expFilter);return ok&&(!q||[b.name,b.idno,b.org,brandOf(b)?.name].join(' ').toLowerCase().includes(q))})
+ const list=lib().filter(b=>{const k=bucket(b);const ok=expFilter==='all'||(expFilter==='due'?['expired','d30','d60','d90'].includes(k):k===expFilter);return ok&&(!q||[b.name,b.idno,b.org,brandOf(b)?.name].join(' ').toLowerCase().includes(q))})
   .sort((a,b)=>(effExp(a)||'9999')<(effExp(b)||'9999')?-1:(effExp(a)||'9999')>(effExp(b)||'9999')?1:0);
  for(const id of [...expSel])if(!state.badges.some(b=>b.id===id))expSel.delete(id);
  const t=$('#expT');
@@ -2365,7 +2714,7 @@ $('#expRenew').onclick=async()=>{const list=state.badges.filter(b=>expSel.has(b.
 $('#expPrint').onclick=()=>printSheet(state.badges.filter(b=>expSel.has(b.id)));
 
 /* ---------- order printed cards (wizard) ---------- */
-const ORDK=[{k:'staff',n:'Employee ID',d:'Staff and office teams',t:['corp','sentinel','health']},{k:'security',n:'Security officer',d:'Guards, patrol and site teams',t:['security','patrol','credential','credNavy']},{k:'contractor',n:'Contractor ID',d:'Vendors and temporary staff',t:['contractor','corp']},{k:'visitor',n:'Visitor pass',d:'Front desk and guests',t:['visitor']}];
+const ORDK=[{k:'staff',n:'Employee ID',d:'Staff and office teams',t:['exec','sidebar','photo','minimal','corp','sentinel','health']},{k:'security',n:'Security officer',d:'Guards, patrol and site teams',t:['tactical','security','patrol','credential','credNavy']},{k:'contractor',n:'Contractor ID',d:'Vendors and temporary staff',t:['split','contractor','sidebar','corp']},{k:'visitor',n:'Visitor pass',d:'Front desk and guests',t:['visitor']}];
 const ORD_SW=[['#101418','#ffd84a'],['#13294b','#c7d0da'],['#0b5cad','#ffd84a'],['#0f6e6e','#7fd1c7'],['#1d4f91','#ff7a1a'],['#b3261e','#f2b8b5'],['#0b6b3a','#c9a227'],['#161616','#c9a227'],['#4b2a83','#e0c3ff']];
 const PFIELDS=['name','title','idno','issued','expires','photo','pz','px','py','pchk','role','team','sites','lic','licClass','licState','licExp','badgeNo','created','updated'];
 const PRICE_DEF={open:true,currency:'usd',maxCards:100,digital:{each:300},tiers:[{min:1,each:900},{min:10,each:700},{min:50,each:575},{min:100,each:495}],addons:{back:100,thick:100,slot:40,overlay:100},shipping:{flat:700,freeOver:6000},payments:'card'};
@@ -2457,7 +2806,7 @@ $('#ordNext').onclick=()=>{const d=od();if(d.step<5){const e=ordCheck(d.step);if
 $('#ordSide').addEventListener('click',e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v){ordSideV=v;ordPreview()}});
 $('#ordFul').addEventListener('click',e=>{const k=e.target.closest('[data-ful]')?.dataset.ful;if(!k)return;od().fulfil=k;save();renderOrder()});
 $('#ordKinds').addEventListener('click',e=>{const k=e.target.closest('[data-kind]')?.dataset.kind;if(!k)return;const d=od();d.kind=k;const K=ORDK.find(x=>x.k===k);if(!K.t.includes(d.tpl)){d.tpl=K.t[0];d.c1=TPL[d.tpl].c1;d.c2=TPL[d.tpl].c2}ordApply();save();ordS1();ordQueue()});
-$('#ordTpls').addEventListener('click',e=>{const t=e.target.closest('[data-tpl]')?.dataset.tpl;if(!t)return;const d=od();d.tpl=t;d.c1=TPL[t].c1;d.c2=TPL[t].c2;ordApply();save();ordS1();ordQueue()});
+$('#ordTpls').addEventListener('click',e=>{const t=e.target.closest('[data-tpl]')?.dataset.tpl;if(!t)return;const d=od();d.tpl=t;d.c1=TPL[t].c1;d.c2=TPL[t].c2;if(TPL[t].layout!=='credential')d.orient=TPL[t].layout==='landscape'?'horizontal':'vertical';ordApply();save();ordS1();ordQueue()});
 $('#ordOrient').addEventListener('click',e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(!v)return;od().orient=v;ordApply();ordS1();ordQueue()});
 for(const [id,k] of [['#odOrg','org'],['#odDept','dept'],['#odRet','ret'],['#odEm','em'],['#odC1','c1'],['#odC2','c2']])$(id).addEventListener('input',e=>{od()[k]=e.target.value;if(k==='c1'||k==='c2')$$('#odSw button').forEach(b=>b.setAttribute('aria-pressed','false'));ordQueue(true)});
 $('#odSw').addEventListener('click',e=>{const i=e.target.closest('[data-sw]')?.dataset.sw;if(i==null)return;const d=od();[d.c1,d.c2]=ORD_SW[i];ordS2();ordQueue(true)});
@@ -2488,7 +2837,7 @@ $('#opCsv').onclick=async()=>{const box=document.createElement('div');box.innerH
   if(!data.length){box.querySelector('#pcE').textContent='No rows with a name were found.';continue}if(data.length>room){box.querySelector('#pcE').textContent=`That is ${data.length} people, but this order has room for ${Math.max(0,room)} more.`;continue}
   const ok=x=>/^\d{4}-\d\d-\d\d$/.test(x||'')?x:'';const made=data.map(o=>ordBuild({name:o.name,title:o.title,idno:o.idno,expires:ok(o.expires),dept:o.dept,role:o.role?normRole(o.role):'',team:o.team,sites:o.sites,lic:o.lic,licClass:o.licClass,licState:o.licState,licExp:ok(o.licExp),badgeNo:o.badgeNo},d));
   state.badges.unshift(...made);d.ids.push(...made.map(b=>b.id));log('Card order: spreadsheet imported',`${made.length} people`);save();ordS3();ordQueue();toast(`${made.length} people added`);return}};
-$('#opLib').onclick=async()=>{const d=od();const avail=state.badges.filter(b=>['portrait','landscape','credential'].includes(b.layout)&&!d.ids.includes(b.id)&&!b.sample);
+$('#opLib').onclick=async()=>{const d=od();const avail=lib().filter(b=>['portrait','landscape','credential'].includes(b.layout)&&!d.ids.includes(b.id)&&!b.sample);
  if(!avail.length)return modal('Add from my badges','<p>There are no other ID-card badges in your library yet. Event and award badges are not printed as PVC cards.</p>');
  const box=document.createElement('div');box.innerHTML=`<p class="small mut">These keep their own design. Event and award badges are not shown.</p><div style="display:grid;gap:4px;max-height:50vh;overflow:auto;text-align:left">${avail.map(b=>`<label class="ck"><input type="checkbox" value="${esc(b.id)}"> ${esc(b.name||'Unnamed')} <span class="mut small">${esc([b.idno,TPL[b.tpl]?.n].filter(Boolean).join(' · '))}</span></label>`).join('')}</div>`;
  if(await modal('Add from my badges',box,[{v:'',t:'Cancel'},{v:'ok',t:'Add selected',p:1}])!=='ok')return;const ids=[...box.querySelectorAll('input:checked')].map(i=>i.value);d.ids.push(...ids);save();ordS3();ordQueue()};
@@ -2689,8 +3038,8 @@ async function openVault(key,method){
  const v=await S.get('vault');let s;try{s=v?await dec(v,key):defaultState()}catch(e){$('#lpErr').textContent='The vault could not be decrypted. It may be damaged.';return}
  DEK=key;state=migrate(s);const fails=meta.fail.n;meta.fail={n:0,until:0};await saveMeta();
  session(method);if(fails)log('Wrong unlock attempts',`${fails} before this unlock`);
- if(!state.badges.length)state.badges.push(blank());
- cur=state.badges.find(b=>b.id===state.cur)||state.badges[0];state.cur=cur.id;hist=[];fut=[];side='front';last=Date.now();
+ if(!state.badges.length)state.badges.push(Object.assign(blank(),{draft:true}));
+ cur=state.badges.find(b=>b.id===state.cur)||state.badges[0];state.cur=cur.id;hist=[];fut=[];side='front';last=Date.now();setMode(prefs.mode||'simple');
  $('#lp').value='';$('#rp').value='';$('#rid').value='';$('#lock').hidden=true;$('#onb').hidden=true;$('#boot').hidden=true;$('#app').hidden=false;
  renderBrandSelect();fillForm();fillSettings();screenWM();showTab('command');queueDraw();save();deskUnlocked();
  {const n=alerts().length;if(n)toast(`${n} item${n>1?'s need':' needs'} action. See the Dashboard.`)}
@@ -2866,7 +3215,7 @@ const DOCS={
 <tr><td>meta</td><td>Strictly necessary</td><td>Your username or email and name, encrypted key wraps, agreement version, wrong-password counter, sync status</td><td>Until you erase it</td></tr>
 <tr><td>consent</td><td>Strictly necessary</td><td>Remembers your choice on this banner</td><td>Until you change it or erase</td></tr>
 <tr><td>sk:fx</td><td>Strictly necessary</td><td>Counts today's free sample exports so the daily limit applies on this device (a date and a number)</td><td>Replaced each day</td></tr><tr><td>sk:ordRet (session storage)</td><td>Strictly necessary</td><td>Remembers which order to check after you return from the payment page</td><td>Until it is checked or the tab closes</td></tr>
-<tr><td>prefs</td><td>Preferences (optional)</td><td>Remembers the last section you opened</td><td>Only if you allow it</td></tr>
+<tr><td>prefs</td><td>Preferences (optional)</td><td>Remembers the last section you opened and Simple or All settings in Design</td><td>Only if you allow it</td></tr>
 </tbody></table></div>
 <h3>Consent</h3><p>Strictly necessary storage is needed for the app to work and does not require consent. Preferences are stored only if you allow them. There are no analytics, advertising or third-party cookies. Change your choice at any time under Cookie settings in the footer.</p>
 <h3>Third parties</h3><p>Google Fonts may receive your IP address when fonts load. The app does not let Google set cookies through it, but Google's own policies apply to its servers.</p>
@@ -2906,6 +3255,8 @@ $('#l-save').onclick=async()=>{if(!(await reauth('Enter your password to change 
  if(S.mode==='mem')toast('This browser blocks storage. Your work will be lost when you close the page.');
  if(!meta){$('#onb').hidden=false;step(1)}else showLock('');
 })();
+// local testing only (never on sentinelkeel.click)
+if(['localhost','127.0.0.1'].includes(location.hostname))window.__sk={TPL,blank,canvasFor,ready,od,get state(){return state}};
 }
 </script>
 </body>
