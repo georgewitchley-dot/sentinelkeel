@@ -343,6 +343,7 @@ dialog.gal[open]{display:flex;flex-direction:column}
 #gqCv{max-width:100%;max-height:min(60vh,560px);width:auto;height:auto;filter:drop-shadow(0 22px 30px rgba(0,0,0,.75))}
 .gqForm{text-align:left}
 #gqForm{display:grid;gap:12px}
+.gqCred{display:grid;gap:12px;border:1px solid var(--line,#2a3340);border-radius:14px;padding:12px 14px 14px;margin:0}.gqCred[hidden]{display:none}.gqCred legend{font-weight:800;padding:0 6px}
 .gqForm h3{text-align:center;margin:0}
 .gqAct{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .ready{margin:0 auto 22px;text-align:left}
@@ -1541,6 +1542,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
      <label for="gqEv" id="gqEvBox">Event name<input id="gqEv" maxlength="80" autocomplete="off"></label>
      <label for="gqAch" id="gqAchBox">Award<select id="gqAch"></select></label>
      <label for="gqSign" id="gqSignBox">Signed by<input id="gqSign" maxlength="80" autocomplete="off" placeholder="Name, role"></label>
+     <fieldset id="gqCredBox" class="gqCred" hidden><legend>Credential details</legend>
+      <div class="g2"><label for="gqBadge">Badge number<input id="gqBadge" maxlength="30" autocomplete="off"></label><label for="gqDesig">Side stripe<select id="gqDesig"></select></label></div>
+      <div class="g2"><label for="gqLst">Licence state<input id="gqLst" maxlength="12" autocomplete="off" placeholder="FL"></label><label for="gqIss">Issue number<input id="gqIss" maxlength="4" autocomplete="off" placeholder="01"></label></div>
+      <div class="g2"><label for="gqL1">Licence number<input id="gqL1" maxlength="30" autocomplete="off"></label><label for="gqL1c">Licence class<input id="gqL1c" maxlength="6" autocomplete="off" placeholder="G"></label></div>
+      <div class="g2"><label for="gqL2">Second licence number<input id="gqL2" maxlength="30" autocomplete="off"></label><label for="gqL2c">Second licence class<input id="gqL2c" maxlength="6" autocomplete="off" placeholder="D"></label></div>
+      <label for="gqAg">Agency licence<input id="gqAg" maxlength="30" autocomplete="off"></label>
+      <label for="gqQuals">Qualifications, separated by commas<input id="gqQuals" maxlength="160" autocomplete="off"></label>
+      <div class="g2"><label for="gqSup">Supervisor on the back<input id="gqSup" maxlength="60" autocomplete="off"></label><label for="gqSupT">Supervisor's title<input id="gqSupT" maxlength="40" autocomplete="off"></label></div>
+      <div class="g2"><label for="gqPh">Phone to confirm assignment<input id="gqPh" maxlength="30" autocomplete="off" inputmode="tel"></label><label for="gqWeb">Website<input id="gqWeb" maxlength="80" autocomplete="off"></label></div>
+      <label for="gqAddr">Address<input id="gqAddr" maxlength="120" autocomplete="off"></label>
+      <p class="small mut" style="margin:0">The signature in the preview is only an example. Add the officer's real signature in the designer.</p>
+     </fieldset>
      <label for="gqAcc" id="gqAccBox">Access level (the coloured band)<input id="gqAcc" maxlength="40" autocomplete="off"></label>
      <div class="g2"><label for="gqPhoto">Photo<input id="gqPhoto" type="file" accept="image/*"></label><label for="gqLogo">Logo<input id="gqLogo" type="file" accept="image/*"></label></div>
      <p class="small mut" id="gqPhotoMsg" style="margin:0"></p>
@@ -2429,7 +2442,7 @@ function monogram(org,c1,c2){const key=[org,c1,c2].join('|');if(monoC.has(key))r
  x.strokeStyle=ac;x.lineWidth=10;x.beginPath();x.moveTo(150,30);x.lineTo(252,62);x.lineTo(252,140);x.bezierCurveTo(252,204,210,246,150,272);x.bezierCurveTo(90,246,48,204,48,140);x.lineTo(48,62);x.closePath();x.stroke();
  const t=initials(org);x.fillStyle=on(fg);x.textAlign='center';x.textBaseline='middle';x.font=`800 ${t.length>2?86:112}px Inter, Manrope, sans-serif`;x.fillText(t,150,150);
  const u=c.toDataURL('image/png');monoC.set(key,u);return u}
-const GCAT={all:'All',security:'Security',corp:'Corporate',health:'Healthcare',cv:'Contractors & visitors',event:'Events',award:'Awards'};
+const GCAT={all:'All',cred:'Officer credentials',security:'Security',corp:'Corporate',health:'Healthcare',cv:'Contractors & visitors',event:'Events',award:'Awards'};
 const EXAMPLES=[
  {k:'exec',cat:'corp',n:'Executive',d:{name:'Priya Natarajan',title:'Chief Financial Officer',org:'Meridian Capital',dept:'Finance',idno:'MC-2041',access:'Executive · All floors'},av:{sk:2,h:0,s:0,bg:0,hs:'long'}},
  {k:'tactical',cat:'security',n:'Tactical',d:{name:'Daniel Okafor',title:'Security Officer',org:'Ironclad Protective Services',dept:'Night patrol',idno:'IP-3307',access:'Site security',role:'Officer'},av:{sk:4,h:0,s:7,bg:5,hs:'buzz'}},
@@ -2467,13 +2480,32 @@ const EXAMPLES=[
  {id:'aw-team',k:'award',cat:'award',n:'Team player',ach:'team',st:{c1:'#13294b',c2:'#c7d0da',bg1:'#f7f9fc',bg2:'#dfe6ef',ink:'#0d1a2e',frame:'blue'},d:{name:'Hannah Park',title:'Software Engineer',org:'Atlas Software',signer:'Leo Grant, Engineering Manager'},av:{sk:5,h:0,s:6,bg:3,hs:'long'}},
  {id:'aw-ontime',k:'service',cat:'award',n:'On time for 30 days',ach:'ontime',st:{c1:'#14532d',c2:'#86efac',bg1:'#f6fbf7',bg2:'#dcefe2',ink:'#0b2415',frame:'emerald'},d:{name:'Omar Haddad',title:'HVAC Technician',org:'Pinecrest Utilities',signer:'Rita Gomez, Maintenance Lead'},av:{sk:2,h:0,s:5,bg:1,hs:'buzz'}},
  {id:'aw-challenge',k:'honor',cat:'award',n:'Challenge champion',ach:'challenge',st:{c2:'#f59e0b',frame:'gold'},d:{name:'Daniel Okafor',title:'Security Officer',org:'Ironclad Protective Services',signer:'M. Alvarez, Training Director'},av:{sk:4,h:0,s:7,bg:5,hs:'buzz'}},
- {id:'aw-fast',k:'award',cat:'award',n:'Drill record',ach:'fast',st:{c1:'#0a0d12',c2:'#ffd84a',bg1:'#1d2733',bg2:'#05070a',ink:'#f6f1e3',font:'Barlow Condensed',frame:'gold'},d:{name:'Tanya Brooks',title:'Security Officer',org:'Keystone Guard Services',signer:'P. Lindgren, Training Lead'},av:{sk:3,h:0,s:1,bg:2,hs:'bun'}}];
+ {id:'aw-fast',k:'award',cat:'award',n:'Drill record',ach:'fast',st:{c1:'#0a0d12',c2:'#ffd84a',bg1:'#1d2733',bg2:'#05070a',ink:'#f6f1e3',font:'Barlow Condensed',frame:'gold'},d:{name:'Tanya Brooks',title:'Security Officer',org:'Keystone Guard Services',signer:'P. Lindgren, Training Lead'},av:{sk:3,h:0,s:1,bg:2,hs:'bun'}},
+ {id:'cr-armed-ep',k:'credential',cat:'cred',n:'Armed executive protection',d:{name:'Marcus Reed',title:'Armed Security Officer, Executive Protection',org:'Ironclad Protective Services',idno:'IPS-482190',badgeNo:'IP-482190',iss:'09',desig:'ARMED',licState:'FL',licClass:'G',lic:'3104877',lic2Class:'D',lic2:'2087731',agencyLic:'B 2200417',quals:'Armed, AED, Field training officer, Fire watch, Crowd manager',sup:'Dana Whitfield',supTitle:'Area supervisor',phone:'(555) 014-2200',addr:'1200 Harbor Point Blvd, Bayview, FL 33600',web:'www.ironclad-protective.example'},av:{sk:0,h:0,s:7,bg:5,hs:'buzz',shirt:'#1b1f24'}},
+ {id:'cr-unarmed',k:'credNavy',cat:'cred',n:'Unarmed site officer',d:{name:'Avery Chen',title:'Security Officer, Access Control',org:'Harbor Point Security',idno:'HPS-110384',badgeNo:'HP-110384',iss:'03',desig:'UNARMED',licState:'FL',licClass:'D',lic:'2213904',agencyLic:'B 2301186',quals:'Access control, AED, CPR, First aid',sup:'Jordan Reyes',supTitle:'Site manager',phone:'(555) 018-4410',addr:'88 Pier Street, Bayview, FL 33601',web:'www.harborpoint-security.example'},av:{sk:0,h:0,s:0,bg:5,hs:'short',part:1,shirt:'#e9edf2'}},
+ {id:'cr-super',k:'credential',cat:'cred',n:'Patrol supervisor',st:{c1:'#1a1a1a',c2:'#c9a227'},d:{name:'Ramon Diaz',title:'Shift Supervisor, Mobile Patrol',org:'Northgate Security Group',idno:'NSG-220917',badgeNo:'NG-2210',iss:'12',desig:'SUPERVISOR',licState:'FL',licClass:'G',lic:'2960412',lic2Class:'D',lic2:'1874520',agencyLic:'B 1904433',quals:'Armed, Field training officer, Radio dispatch, Report writing',sup:'K. Osei',supTitle:'Operations manager',phone:'(555) 012-7730',addr:'400 Northgate Pkwy, Lakeside, FL 33610',web:'www.northgate-security.example'},av:{sk:2,h:6,s:7,bg:0,hs:'short',shirt:'#1b1f24'}},
+ {id:'cr-trainee',k:'credential',cat:'cred',n:'Officer trainee',st:{c1:'#0f3d2e',c2:'#c9a227',ink:'#0f2a20'},d:{name:'Sam Patel',title:'Security Officer Trainee',org:'Keystone Guard Services',idno:'KGS-530118',badgeNo:'KG-5301',iss:'01',desig:'TRAINEE',licState:'FL',licClass:'D',lic:'2390057',agencyLic:'B 2105590',quals:'CPR, First aid, Report writing',sup:'Tanya Brooks',supTitle:'Field training officer',phone:'(555) 016-3322',addr:'75 Keystone Ave, Pinewood, FL 33620',web:'www.keystone-guard.example'},av:{sk:3,h:0,s:7,bg:2,hs:'buzz',shirt:'#e9edf2'}},
+ {id:'cr-k9',k:'credential',cat:'cred',n:'K-9 handler',st:{c1:'#2b1d12',c2:'#d4a72c',ink:'#2b1d12'},d:{name:'Luis Herrera',title:'K-9 Handler, Explosives Detection',org:'Coastline Patrol',idno:'CLP-061744',badgeNo:'CP-0617',iss:'05',desig:'K-9',licState:'FL',licClass:'G',lic:'3011862',lic2Class:'D',lic2:'1955309',agencyLic:'B 1700821',quals:'K-9 handler, Explosives detection, Armed, AED',sup:'Erin Walsh',supTitle:'K-9 unit lead',phone:'(555) 011-9087',addr:'19 Dune Road, Seagrove, FL 33630',web:'www.coastline-patrol.example'},av:{sk:2,h:1,s:7,bg:5,hs:'short',shirt:'#1b1f24'}},
+ {id:'cr-manager',k:'credNavy',cat:'cred',n:'Operations manager',st:{c1:'#1e1b4b',c2:'#c7d0da',ink:'#1e1b4b'},d:{name:'Priya Natarajan',title:'Security Operations Manager',org:'Atlas Protective Group',idno:'APG-000214',badgeNo:'AP-0214',iss:'02',desig:'MANAGER',licState:'FL',licClass:'M',lic:'0144092',lic2Class:'D',lic2:'1660478',agencyLic:'B 1500263',quals:'Armed, AED, Emergency planning, Investigations',sup:'Harold Kim',supTitle:'Director of security',phone:'(555) 019-0500',addr:'2 Atlas Plaza, Suite 900, Rivergate, FL 33640',web:'www.atlas-protective.example'},av:{sk:2,h:0,s:0,bg:0,hs:'long'}},
+ {id:'cr-hospital',k:'credNavy',cat:'cred',n:'Hospital security',st:{c1:'#0f4c4c',c2:'#7fd1c7',ink:'#0c2323'},d:{name:'Grace Liu',title:'Hospital Security Officer',org:'Riverside Health',idno:'RH-SEC-5520',badgeNo:'RH-5520',iss:'04',desig:'UNARMED',access:'SECURITY ID',licState:'FL',licClass:'D',lic:'2541130',agencyLic:'B 2402219',quals:'De-escalation, Patient watch, CPR, AED',sup:'Dr. Alan Brooks',supTitle:'Security director',phone:'(555) 013-6100',addr:'500 Riverside Drive, Rivergate, FL 33641',web:'www.riverside-health.example'},av:{sk:0,h:0,s:3,bg:2,hs:'bun',gl:1}},
+ {id:'cr-event',k:'credential',cat:'cred',n:'Event security',st:{c1:'#5b0f1a',c2:'#e5b75a',ink:'#3a0a12'},d:{name:'Noah Becker',title:'Crowd Manager, Event Security',org:'Granite Arena Event Staff',idno:'GAE-77012',badgeNo:'GA-7701',iss:'07',desig:'UNARMED',licState:'FL',licClass:'D',lic:'2678845',agencyLic:'B 2207734',quals:'Crowd manager, Fire watch, First aid, Bag check',sup:'Rita Gomez',supTitle:'Event security lead',phone:'(555) 017-2424',addr:'1 Granite Arena Way, Lakeside, FL 33611',web:'www.granite-arena.example'},av:{sk:5,h:4,s:7,bg:2,hs:'short',shirt:'#1b1f24'}},
+ {id:'cr-armed-patrol',k:'credNavy',cat:'cred',n:'Armed patrol officer',d:{name:'Daniel Okafor',title:'Armed Patrol Officer',org:'Bayline Patrol & Response',idno:'BPR-330719',badgeNo:'BP-3307',iss:'06',desig:'ARMED',licState:'FL',licClass:'G',lic:'3205561',lic2Class:'D',lic2:'2149906',agencyLic:'B 2003318',quals:'Armed, Baton, OC spray, Handcuffing, AED',sup:'M. Alvarez',supTitle:'Patrol captain',phone:'(555) 015-8800',addr:'310 Bayline Road, Seagrove, FL 33631',web:'www.bayline-patrol.example'},av:{sk:4,h:0,s:7,bg:5,hs:'buzz',shirt:'#1b1f24'}}];
 const exId=e=>e.id||e.k;
+// a made-up pen signature for the credential examples (never kept when you save)
+const sigC=new Map();
+function sigArt(seed){seed=String(seed||'x');if(sigC.has(seed))return sigC.get(seed);let r=[...seed].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7);const rnd=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;
+ const c=document.createElement('canvas');c.width=440;c.height=130;const x=c.getContext('2d');x.strokeStyle='#14181f';x.lineCap=x.lineJoin='round';x.lineWidth=3.4;
+ x.beginPath();x.moveTo(34,92);x.bezierCurveTo(52,-6,120,8,74,100);x.bezierCurveTo(60,124,40,96,96,74);let cx=96;
+ for(let i=0;i<7;i++){const nx=cx+26+rnd()*20,h=14+rnd()*40;x.bezierCurveTo(cx+8,74-h,nx-8,74-h,nx,72+rnd()*12);cx=nx}
+ x.stroke();x.lineWidth=2.4;x.beginPath();x.moveTo(70,108);x.bezierCurveTo(170,92,300,120,cx+30,58);x.stroke();
+ const u=c.toDataURL();sigC.set(seed,u);return u}
 const canOrder=t=>ORDK.some(k=>k.t.includes(t));
 function makeEx(e){const T=TPL[e.k],b=blank(e.k);Object.assign(b,JSON.parse(JSON.stringify(e.d)),e.st||{});b.issued=today();b.expires=T.award?'':plusYear();
  if(T.cred&&b.desig&&DESIG[b.desig])b.desigC=DESIG[b.desig];
+ if(T.cred&&e.cat==='cred'){b.sigImg=sigArt(b.name);b.back.ret=[b.org,b.phone].filter(Boolean).join(', ')}
  if(T.award){setAch(b,e.ach||T.ach);b.achDate=today();b.barcode=false;b.access=''}
  b.photo=e.av?avatar(e.av):null;b.logo=monogram(b.org,b.c1,b.c2);b.ex=exId(e);return b}
+const GQC=[['#gqBadge','badgeNo'],['#gqLst','licState'],['#gqIss','iss'],['#gqL1','lic'],['#gqL1c','licClass'],['#gqL2','lic2'],['#gqL2c','lic2Class'],['#gqAg','agencyLic'],['#gqQuals','quals'],['#gqSup','sup'],['#gqSupT','supTitle'],['#gqPh','phone'],['#gqWeb','web'],['#gqAddr','addr']];
 let G={cat:'all',q:null,ex:null,photo:null,logo:null,mono:true,side:'front',only:''};
 const galCv=new Map();
 async function exCanvas(e){const id=exId(e);if(galCv.has(id))return galCv.get(id);const b=makeEx(e);await ready(b);const cv=canvasFor(b,'front',{});galCv.set(id,cv);return cv}
@@ -2490,16 +2522,17 @@ function galGrid(){$('#galT').textContent='Ready-made designs';$('#galQ').hidden
 async function galPick(id){const e=EXAMPLES.find(x=>exId(x)===id);if(!e)return;const k=e.k;G.ex=e;G.q=makeEx(e);G.photo=null;G.logo=null;G.mono=true;G.side='front';
  $('#galList').hidden=true;$('#galQ').hidden=false;$('#galBack').hidden=false;$('#galT').textContent=e.n;$('#gqDone').hidden=true;$('#gqForm').hidden=false;
  const q=G.q,T=TPL[k];$('#gqName').value=q.name==='Visitor'?'':q.name;$('#gqTitle').value=q.title;$('#gqOrg').value=q.org;$('#gqDept').value=q.dept;$('#gqId').value=q.idno;$('#gqExp').value=q.expires||'';$('#gqAcc').value=q.access||'';
- $('#gqEvBox').hidden=T.layout!=='event';$('#gqAchBox').hidden=$('#gqSignBox').hidden=!T.award;if(T.award){$('#gqAch').innerHTML=ACH.map(a=>`<option value="${a.k}">${a.i} ${esc(a.l)}</option>`).join('');$('#gqAch').value=q.ach;$('#gqSign').value=q.signer||''}$('#gqEv').value=q.event||'';$('#gqAccBox').hidden=!!T.award;$('#gqMono').checked=true;$('#gqPhotoMsg').textContent='The example photo is only for the preview. Add the real photo here.';
+ $('#gqEvBox').hidden=T.layout!=='event';$('#gqAchBox').hidden=$('#gqSignBox').hidden=!T.award;if(T.award){$('#gqAch').innerHTML=ACH.map(a=>`<option value="${a.k}">${a.i} ${esc(a.l)}</option>`).join('');$('#gqAch').value=q.ach;$('#gqSign').value=q.signer||''}$('#gqEv').value=q.event||'';$('#gqAccBox').hidden=!!T.award;$('#gqCredBox').hidden=!T.cred;if(T.cred){$('#gqDesig').innerHTML='<option value="">No stripe</option>'+Object.keys(DESIG).map(k=>`<option value="${k}">${k}</option>`).join('');$('#gqDesig').value=q.desig||'';for(const [id,f] of GQC)$(id).value=q[f]||''}$('#gqMono').checked=true;$('#gqPhotoMsg').textContent='The example photo is only for the preview. Add the real photo here.';
  $('#gqOrder').hidden=!canOrder(k);$('#gqNoOrd').hidden=canOrder(k);$('#gqErr').textContent='';
  for(const id of ['#gqPhoto','#gqLogo'])$(id).value='';
  // start with the example's details showing, so the preview looks finished; typing replaces them
  await ready(q);galDraw()}
 function galSync(){const q=G.q;if(!q)return;const v=id=>$(id).value.trim();q.name=v('#gqName')||G.ex.d.name;q.title=v('#gqTitle');q.org=v('#gqOrg')||'Your organization';q.dept=v('#gqDept');q.idno=v('#gqId');q.expires=$('#gqExp').value;q.access=v('#gqAcc');if(TPL[q.tpl].layout==='event')q.event=v('#gqEv');if(TPL[q.tpl].award){if($('#gqAch').value!==q.ach){q.achDetail='';setAch(q,$('#gqAch').value)}q.signer=v('#gqSign')}
+ if(TPL[q.tpl].cred){for(const [id,f] of GQC)q[f]=v(id);q.desig=$('#gqDesig').value;q.desigC=DESIG[q.desig]||q.desigC;q.back.ret=[q.org,q.phone].filter(Boolean).join(', ')}
  q.photo=G.photo||(G.ex.av?avatar(G.ex.av):null);q.logo=G.logo||($('#gqMono').checked?monogram(q.org,q.c1,q.c2):null);galDraw()}
 let galRaf=0;
 function galDraw(){if(galRaf)return;galRaf=requestAnimationFrame(async()=>{galRaf=0;const q=G.q;if(!q)return;await ready(q);const cv=$('#gqCv'),[W,H]=SZ[q.layout];cv.width=W;cv.height=H;drawBadge(cv.getContext('2d'),q,G.side,{});$$('#gqSide button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===G.side))})}
-function galFinal(){const q=JSON.parse(JSON.stringify(G.q));q.id=uid();delete q.ex;q.sample=false;q.name=$('#gqName').value.trim();q.photo=G.photo||null;q.pchk=G.photo?q.pchk:null;q.created=q.updated=Date.now();return q}
+function galFinal(){const q=JSON.parse(JSON.stringify(G.q));q.id=uid();delete q.ex;q.sample=false;q.name=$('#gqName').value.trim();q.photo=G.photo||null;q.pchk=G.photo?q.pchk:null;if(G.ex?.cat==='cred')q.sigImg=null;q.created=q.updated=Date.now();return q}
 function galCheck(order){const name=$('#gqName').value.trim(),org=$('#gqOrg').value.trim();if(!name){$('#gqErr').textContent='Type the person\'s full name.';$('#gqName').focus();return false}if(order&&!org){$('#gqErr').textContent='Type your organization\'s name.';$('#gqOrg').focus();return false}$('#gqErr').textContent='';return true}
 function galSaved(b,msg){$('#gqForm').hidden=true;$('#gqDone').hidden=false;$('#gqDoneT').textContent=msg;G.last=b}
 
@@ -2545,11 +2578,12 @@ $('#gal').addEventListener('click',async e=>{const t=e.target.closest('button');
  if(t.id==='gqSave'){if(!galCheck())return;const b=galFinal();state.badges.unshift(b);log('Badge saved from a ready-made design',G.ex.n);save();galSaved(b,`${b.name}'s ${G.ex.n} badge is in your library.${b.photo?'':' Add their photo any time in Design.'}`);return}
  if(t.id==='gqTune'){const b=galFinal();b.draft=true;b.touched=true;dropIdle();state.badges.unshift(b);$('#gal').close();openBadge(b.id);showTab('design');toast('Fine-tune it here. It saves to your library once it has a name and a photo or ID.');return}
  if(t.id==='gqOrder'){if(galCheck(true))galOrder();return}
- if(t.id==='gqAnother'){for(const id of ['#gqName','#gqTitle','#gqId','#gqPhoto'])$(id).value='';G.photo=null;$('#gqForm').hidden=false;$('#gqDone').hidden=true;galSync();$('#gqName').focus();return}
+ if(t.id==='gqAnother'){for(const id of ['#gqName','#gqTitle','#gqId','#gqPhoto','#gqBadge','#gqL1','#gqL2'])$(id).value='';G.photo=null;$('#gqForm').hidden=false;$('#gqDone').hidden=true;galSync();$('#gqName').focus();return}
  if(t.id==='gqOpen'){$('#gal').close();if(G.last){openBadge(G.last.id);showTab('design')}return}
  if(t.id==='gqClose'){$('#gal').close();showTab('library')}});
 $('#gqForm').addEventListener('input',e=>{if(e.target.type!=='file')galSync()});
 $('#gqAch').addEventListener('change',galSync);
+$('#gqDesig').addEventListener('change',galSync);
 $('#gqForm').addEventListener('change',async e=>{const el=e.target;if(el.type!=='file'||!el.files?.[0])return;const ph=el.id==='gqPhoto';
  try{const r=await shrink(el.files[0],ph?900:700,ph?'image/jpeg':'image/png');if(ph){G.photo=r.url;$('#gqPhotoMsg').textContent='Photo added.'}else G.logo=r.url;galSync()}catch(err){toast('That image could not be read.')}});
 // Simple / All settings
