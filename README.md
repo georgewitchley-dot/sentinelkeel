@@ -124,6 +124,22 @@ public entry of `X-Forwarded-For`, so a made-up address cannot dodge the limits.
   lanyard, breakaway, reel, holder and armband, each priced in `pricing.acc` in cents. A price of 0 takes the item
   off sale, and an order asking for it gets `acc_off`. Files-only orders never carry accessories.
 
+## Ordering links and shipping to each holder
+
+- A signed-in customer makes an ordering link with `POST /v1/collects` (`title`, `org`, `tpl`, colours, `logo`,
+  `ask`, `max` 1–500, `days` 1–90, and `pub`: an RSA-OAEP public key as a JWK). At most 20 live links per account.
+  The private key stays in the customer's encrypted vault.
+- Card holders open `https://sentinelkeel.click/?c=<id>`. The page reads `GET /v1/collect?id=` (public), encrypts the
+  holder's details and photo in the browser (AES-GCM, key wrapped with the link's public key) and sends
+  `POST /v1/collect/submit` (public, 20 an hour per address). The server stores only the sealed entry.
+- The customer lists links (`GET /v1/collects`), reads entries (`GET /v1/collects/entries?id=`), opens them in the
+  app, then deletes the server copies (`POST /v1/collects/entries/delete`). `POST /v1/collects/update` opens or closes
+  a link; `POST /v1/collects/delete` removes it with its entries. The `collects` job deletes links 30 days after
+  they expire and entries older than 90 days.
+- `spec.shipEach: true` sends every card to its holder: each person needs `ship` (a US address), copies are not
+  allowed, and accessories must be one per card or none. Shipping is `pricing.shipping.each` (cents, default 450)
+  per address, with no free-shipping threshold. In rates mode, tax is worked out per delivery state.
+
 ## Sales tax
 
 `pricing.tax.mode`:

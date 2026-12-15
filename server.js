@@ -112,6 +112,24 @@ async function migrate() {
     );
     create index if not exists mail_out_order on mail_out(order_id);
     create index if not exists mail_out_queue on mail_out(status, next_at);
+    create table if not exists collects (
+      id          text primary key,
+      account_id  text not null references accounts(id) on delete cascade on update cascade,
+      info        jsonb not null,
+      pub         jsonb not null,
+      max_subs    integer not null,
+      open        boolean not null default true,
+      expires_at  timestamptz not null,
+      created_at  timestamptz not null default now()
+    );
+    create index if not exists collects_account on collects(account_id);
+    create table if not exists collect_subs (
+      id          bigserial primary key,
+      collect_id  text not null references collects(id) on delete cascade,
+      sealed      jsonb not null,
+      created_at  timestamptz not null default now()
+    );
+    create index if not exists collect_subs_collect on collect_subs(collect_id);
   `);
 }
 
@@ -220,6 +238,8 @@ job('orders', 'Clear unfinished orders (7 days)', 3600e3, async () =>
   `${rows(await pool.query(`delete from orders where status in ('draft','pay') and updated_at < now() - interval '7 days'`))} removed`);
 job('files', 'Purge old print files (90 days)', 3600e3, async () =>
   `${rows(await pool.query(`update orders set file = null where file is not null and status in ('shipped','delivered','cancelled') and updated_at < now() - interval '90 days'`))} purged`);
+job('collects', 'Delete expired collection links (30 days after they close)', 3600e3, async () =>
+  `${rows(await pool.query(`delete from collects where expires_at < now() - interval '30 days'`))} links, ${rows(await pool.query(`delete from collect_subs where created_at < now() - interval '90 days'`))} old entries removed`);
 job('limits', 'Tidy rate-limit counters', 60e3, async () => {
   const n = pruneBuckets();
   if (guard.until && !guarded()) { guard.until = 0; secLog('attack_end', null, null, 'guarded mode off'); }
@@ -281,7 +301,7 @@ const PRICING_DEFAULT = {
   open: true, currency: 'usd', maxCards: 100,
   tiers: [{ min: 1, each: 900 }, { min: 10, each: 700 }, { min: 50, each: 575 }, { min: 100, each: 495 }],
   addons: { back: 100, thick: 100, slot: 40, overlay: 100 },
-  shipping: { flat: 700, freeOver: 6000 },
+  shipping: { flat: 700, freeOver: 6000, each: 450 }, // each: per address when every card ships to its holder
   // Accessories sold with printed cards, price each in cents. A missing or 0 price hides the item.
   acc: { lanyard: 250, breakaway: 300, reel: 300, holder: 150, armband: 1300 },
   digital: { each: 300 }, // design only: print-ready files, no printing or shipping
@@ -309,7 +329,7 @@ function cleanPricing(b, cur) {
     p.tiers = t;
   }
   if (b.addons !== undefined) { const a = isObj(b.addons) ? b.addons : {}; p.addons = { back: cents(a.back), thick: cents(a.thick), slot: cents(a.slot), overlay: cents(a.overlay) }; }
-  if (b.shipping !== undefined) { const h = isObj(b.shipping) ? b.shipping : {}; p.shipping = { flat: cents(h.flat), freeOver: cents(h.freeOver, 10000000) }; }
+  if (b.shipping !== undefined) { const h = isObj(b.shipping) ? b.shipping : {}; p.shipping = { flat: cents(h.flat), freeOver: cents(h.freeOver, 10000000), each: h.each === undefined ? (cur.shipping?.each ?? 450) : cents(h.each) }; }
   if (b.acc !== undefined) {
     const a = isObj(b.acc) ? b.acc : {}; p.acc = {};
     for (const k of ACC) p.acc[k] = a[k] == null || a[k] === '' ? 0 : cents(a[k], 50000);
@@ -331,7 +351,28 @@ function cleanPricing(b, cur) {
 }
 const ACC = ['lanyard', 'breakaway', 'reel', 'holder', 'armband'];
 const ACC_LABEL = { lanyard: 'Lanyard', breakaway: 'Breakaway safety lanyard', reel: 'Retractable badge reel', holder: 'Clear badge holder', armband: 'Armband badge holder' };
+const HEX = v => /^#[0-9a-fA-F]{6}$/.test(v || '') ? v : '#13294b';
+function cleanCollect(b) {
+  const a = isObj(b.ask) ? b.ask : {};
+  const logo = typeof b.logo === 'string' && b.logo.length < 200000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(b.logo) ? b.logo : null;
+  return {
+    title: str(b.title, 80) || 'ID card details', org: str(b.org, 60), dept: str(b.dept, 60), tpl: /^[a-zA-Z]{1,20}$/.test(b.tpl || '') ? b.tpl : 'corp',
+    orient: b.orient === 'horizontal' ? 'horizontal' : 'vertical', c1: HEX(b.c1), c2: HEX(b.c2), logo, note: str(b.note, 300),
+    ask: { title: a.title !== false, idno: a.idno === true, photo: ['required', 'optional', 'off'].includes(a.photo) ? a.photo : 'required', ship: a.ship === true },
+  };
+}
+// the link owner's RSA-OAEP public key (JWK): only n and e are kept
+function cleanPub(k) {
+  if (!isObj(k) || k.kty !== 'RSA' || k.e !== 'AQAB' || typeof k.n !== 'string' || !/^[A-Za-z0-9_-]{340,700}$/.test(k.n)) throw bad('pub');
+  return { kty: 'RSA', n: k.n, e: 'AQAB', alg: 'RSA-OAEP-256', ext: true, key_ops: ['encrypt'] };
+}
 const US_STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR'.split(' '));
+function cleanAddr(h) {
+  if (!isObj(h)) return null;
+  const a = { name: str(h.name, 80), line1: str(h.line1, 120), line2: str(h.line2, 120), city: str(h.city, 60), state: str(h.state, 2).toUpperCase(), zip: str(h.zip, 12) };
+  if (!a.name || !a.line1 || !a.city || !US_STATES.has(a.state) || !/^\d{5}(-\d{4})?$/.test(a.zip)) return null;
+  return a;
+}
 const str = (v, max) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
 function cleanSpec(s, maxCards) {
   if (!isObj(s)) throw bad('spec');
@@ -340,7 +381,9 @@ function cleanSpec(s, maxCards) {
   const people = Array.isArray(s.people) ? s.people.slice(0, maxCards + 1).map(p => {
     const q = p?.qty === undefined ? 1 : parseInt(p.qty, 10);
     if (!(q >= 1 && q <= maxCards)) throw bad('qty');
-    return { name: str(p?.name, 80), idno: str(p?.idno, 40), ...(q > 1 ? { qty: q } : {}) };
+    const o = { name: str(p?.name, 80), idno: str(p?.idno, 40), ...(q > 1 ? { qty: q } : {}) };
+    if (s.shipEach === true && s.fulfil !== 'digital') o.ship = cleanAddr(p?.ship);
+    return o;
   }) : [];
   if (!people.length) throw bad('no_cards');
   const copies = people.reduce((t, p) => t + (p.qty || 1), 0);
@@ -355,7 +398,7 @@ function cleanSpec(s, maxCards) {
     slot: digital ? 'none' : one(s.slot, ['none', 'short', 'long'], 'none'), overlay: digital ? 'none' : one(s.overlay, ['none', 'clear', 'holo'], 'none'),
     contact: { name: str(c.name, 80), email: str(c.email, 120).toLowerCase(), phone: str(c.phone, 30), state: US_STATES.has(str(c.state, 2).toUpperCase()) ? str(c.state, 2).toUpperCase() : '' },
     ship: { name: str(h.name, 80), company: str(h.company, 80), line1: str(h.line1, 120), line2: str(h.line2, 120), city: str(h.city, 60), state: str(h.state, 30), zip: str(h.zip, 12), country: 'US' },
-    notes: str(s.notes, 500), people, acc: {},
+    notes: str(s.notes, 500), people, acc: {}, ...(s.shipEach === true && !digital ? { shipEach: true } : {}),
   };
   if (!digital && isObj(s.acc)) for (const k of ACC) {
     const q = s.acc[k] == null ? 0 : parseInt(s.acc[k], 10);
@@ -364,6 +407,14 @@ function cleanSpec(s, maxCards) {
   }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(out.contact.email)) throw bad('email');
   if (digital) { out.ship = {}; return out; }
+  if (out.shipEach) {
+    // every card goes to its holder's own address: one card per address, accessories one per card or none
+    if (people.some(p => p.qty)) throw bad('ship_each');
+    if (people.some(p => !p.ship)) throw bad('address');
+    if (Object.values(out.acc).some(q => q !== people.length)) throw bad('acc_each');
+    out.ship = {};
+    return out;
+  }
   if (!out.ship.name || !out.ship.line1 || !out.ship.city || !/^[A-Za-z]{2}$/.test(out.ship.state) || !/^\d{5}(-\d{4})?$/.test(out.ship.zip)) throw bad('address');
   out.ship.state = out.ship.state.toUpperCase();
   return out;
@@ -373,6 +424,13 @@ function taxOf(spec, subtotal, shipping, P) {
   const T = { ...PRICING_DEFAULT.tax, ...(P.tax || {}) };
   if (T.mode === 'stripe') return { taxMode: 'stripe', tax: 0, taxState: '', taxRate: 0 };
   if (T.mode !== 'rates') return { taxMode: 'off', tax: 0, taxState: '', taxRate: 0 };
+  if (spec.shipEach) {
+    // each card is taxed where it is delivered
+    const per = subtotal / spec.people.length, each = shipping / spec.people.length;
+    let tax = 0; const sts = new Set();
+    for (const p of spec.people) { const bp = T.rates[p.ship.state] || 0; tax += Math.round((per + (T.shipping ? each : 0)) * bp / 10000); if (bp) sts.add(p.ship.state); }
+    return { taxMode: 'rates', tax, taxState: sts.size === 1 ? [...sts][0] : sts.size ? 'several' : '', taxRate: sts.size === 1 ? T.rates[[...sts][0]] : 0 };
+  }
   const digital = spec.fulfil === 'digital', st = digital ? spec.contact.state : spec.ship.state;
   const bp = (digital && !T.digital) ? 0 : (T.rates[st] || 0);
   return { taxMode: 'rates', tax: Math.round((subtotal + (T.shipping ? shipping : 0)) * bp / 10000), taxState: st || '', taxRate: bp };
@@ -394,7 +452,7 @@ function quote(spec, n, P) {
     lines.push({ label: ACC_LABEL[k], each: acc[k], qty: spec.acc[k], acc: k });
   }
   const subtotal = lines.reduce((t, l) => t + l.each * l.qty, 0);
-  const shipping = subtotal >= P.shipping.freeOver ? 0 : P.shipping.flat;
+  const shipping = spec.shipEach ? (P.shipping.each ?? PRICING_DEFAULT.shipping.each) * spec.people.length : subtotal >= P.shipping.freeOver ? 0 : P.shipping.flat;
   const t = taxOf(spec, subtotal, shipping, P);
   return { currency: P.currency, lines, subtotal, shipping, ...t, total: subtotal + shipping + t.tax, tier: tier.min };
 }
@@ -417,7 +475,7 @@ async function checkout(o) {
   if (auto) {
     // Stripe Tax needs where the order goes: the shipping address for printed cards, the billing address for files.
     d['automatic_tax[enabled]'] = 'true';
-    if (o.spec.fulfil !== 'digital') {
+    if (o.spec.fulfil !== 'digital' && !o.spec.shipEach) {
       const h = o.spec.ship, c = {
         email: o.spec.contact.email, name: h.name, 'shipping[name]': h.name, 'shipping[address][line1]': h.line1, 'shipping[address][line2]': h.line2 || '',
         'shipping[address][city]': h.city, 'shipping[address][state]': h.state, 'shipping[address][postal_code]': h.zip, 'shipping[address][country]': 'US',
@@ -428,8 +486,8 @@ async function checkout(o) {
     } else { d.customer_email = o.spec.contact.email; d.billing_address_collection = 'required'; }
   } else d.customer_email = o.spec.contact.email;
   const items = o.price.lines.filter(l => l.each > 0).map(l => ({ name: l.label, amount: l.each, qty: l.qty }));
-  if (o.price.shipping) items.push({ name: 'Shipping', amount: o.price.shipping, qty: 1 });
-  if (o.price.tax && !auto) items.push({ name: `Sales tax (${o.price.taxState} ${(o.price.taxRate / 100).toFixed(2).replace(/\.?0+$/, '')}%)`, amount: o.price.tax, qty: 1 });
+  if (o.price.shipping) items.push(o.spec.shipEach ? { name: 'Shipping to each card holder', amount: o.price.shipping / o.spec.people.length, qty: o.spec.people.length } : { name: 'Shipping', amount: o.price.shipping, qty: 1 });
+  if (o.price.tax && !auto) items.push({ name: o.price.taxState === 'several' ? 'Sales tax (by delivery state)' : `Sales tax (${o.price.taxState} ${(o.price.taxRate / 100).toFixed(2).replace(/\.?0+$/, '')}%)`, amount: o.price.tax, qty: 1 });
   items.forEach((it, i) => {
     d[`line_items[${i}][quantity]`] = it.qty;
     d[`line_items[${i}][price_data][currency]`] = o.price.currency;
@@ -482,7 +540,7 @@ async function refreshPaid(o) {
 }
 const pubOrder = o => ({ id: o.id, status: o.status, cards: o.cards, price: o.price, pay: o.pay, paid_at: o.paid_at, tracking: o.tracking, carrier: o.carrier,
   created_at: o.created_at, updated_at: o.updated_at, design: o.spec.design, kind: o.spec.kind, sides: o.spec.sides, ship: o.spec.ship,
-  fulfil: o.spec.fulfil || 'print', files: o.status === 'delivered' && !!(o.file_pages) });
+  fulfil: o.spec.fulfil || 'print', shipEach: !!o.spec.shipEach, files: o.status === 'delivered' && !!(o.file_pages) });
 /* ---------- order emails ---------- */
 // Sent through Resend (https://resend.com) when RESEND_API_KEY and MAIL_FROM are set. Every email is kept in
 // mail_out first, so a failed send is retried by the "mail" job and the owner can see what went out.
@@ -512,7 +570,7 @@ function mailBody(kind, o, x = {}) {
   const id = o.id, p = o.price, digital = o.spec.fulfil === 'digital', name = (o.spec.contact.name || '').split(' ')[0];
   const link = `${APP_URL}/?order=${id}`, n = `${o.cards} card${o.cards === 1 ? '' : 's'}`;
   const tr = trackUrl(o.carrier, o.tracking), h = o.spec.ship || {};
-  const addr = digital ? '' : [h.name, h.company, h.line1, h.line2, `${h.city}, ${h.state} ${h.zip}`].filter(Boolean).join('\n');
+  const addr = digital ? '' : o.spec.shipEach ? `Each card ships to its holder (${o.spec.people.length} addresses)` : [h.name, h.company, h.line1, h.line2, `${h.city}, ${h.state} ${h.zip}`].filter(Boolean).join('\n');
   const M = {
     received: [`Order ${id} received`, `Thank you for your order. We have your ${n} and will email an invoice for ${money(p.total, p.currency)} shortly. ${digital ? 'Your print-ready files unlock as soon as it is paid.' : 'Printing starts once it is paid.'}`, true],
     paid: [`Payment received for order ${id}`, `Thank you. Payment of ${money(p.total, p.currency)} for your ${n} is in. ${digital ? '' : 'Your cards are now in the print queue. We will email you when they ship.'}`, true],
@@ -909,6 +967,63 @@ const routes = {
     return { pdf: o.file };
   },
 
+  /* ----- collection links: each card holder fills in their own details ----- */
+  // The holder's browser encrypts the entry to the link owner's public key, so this server stores only sealed data.
+  'POST /v1/collects': async ({ user, body }) => {
+    if (limited('collect|' + user.id, 30, 3600e3)) throw new HttpError(429, 'slow_down');
+    const n = Number((await pool.query('select count(*) from collects where account_id = $1 and expires_at > now()', [user.id])).rows[0].count);
+    if (n >= 20) throw new HttpError(409, 'too_many_links');
+    const info = cleanCollect(body), pub = cleanPub(body.pub);
+    const days = Math.min(Math.max(parseInt(body.days, 10) || 14, 1), 90), max = Math.min(Math.max(parseInt(body.max, 10) || 50, 1), 500);
+    const id = crypto.randomBytes(9).toString('base64url');
+    await pool.query(`insert into collects(id, account_id, info, pub, max_subs, expires_at) values ($1,$2,$3,$4,$5, now() + ($6 || ' days')::interval)`, [id, user.id, info, pub, max, String(days)]);
+    return { status: 201, body: { id, expires_at: new Date(Date.now() + days * 864e5).toISOString() } };
+  },
+  'GET /v1/collects': async ({ user }) => {
+    const r = await pool.query(`select c.id, c.info->>'title' as title, c.open, c.max_subs, c.expires_at, c.created_at, count(s.id)::int as entries
+      from collects c left join collect_subs s on s.collect_id = c.id where c.account_id = $1 group by c.id order by c.created_at desc`, [user.id]);
+    return { links: r.rows };
+  },
+  'POST /v1/collects/update': async ({ user, body }) => {
+    const r = await pool.query('update collects set open = $3 where id = $1 and account_id = $2 returning id, open', [String(body.id || ''), user.id, body.open !== false]);
+    if (!r.rows[0]) throw new HttpError(404, 'no_link');
+    return r.rows[0];
+  },
+  'POST /v1/collects/delete': async ({ user, body }) => {
+    const r = await pool.query('delete from collects where id = $1 and account_id = $2', [String(body.id || ''), user.id]);
+    if (!r.rowCount) throw new HttpError(404, 'no_link');
+    return { ok: true };
+  },
+  'GET /v1/collects/entries': async ({ user, query }) => {
+    const c = (await pool.query('select id from collects where id = $1 and account_id = $2', [String(query.get('id') || ''), user.id])).rows[0];
+    if (!c) throw new HttpError(404, 'no_link');
+    const r = await pool.query('select id::text, sealed, created_at from collect_subs where collect_id = $1 order by id limit 500', [c.id]);
+    return { entries: r.rows };
+  },
+  // after the owner has imported entries into their encrypted vault, the copies here are deleted
+  'POST /v1/collects/entries/delete': async ({ user, body }) => {
+    const ids = (Array.isArray(body.ids) ? body.ids : []).slice(0, 500).map(x => String(x)).filter(x => /^\d{1,18}$/.test(x));
+    const r = await pool.query(`delete from collect_subs s using collects c where s.collect_id = c.id and c.id = $1 and c.account_id = $2 and s.id::text = any($3)`, [String(body.id || ''), user.id, ids]);
+    return { deleted: r.rowCount };
+  },
+  'GET /v1/collect': async ({ query }) => {
+    const c = (await pool.query(`select c.*, (select count(*) from collect_subs s where s.collect_id = c.id)::int as n from collects c where c.id = $1`, [String(query.get('id') || '')])).rows[0];
+    if (!c) throw new HttpError(404, 'no_link');
+    const open = c.open && new Date(c.expires_at) > new Date() && c.n < c.max_subs;
+    return { id: c.id, ...c.info, pub: c.pub, open, why: open ? '' : !c.open ? 'closed' : c.n >= c.max_subs ? 'full' : 'expired' };
+  },
+  'POST /v1/collect/submit': async ({ body, ip }) => {
+    if (limited('csub|' + ip, 20, 3600e3)) throw new HttpError(429, 'slow_down');
+    const c = (await pool.query(`select c.*, (select count(*) from collect_subs s where s.collect_id = c.id)::int as n from collects c where c.id = $1`, [String(body.id || '')])).rows[0];
+    if (!c) throw new HttpError(404, 'no_link');
+    if (!c.open || new Date(c.expires_at) <= new Date()) throw new HttpError(410, 'closed');
+    if (c.n >= c.max_subs) throw new HttpError(410, 'full');
+    const x = isObj(body.sealed) ? body.sealed : {};
+    if (!/^[A-Za-z0-9+/=]{300,700}$/.test(x.k || '') || !/^[A-Za-z0-9+/=]{16,24}$/.test(x.iv || '') || typeof x.c !== 'string' || !/^[A-Za-z0-9+/=]+$/.test(x.c) || x.c.length > 3e6) throw bad('sealed');
+    await pool.query('insert into collect_subs(collect_id, sealed) values ($1, $2)', [c.id, { k: x.k, iv: x.iv, c: x.c }]);
+    return { status: 201, body: { ok: true } };
+  },
+
   'POST /v1/orders/cancel': async ({ user, body }) => {
     const r = await pool.query(`update orders set status = 'cancelled', file = null, updated_at = now(),
         history = history || $3::jsonb where id = $1 and account_id = $2 and status in ('draft','pay') returning id`,
@@ -1077,7 +1192,7 @@ const routes = {
       for (const o of waiting) await refreshPaid(o).catch(() => {});
     }
     const r = await pool.query(`select id, account_id, status, cards, price, pay, paid_at, tracking, carrier, created_at, updated_at,
-        spec->'contact' as contact, spec->'ship' as ship, spec->>'design' as design, spec->>'kind' as kind, spec->'sides' as sides, coalesce(spec->>'fulfil', 'print') as fulfil,
+        spec->'contact' as contact, spec->'ship' as ship, spec->>'design' as design, spec->>'kind' as kind, spec->'sides' as sides, coalesce(spec->>'fulfil', 'print') as fulfil, coalesce((spec->>'shipEach')::boolean, false) as ship_each,
         file is not null as has_file
       from orders
       where status <> 'draft' and ($1 = '' or status = $1)
@@ -1236,7 +1351,7 @@ const routes = {
   },
 
 };
-const PUBLIC = new Set(['GET /v1/health', 'GET /v1/notice', 'GET /v1/pricing', 'POST /v1/prelogin', 'POST /v1/register', 'POST /v1/login', 'POST /v1/recover/start', 'POST /v1/recover']);
+const PUBLIC = new Set(['GET /v1/collect', 'POST /v1/collect/submit', 'GET /v1/health', 'GET /v1/notice', 'GET /v1/pricing', 'POST /v1/prelogin', 'POST /v1/register', 'POST /v1/login', 'POST /v1/recover/start', 'POST /v1/recover']);
 const isAdmin = key => key.includes(' /v1/admin/');
 const maskIp = ip => !ip ? '' : ip.includes(':') ? ip.split(':').slice(0, 3).join(':') + ':…' : ip.replace(/\.\d+$/, '.x');
 function adminOk(req) {
