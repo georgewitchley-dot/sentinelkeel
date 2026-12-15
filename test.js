@@ -195,6 +195,64 @@ async function cardMode() {
     r = await call('POST', '/v1/orders', { spec: { ...spec, acc: { armband: 1 } } }, to); assert.equal(r.j.error, 'acc_off');
     r = await call('POST', '/v1/orders', { spec: { ...spec, fulfil: 'digital', acc: { lanyard: 3 } } }, to); assert.ok(!r.j.price.lines.some(l => l.acc), 'no accessories with files only');
     r = await own('PUT', '/v1/admin/pricing', { acc: { lanyard: 250, breakaway: 300, reel: 300, holder: 150, armband: 1300 } });
+    const xid = 'other' + Date.now() + '@example.com';
+    r = await call('POST', '/v1/register', { id: xid, salt: 'c2FsdA==', auth: h(), dek: h(), meta: { ...meta, acct: { id: xid } }, vault: { i: 'a', c: 'b' } }); const tx = r.j.token;
+    // ship each card to its holder: one card per address, shipping per address, no free-shipping threshold
+    const home = (n, st = 'FL') => ({ name: n, line1: '1 Elm St', city: 'Bayview', state: st, zip: '33600' });
+    const espec = { ...spec, sides: 1, slot: 'none', overlay: 'none', thick: 30, shipEach: true, ship: {}, people: [{ name: 'A', ship: home('A') }, { name: 'B', ship: home('B', 'GA') }] };
+    r = await call('POST', '/v1/orders', { spec: espec }, tx); assert.equal(r.s, 201, 'ship each'); assert.equal(r.j.price.shipping, 2 * 450);
+    r = await own('GET', '/v1/admin/order?id=' + r.j.id); assert.equal(r.j.order.spec.shipEach, true); assert.equal(r.j.order.spec.people[1].ship.state, 'GA');
+    r = await call('POST', '/v1/orders', { spec: { ...espec, people: [{ name: 'A', ship: home('A') }, { name: 'B' }] } }, tx); assert.equal(r.j.error, 'address');
+    r = await call('POST', '/v1/orders', { spec: { ...espec, people: [{ name: 'A', qty: 3, ship: home('A') }] } }, tx); assert.equal(r.j.error, 'ship_each');
+    r = await call('POST', '/v1/orders', { spec: { ...espec, acc: { lanyard: 1 } } }, tx); assert.equal(r.j.error, 'acc_each');
+    r = await call('POST', '/v1/orders', { spec: { ...espec, acc: { lanyard: 2 } } }, tx); assert.equal(r.s, 201, 'one lanyard per card');
+    r = await own('PUT', '/v1/admin/pricing', { shipping: { flat: 700, freeOver: 6000, each: 525 } }); assert.equal(r.s, 200);
+    r = await call('POST', '/v1/orders', { spec: espec }, tx); assert.equal(r.j.price.shipping, 2 * 525);
+    r = await own('PUT', '/v1/admin/pricing', { shipping: { flat: 700, freeOver: 6000 } }); r = await call('POST', '/v1/orders', { spec: espec }, tx); assert.equal(r.j.price.shipping, 2 * 525, 'per-address price kept when not sent');
+    r = await own('PUT', '/v1/admin/pricing', { shipping: { flat: 700, freeOver: 6000, each: 450 } });
+    console.log('ship to each holder passed');
+    // collection links: holders fill in their own details; the server keeps only sealed entries
+    const { subtle } = globalThis.crypto;
+    const kp = await subtle.generateKey({ name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['encrypt', 'decrypt']);
+    const pub = await subtle.exportKey('jwk', kp.publicKey);
+    const b64 = u => Buffer.from(u).toString('base64');
+    async function seal(obj) {
+      const k = await subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']), iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
+      const c = await subtle.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(JSON.stringify(obj)));
+      const wk = await subtle.encrypt({ name: 'RSA-OAEP' }, kp.publicKey, await subtle.exportKey('raw', k));
+      return { k: b64(wk), iv: b64(iv), c: b64(c) };
+    }
+    async function open(x) {
+      const raw = await subtle.decrypt({ name: 'RSA-OAEP' }, kp.privateKey, Buffer.from(x.k, 'base64'));
+      const k = await subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+      return JSON.parse(new TextDecoder().decode(await subtle.decrypt({ name: 'AES-GCM', iv: Buffer.from(x.iv, 'base64') }, k, Buffer.from(x.c, 'base64'))));
+    }
+    r = await call('POST', '/v1/collects', { title: 'Staff IDs', org: 'Harbor Clinic', tpl: 'corp', c1: '#123456', c2: 'nope', pub, max: 2, days: 7, ask: { idno: true, photo: 'optional', ship: true } }, to);
+    assert.equal(r.s, 201, 'link made'); const cid = r.j.id; assert.match(cid, /^[A-Za-z0-9_-]{12}$/);
+    r = await call('POST', '/v1/collects', { title: 'x', pub: { kty: 'RSA', e: 'AQAB', n: 'short' } }, to); assert.equal(r.j.error, 'pub');
+    r = await call('POST', '/v1/collects', { title: 'x', pub }); assert.equal(r.s, 401, 'owner must sign in');
+    r = await call('GET', '/v1/collect?id=' + cid); assert.equal(r.s, 200, 'public read'); assert.equal(r.j.open, true); assert.equal(r.j.org, 'Harbor Clinic');
+    assert.equal(r.j.c2, '#13294b', 'bad colour replaced'); assert.equal(r.j.ask.photo, 'optional'); assert.equal(r.j.pub.n, pub.n); assert.ok(!('account_id' in r.j), 'owner not shown');
+    r = await call('GET', '/v1/collect?id=nope'); assert.equal(r.s, 404);
+    r = await call('POST', '/v1/collect/submit', { id: cid, sealed: { k: 'x', iv: 'y', c: 'z' } }); assert.equal(r.j.error, 'sealed');
+    const entry = { name: 'Dana Reyes', title: 'Nurse', idno: 'H-204', ship: home('Dana Reyes') };
+    r = await call('POST', '/v1/collect/submit', { id: cid, sealed: await seal(entry) }); assert.equal(r.s, 201, 'entry sent without signing in');
+    r = await call('POST', '/v1/collect/submit', { id: cid, sealed: await seal({ name: 'Sam Lee' }) }); assert.equal(r.s, 201);
+    r = await call('POST', '/v1/collect/submit', { id: cid, sealed: await seal({ name: 'Too many' }) }); assert.equal(r.s, 410); assert.equal(r.j.error, 'full');
+    r = await call('GET', '/v1/collect?id=' + cid); assert.equal(r.j.open, false); assert.equal(r.j.why, 'full');
+    r = await call('GET', '/v1/collects', null, to); const lk = r.j.links.find(l => l.id === cid); assert.equal(lk.entries, 2); assert.equal(lk.title, 'Staff IDs');
+    r = await call('GET', '/v1/collects/entries?id=' + cid, null, to); assert.equal(r.j.entries.length, 2);
+    assert.ok(!JSON.stringify(r.j).includes('Dana'), 'server holds only sealed data'); assert.deepEqual(await open(r.j.entries[0].sealed), entry, 'owner can open');
+    const eids = r.j.entries.map(e => e.id);
+    r = await call('GET', '/v1/collects/entries?id=' + cid, null, tx); assert.equal(r.s, 404, "another account can't read them");
+    r = await call('POST', '/v1/collects/delete', { id: cid }, tx); assert.equal(r.s, 404);
+    r = await call('POST', '/v1/collects/entries/delete', { id: cid, ids: [eids[0]] }, to); assert.equal(r.j.deleted, 1);
+    r = await call('GET', '/v1/collect?id=' + cid); assert.equal(r.j.open, true, 'room again after import');
+    r = await call('POST', '/v1/collects/update', { id: cid, open: false }, to); assert.equal(r.j.open, false);
+    r = await call('POST', '/v1/collect/submit', { id: cid, sealed: await seal({ name: 'Late' }) }); assert.equal(r.s, 410); assert.equal(r.j.error, 'closed');
+    r = await call('POST', '/v1/collects/delete', { id: cid }, to); assert.equal(r.s, 200);
+    r = await call('GET', '/v1/collect?id=' + cid); assert.equal(r.s, 404, 'deleted link gone');
+    console.log('collection links passed');
     // design only: no address, flat price per card, files after payment
     const dspec = { fulfil: 'digital', sides: 2, thick: 40, slot: 'short', contact: { email: 'd@example.com' }, people: [{ name: 'A' }, { name: 'B' }, { name: 'C' }] };
     r = await call('POST', '/v1/orders', { spec: dspec }, to); assert.equal(r.s, 201, 'digital needs no address');
@@ -234,6 +292,8 @@ async function cardMode() {
     r = await call('POST', '/v1/orders', { spec: one }, to); assert.equal(r.j.price.tax, Math.round((900 + 700) * 625 / 10000), 'TX tax on cards and shipping'); assert.equal(r.j.price.taxState, 'TX');
     assert.equal(r.j.price.total, 900 + 700 + r.j.price.tax);
     r = await call('POST', '/v1/orders', { spec: { ...one, ship: { ...one.ship, state: 'OR' } } }, to); assert.equal(r.j.price.tax, 0, 'no rate set for OR'); assert.equal(r.j.price.total, 1600);
+    r = await call('POST', '/v1/orders', { spec: { ...one, shipEach: true, people: [{ name: 'T', ship: home('T', 'TX') }, { name: 'O', ship: home('O', 'OR') }] } }, tx);
+    assert.equal(r.j.price.tax, Math.round((900 + 450) * 625 / 10000), 'each card taxed where it goes'); assert.equal(r.j.price.taxState, 'TX');
     r = await call('POST', '/v1/orders', { spec: { ...dspec, people: [{ name: 'D' }] } }, to); assert.equal(r.s, 400); assert.equal(r.j.error, 'state', 'design-only orders need a state when taxed');
     r = await call('POST', '/v1/orders', { spec: { ...dspec, contact: { ...dspec.contact, state: 'fl' }, people: [{ name: 'D' }] } }, to); assert.equal(r.j.price.tax, 21); assert.equal(r.j.price.total, 321);
     r = await own('PUT', '/v1/admin/pricing', { tax: { mode: 'stripe' } }); r = await call('POST', '/v1/orders', { spec: one }, to); assert.equal(r.j.price.taxMode, 'stripe'); assert.equal(r.j.price.tax, 0);
