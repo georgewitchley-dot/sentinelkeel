@@ -355,5 +355,12 @@ async function cardMode() {
     console.log('autopilot and security log passed');
     console.log('owner routes passed');
   } else console.log('(owner routes skipped: set ADMIN_TOKEN)');
+  // body caps and HTTPS only
+  { const big = await fetch(API + '/v1/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: 'x'.repeat(100000) }) });
+    assert.strictEqual(big.status, 413, 'sign-in bodies are capped at 64 KB');
+    const http = await fetch(API + '/v1/notice', { headers: { 'X-Forwarded-Proto': 'http' } });
+    assert.strictEqual(http.status, 403, 'plain HTTP is refused');
+    assert.strictEqual((await fetch(API + '/v1/health', { headers: { 'X-Forwarded-Proto': 'http' } })).status, 200, 'health check still works over HTTP');
+    console.log('body caps and HTTPS passed'); }
   console.log('API tests passed');
 })().catch(e => { console.error('FAIL', e); process.exit(1); });
