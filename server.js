@@ -654,7 +654,7 @@ function countPages(buf) { const m = buf.toString('latin1').match(/\/Type\s*\/Pa
 function readRaw(req, max) {
   return new Promise((resolve, reject) => {
     let size = 0; const parts = [];
-    req.on('data', c => { size += c.length; if (size > max) { reject(new HttpError(413, 'too_large')); req.destroy(); } else parts.push(c); });
+    req.on('data', c => { if (size > max) return; size += c.length; if (size > max) { parts.length = 0; reject(new HttpError(413, 'too_large')); } else parts.push(c); });
     req.on('end', () => resolve(Buffer.concat(parts)));
     req.on('error', reject);
   });
@@ -681,13 +681,14 @@ function headers(req, res) {
 }
 function send(res, status, body) {
   const s = JSON.stringify(body);
+  if (status === 413) res.setHeader('Connection', 'close'); // don't keep reading an oversized upload
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(s) });
   res.end(s);
 }
-function readJson(req) {
+function readJson(req, max = MAX_BODY) {
   return new Promise((resolve, reject) => {
     let size = 0; const parts = [];
-    req.on('data', c => { size += c.length; if (size > MAX_BODY) { reject(new HttpError(413, 'too_large')); req.destroy(); } else parts.push(c); });
+    req.on('data', c => { if (size > max) return; size += c.length; if (size > max) { parts.length = 0; reject(new HttpError(413, 'too_large')); } else parts.push(c); });
     req.on('end', () => {
       if (!parts.length) return resolve({});
       try { const v = JSON.parse(Buffer.concat(parts).toString('utf8')); resolve(isObj(v) ? v : {}); }
@@ -1353,6 +1354,10 @@ const routes = {
 };
 const PUBLIC = new Set(['GET /v1/collect', 'POST /v1/collect/submit', 'GET /v1/health', 'GET /v1/notice', 'GET /v1/pricing', 'POST /v1/prelogin', 'POST /v1/register', 'POST /v1/login', 'POST /v1/recover/start', 'POST /v1/recover']);
 const isAdmin = key => key.includes(' /v1/admin/');
+// Body size for routes anyone can call: small, except account creation (it carries the encrypted
+// vault) and the staff details form (an encrypted photo). Signed-in routes keep MAX_BODY.
+const PUBLIC_MAX = { 'POST /v1/register': MAX_BODY, 'POST /v1/collect/submit': 4 * 1024 * 1024 };
+const bodyMax = key => (PUBLIC.has(key) ? PUBLIC_MAX[key] || 64 * 1024 : MAX_BODY);
 const maskIp = ip => !ip ? '' : ip.includes(':') ? ip.split(':').slice(0, 3).join(':') + ':…' : ip.replace(/\.\d+$/, '.x');
 function adminOk(req) {
   const m = /^Bearer (.+)$/.exec(req.headers.authorization || '');
@@ -1372,9 +1377,11 @@ const server = http.createServer(async (req, res) => {
   if (!fn) return send(res, 404, { error: 'not_found' });
   const o = req.headers.origin;
   if (o && !ORIGINS.includes(o)) return send(res, 403, { error: 'origin' });
+  // HTTPS only: Railway's proxy says how the request arrived (health checks exempt)
+  if (req.headers['x-forwarded-proto'] === 'http' && key !== 'GET /v1/health') return send(res, 403, { error: 'https_required' });
   try {
     const rawRoute = key === 'PUT /v1/orders/file';
-    const ctx = { req, ip: ipOf(req), query: url.searchParams, body: req.method === 'GET' || rawRoute ? {} : await readJson(req) };
+    const ctx = { req, ip: ipOf(req), query: url.searchParams, body: req.method === 'GET' || rawRoute ? {} : await readJson(req, bodyMax(key)) };
     if (isAdmin(key)) {
       // owner routes are for the Command Center's server only: never from a browser page
       if (o) throw new HttpError(403, 'forbidden');
