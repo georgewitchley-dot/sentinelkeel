@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sentinel Keel badge studio</title>
 <meta name="claude:search" content="Sentinel Keel is a badge creator with a dashboard, for designing security officer ID cards and officer credentials with a verify QR code, award badges and certificates, contractor badges, visitor passes and conference name badges, with photo, logo, barcode, microtext and custom background watermarks. Badges are kept in an encrypted vault protected by a username or email and password sign-in, a recovery password and backup codes, and the screen hides itself after inactivity. It exports print-ready PNG files and PDF sheets and card-printer PDFs, flags expiring badges, guard licences and poor photos, shows a badge full screen with a live validity bar, and can be installed as a desktop app. A built-in user manual covers every tool. It includes EULA, terms, privacy, cookie and acceptable-use documents.">
@@ -2634,7 +2635,7 @@ function renderCC(){if(!state)return;const A=alerts(),B=lib(),off=B.filter(b=>b.
   li.append(document.createElement('i'),sp,btn);ul.append(li)}
  if(A.length>12){const li=document.createElement('li');li.innerHTML=`<i></i><span>${A.length-12} more</span><button type="button" data-go="expiry">Expiry</button>`;ul.append(li)}
  const rc=[...Object.keys(ROLES),''].map(r=>[r,B.filter(b=>(b.role||'')===r).length]),mx=Math.max(1,...rc.map(x=>x[1]));
- $('#ccRoles').innerHTML=rc.map(([r,n])=>`<div class="bar" style="cursor:default"><span>${r||'No role'}</span><span class="tr"><span class="fl" style="display:block;width:${(n/mx*100).toFixed(1)}%;background:${ROLES[r]||'#5b6675'}"></span></span><span class="n">${n}</span></div>`).join('');
+ $('#ccRoles').innerHTML=rc.map(([r,n])=>`<div class="bar" style="cursor:default"><span>${esc(r||'No role')}</span><span class="tr"><span class="fl" style="display:block;width:${(n/mx*100).toFixed(1)}%;background:${ROLES[r]||'#5b6675'}"></span></span><span class="n">${n}</span></div>`).join('');
  const P=state.settings.policy,left=meta?.codes?.filter(c=>!c.used).length??0,ses=state.sessions[1];
  const S2=[['Storage','Encrypted · AES-256-GCM'],['Auto-hide',state.settings.lockMins?`After ${state.settings.lockMins} min idle`:'Off'],['Backup codes left',`${left} of 10`],['Previous unlock',ses?`${when(ses.t)} · ${ses.m}`:'This is the first'],['Owner rules',[P.pinExport&&'PIN to export',P.pinDelete&&'PIN to delete',P.forceWm&&'stamp exports',P.blockLic&&'block expired licences'].filter(Boolean).join(', ')||'None on'],['Desktop shortcuts',DESK.on?'Alt+Shift+L hides · Alt+Shift+K opens':'Off']];
  $('#ccSec').innerHTML=S2.map(([a,b])=>`<div class="stat"><span>${a}</span><span>${esc(b)}</span></div>`).join('');
